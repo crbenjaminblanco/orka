@@ -1,0 +1,35 @@
+:root {
+  /* Page layout — mobile first; full width on desktop */
+  --layout-page-padding-x: 16px;
+  --layout-page-padding-bottom: 32px;
+  --layout-content-max: 100%;
+  --layout-content-narrow: 28rem;
+  --layout-content-medium: 40rem;
+  --layout-content-rail: 72rem;
+  --layout-gap: 12px;
+  --layout-section-gap: 28px;
+  --layout-touch-target: 40px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --layout-page-padding-x: 24px;
+    --layout-gap: 14px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --layout-page-padding-x: 40px;
+    --layout-page-padding-bottom: 56px;
+    --layout-section-gap: 36px;
+    --layout-gap: 16px;
+  }
+}
+
+@media (min-width: 1440px) {
+  :root {
+    --layout-page-padding-x: 56px;
+    --layout-content-rail: 80rem;
+  }
+}

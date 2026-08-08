@@ -1,0 +1,8 @@
+{
+  "watch": ["src", "data"],
+  "ext": "js,json",
+  "exec": "node src/server.js",
+  "signal": "SIGTERM",
+  "delay": 400,
+  "verbose": true
+}

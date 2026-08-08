@@ -1,0 +1,17 @@
+---
+description: Orka monorepo
+alwaysApply: true
+---
+
+# Orka
+
+- `backend/` — Express API, reads `backend/data/*.json`
+- `frontend/` — Ionic Vue, calls API via Vite proxy
+- `docs/design-guidelines.md` — brand & UI guidelines
+- `.cursor/rules/` — agent rules (brand, styling, Vue, i18n, data)
+
+```bash
+npm install && npm run dev
+```
+
+Open http://localhost:5173/. Edit data only in `backend/data/`. Schema: `backend/data/README.md`.

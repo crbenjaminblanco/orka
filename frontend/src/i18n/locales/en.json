@@ -1,0 +1,151 @@
+{
+  "common": {
+    "loading": "Loading data...",
+    "loadError": "Could not load data",
+    "loadErrorHint": "Make sure the backend is running: npm run dev",
+    "retry": "Retry",
+    "notFound": "Transaction not found",
+    "yes": "Yes",
+    "no": "No",
+    "none": "-"
+  },
+  "nav": {
+    "home": "Home",
+    "expenses": "Expenses",
+    "income": "Income",
+    "loans": "Loans",
+    "salary": "Salary"
+  },
+  "auth": {
+    "title": "Orka",
+    "subtitle": "Your finances, clear as the ocean",
+    "email": "Email",
+    "password": "Password",
+    "confirmationCode": "Confirmation code",
+    "signIn": "Sign in",
+    "signUp": "Sign up",
+    "signOut": "Sign out",
+    "createAccount": "Create account",
+    "confirmAccount": "Confirm account",
+    "checkEmailForCode": "Check your email and enter the confirmation code.",
+    "confirmedNowSignIn": "Account confirmed. You can sign in now.",
+    "genericError": "Could not complete the operation."
+  },
+  "home": {
+    "title": "Orka",
+    "expenses": "Expenses",
+    "income": "Income",
+    "loans": "Loans",
+    "movements": "{count} transactions",
+    "balanceByCurrency": "Balance by currency",
+    "inFavor": "in favor",
+    "against": "against",
+    "aboutTitle": "About this app",
+    "aboutText": "Data from backend/data/*.json via API. Ready for iOS and Android with Capacitor."
+  },
+  "filter": {
+    "day": "Day",
+    "week": "Week",
+    "month": "Month",
+    "quarter": "Quarter",
+    "year": "Year",
+    "prev": "Previous period",
+    "next": "Next period",
+    "weekRange": "{start} – {end}",
+    "quarterLabel": "Q{quarter} {year}",
+    "todayHint": "Tap the period label to jump to today",
+    "noDataForPeriod": "No transactions in {period}"
+  },
+  "transaction": {
+    "recurring": "Recurring",
+    "inactive": "Inactive",
+    "annualRate": "{rate}% annual"
+  },
+  "frequency": {
+    "diario": "Daily",
+    "semanal": "Weekly",
+    "quincenal": "Biweekly",
+    "mensual": "Monthly",
+    "anual": "Annual",
+    "every": "Every {interval} {unit}",
+    "units": {
+      "diario": "days",
+      "semanal": "weeks",
+      "quincenal": "biweeks",
+      "mensual": "months",
+      "anual": "years"
+    }
+  },
+  "detail": {
+    "title": "Detail",
+    "types": {
+      "expenses": "Expense",
+      "income": "Income",
+      "loans": "Loan"
+    },
+    "account": "Account",
+    "currency": "Currency",
+    "label": "Label",
+    "note": "Note",
+    "issueDate": "Issue date",
+    "paymentDate": "Payment date",
+    "dueDate": "Due date",
+    "recurring": "Recurring",
+    "frequency": "Frequency",
+    "active": "Active",
+    "loanSection": "Loan details",
+    "annualInterest": "Annual interest",
+    "advanceInterest": "Advance payment interest",
+    "lastInstallment": "Last installment",
+    "insurance": "Insurance"
+  },
+  "settings": {
+    "language": "Language",
+    "theme": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System"
+  },
+  "accounts": {
+    "title": "Accounts",
+    "account": "Account",
+    "cutOffDate": "Cut-off date",
+    "cutOffShort": "Cut-off",
+    "paymentDate": "Payment date",
+    "paymentShort": "Payment",
+    "currencies": "Currencies",
+    "dayOfMonth": "Day {day}",
+    "noBillingCycle": "-",
+    "inactive": "Inactive"
+  },
+  "salary": {
+    "title": "Salary calculator",
+    "subtitle": "Monthly planning in colones (CR)",
+    "inputs": "Inputs",
+    "results": "Results",
+    "reset": "Reset defaults",
+    "annualBase": "Annual base salary (CRC)",
+    "extraAmount": "Extra amount (CRC)",
+    "overtime": "Overtime (CRC)",
+    "bonus": "Bonus (CRC)",
+    "cajaRate": "Social security rate (decimal, e.g. 0.1067)",
+    "firstFortnightRate": "1st fortnight (decimal, e.g. 0.4)",
+    "taxCredit": "Tax credits (CRC)",
+    "firstFortnightPayDay": "1st fortnight payment (day)",
+    "secondFortnightPayDay": "2nd fortnight payment (day)",
+    "monthlyBase": "Monthly base salary",
+    "grossTotal": "Gross total",
+    "caja": "Social security",
+    "rent1": "Tax bracket 1",
+    "rent2": "Tax bracket 2",
+    "rent3": "Tax bracket 3",
+    "rent4": "Tax bracket 4",
+    "totalDeductions": "Total deductions",
+    "netMonthly": "Net monthly",
+    "firstFortnight": "1st fortnight",
+    "secondFortnight": "2nd fortnight",
+    "updateSalary": "Update salary",
+    "updateSuccess": "Salary saved to salary.json",
+    "updateError": "Could not save salary"
+  }
+}

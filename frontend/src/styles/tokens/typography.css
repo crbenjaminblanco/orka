@@ -1,0 +1,26 @@
+:root {
+  /* Sora — modern UI; whale/fintech presence without generic Inter */
+  --font-family-ui: 'Sora', system-ui, -apple-system, sans-serif;
+
+  /* IBM Plex Mono — amounts, financial figures */
+  --font-family-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --font-size-xs: 0.6875rem;
+  --font-size-sm: 0.8125rem;
+  --font-size-base: 0.9375rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.5rem;
+  --font-size-2xl: 2rem;
+  --font-size-3xl: 2.5rem;
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --letter-spacing-tight: -0.03em;
+  --letter-spacing-wide: 0.06em;
+  --line-height-tight: 1.2;
+  --line-height-snug: 1.35;
+  --line-height-normal: 1.5;
+}

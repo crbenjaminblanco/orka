@@ -1,0 +1,11 @@
+---
+description: JSON data schema
+globs: backend/data/*.json
+---
+
+# JSON en backend/data/
+
+Spanish field names. See `backend/data/README.md`.
+
+- `"Loan, interests"` → `prestamos.json`
+- Reload app after edits (backend reads on each request)

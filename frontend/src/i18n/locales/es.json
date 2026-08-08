@@ -1,0 +1,151 @@
+{
+  "common": {
+    "loading": "Cargando datos...",
+    "loadError": "No se pudieron cargar los datos",
+    "loadErrorHint": "Asegúrate de que el backend esté corriendo: npm run dev",
+    "retry": "Reintentar",
+    "notFound": "Movimiento no encontrado",
+    "yes": "Sí",
+    "no": "No",
+    "none": "-"
+  },
+  "nav": {
+    "home": "Inicio",
+    "expenses": "Gastos",
+    "income": "Ingresos",
+    "loans": "Préstamos",
+    "salary": "Salario"
+  },
+  "auth": {
+    "title": "Orka",
+    "subtitle": "Tus finanzas, claras como el océano",
+    "email": "Correo",
+    "password": "Contraseña",
+    "confirmationCode": "Código de confirmación",
+    "signIn": "Entrar",
+    "signUp": "Registro",
+    "signOut": "Salir",
+    "createAccount": "Crear cuenta",
+    "confirmAccount": "Confirmar cuenta",
+    "checkEmailForCode": "Revisa tu correo e ingresa el código de confirmación.",
+    "confirmedNowSignIn": "Cuenta confirmada. Ya puedes iniciar sesión.",
+    "genericError": "No se pudo completar la operación."
+  },
+  "home": {
+    "title": "Orka",
+    "expenses": "Gastos",
+    "income": "Ingresos",
+    "loans": "Préstamos",
+    "movements": "{count} movimientos",
+    "balanceByCurrency": "Balance por moneda",
+    "inFavor": "a favor",
+    "against": "en contra",
+    "aboutTitle": "Sobre esta app",
+    "aboutText": "Datos en backend/data/*.json vía API. Lista para iOS y Android con Capacitor."
+  },
+  "filter": {
+    "day": "Día",
+    "week": "Semana",
+    "month": "Mes",
+    "quarter": "Trimestre",
+    "year": "Año",
+    "prev": "Periodo anterior",
+    "next": "Periodo siguiente",
+    "weekRange": "{start} – {end}",
+    "quarterLabel": "T{quarter} {year}",
+    "todayHint": "Toca el periodo para volver a hoy",
+    "noDataForPeriod": "Sin movimientos en {period}"
+  },
+  "transaction": {
+    "recurring": "Recurrente",
+    "inactive": "Inactivo",
+    "annualRate": "{rate}% anual"
+  },
+  "frequency": {
+    "diario": "Diario",
+    "semanal": "Semanal",
+    "quincenal": "Quincenal",
+    "mensual": "Mensual",
+    "anual": "Anual",
+    "every": "Cada {interval} {unit}",
+    "units": {
+      "diario": "días",
+      "semanal": "semanas",
+      "quincenal": "quincenas",
+      "mensual": "meses",
+      "anual": "años"
+    }
+  },
+  "detail": {
+    "title": "Detalle",
+    "types": {
+      "expenses": "Gasto",
+      "income": "Ingreso",
+      "loans": "Préstamo"
+    },
+    "account": "Cuenta",
+    "currency": "Moneda",
+    "label": "Label",
+    "note": "Nota",
+    "issueDate": "Fecha emisión",
+    "paymentDate": "Fecha pago",
+    "dueDate": "Fecha límite",
+    "recurring": "Recurrente",
+    "frequency": "Frecuencia",
+    "active": "Activo",
+    "loanSection": "Datos del préstamo",
+    "annualInterest": "Interés anual",
+    "advanceInterest": "Interés adelanto cuota",
+    "lastInstallment": "Última cuota",
+    "insurance": "Seguro"
+  },
+  "settings": {
+    "language": "Idioma",
+    "theme": "Tema",
+    "themeLight": "Claro",
+    "themeDark": "Oscuro",
+    "themeSystem": "Sistema"
+  },
+  "accounts": {
+    "title": "Cuentas",
+    "account": "Cuenta",
+    "cutOffDate": "Fecha de corte",
+    "cutOffShort": "Corte",
+    "paymentDate": "Fecha de pago",
+    "paymentShort": "Pago",
+    "currencies": "Monedas",
+    "dayOfMonth": "Día {day}",
+    "noBillingCycle": "-",
+    "inactive": "Inactiva"
+  },
+  "salary": {
+    "title": "Calculadora de salario",
+    "subtitle": "Planificación mensual en colones (CR)",
+    "inputs": "Entradas",
+    "results": "Resultado",
+    "reset": "Restaurar valores",
+    "annualBase": "Salario base anual (CRC)",
+    "extraAmount": "Monto extra (CRC)",
+    "overtime": "Horas extra (CRC)",
+    "bonus": "Bono (CRC)",
+    "cajaRate": "Caja (decimal, ej. 0.1067)",
+    "firstFortnightRate": "1ra quincena (decimal, ej. 0.4)",
+    "taxCredit": "Créditos fiscales (CRC)",
+    "firstFortnightPayDay": "Pago 1ra quincena (día)",
+    "secondFortnightPayDay": "Pago 2da quincena (día)",
+    "monthlyBase": "Salario base mensual",
+    "grossTotal": "Total bruto",
+    "caja": "Caja",
+    "rent1": "Renta tramo 1",
+    "rent2": "Renta tramo 2",
+    "rent3": "Renta tramo 3",
+    "rent4": "Renta tramo 4",
+    "totalDeductions": "Total rebajos",
+    "netMonthly": "Neto mensual",
+    "firstFortnight": "1ra quincena",
+    "secondFortnight": "2da quincena",
+    "updateSalary": "Actualizar salario",
+    "updateSuccess": "Salario guardado en salary.json",
+    "updateError": "No se pudo guardar el salario"
+  }
+}

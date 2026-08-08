@@ -1,0 +1,20 @@
+---
+description: Vue/Ionic frontend architecture
+globs: frontend/src/**/*.{vue,js,ts}
+---
+
+# Frontend architecture
+
+Bottom-up components under `frontend/src/`:
+
+```
+frontend/src/
+  components/ui/       # Atoms
+  components/layout/   # Toolbar, filters
+  features/            # Page views
+  composables/         # Shared state
+  services/            # API client
+```
+
+- English code, UI via vue-i18n (`frontend/src/i18n/locales/`)
+- Tailwind + BEM + tokens in `styles/tokens/`

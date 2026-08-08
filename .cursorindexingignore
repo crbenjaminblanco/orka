@@ -1,0 +1,8 @@
+# Exclude from codebase indexing (still reachable via @ if needed)
+**/node_modules/
+**/dist/
+**/.vite/
+**/ios/
+**/android/
+**/package-lock.json
+**/ionicons/dist/

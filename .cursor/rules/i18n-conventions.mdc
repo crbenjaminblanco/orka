@@ -1,0 +1,10 @@
+---
+description: i18n conventions for Orka frontend
+globs: frontend/src/**/*.{vue,json}
+---
+
+# i18n
+
+- Locales: `frontend/src/i18n/locales/en.json`, `es.json`
+- Default: `es`
+- App name in UI: **Orka**

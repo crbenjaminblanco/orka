@@ -1,0 +1,67 @@
+---
+description: Mobile-first styling with Tailwind, BEM, and CSS tokens
+globs: frontend/src/**/*.{vue,css}
+alwaysApply: false
+---
+
+# Styling (mobile first)
+
+Orka is a **mobile-first** Ionic Vue app. Design for small screens first; enhance with `min-width` breakpoints.
+
+## Stack
+
+- **Tokens** — `frontend/src/styles/tokens/` (`colors.css`, `typography.css`, `layout.css`); never hardcode colors or font sizes
+- **Tailwind** — layout utilities in templates when useful (`flex`, `gap`, `grid`)
+- **BEM** — scoped `<style>` for component structure and states (`block__element--modifier`)
+
+## Surfaces
+
+- Cards/panels: `--radius-lg`, `--shadow-sm`, `1px` `--color-border`
+- Hover lift only with `@media (hover: hover) and (pointer: fine)`
+- App atmosphere: soft radial washes on `body` in `main.css` — keep content backgrounds transparent where possible
+
+## Mobile-first layout
+
+```css
+/* ✅ GOOD — base = mobile, then expand */
+.page__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .page__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ❌ BAD — desktop first with max-width */
+```
+
+## Breakpoints
+
+| Name | Value | Use |
+|------|-------|-----|
+| `sm` | `640px` | Multi-column grids |
+| `lg` | `1024px` | Full-width web shell + top tab bar |
+| `xl` | `1440px` | Wider account grids |
+
+## Page containers
+
+- Use `.page-container` — full width with `--layout-page-padding-x`
+- Desktop (`≥1024px`): full viewport width; tab bar on top
+
+## Header sticky rules
+
+- **Mobile:** only `PageToolbar` (title) sticks
+- **Desktop:** only top tab bar sticks (brand + tabs + actions)
+- Period filter goes in **`PagePeriodFilter` inside `ion-content`** — never sticky, never inside `ion-header`
+
+## Checklist
+
+- Touch targets ≥ `40px`
+- `min-width: 0` on truncating flex children
+- Safe areas on bottom chrome
+- Amounts use `.font-mono-amount`
+- Brand via `BrandMark`, not ad-hoc logo markup

@@ -1,0 +1,6 @@
+{
+  "appId": "com.orka.app",
+  "appName": "Orka",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}

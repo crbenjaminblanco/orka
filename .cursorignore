@@ -1,0 +1,41 @@
+﻿# Dependencies
+**/node_modules/
+
+# Build output
+**/dist/
+**/dist-ssr/
+**/.vite/
+
+# Native mobile (Capacitor)
+**/ios/
+**/android/
+**/.capacitor/
+
+# Lock files (large, low signal for AI)
+**/package-lock.json
+**/pnpm-lock.yaml
+**/yarn.lock
+
+# Logs & caches
+**/*.log
+**/.cache/
+**/.turbo/
+**/.eslintcache
+
+# OS & editor
+.DS_Store
+Thumbs.db
+**/.idea/
+
+# Assets / binaries
+**/*.png
+**/*.jpg
+**/*.jpeg
+**/*.gif
+**/*.webp
+**/*.ico
+**/*.pdf
+**/*.zip
+
+# Ionicons SVG bundle
+**/ionicons/dist/

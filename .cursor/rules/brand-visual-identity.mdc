@@ -1,0 +1,39 @@
+---
+description: Orka brand, palette, and visual identity
+globs: frontend/src/**/*.{vue,css}
+alwaysApply: false
+---
+
+# Brand & visual identity
+
+Orka is a **whale** brand. Visual language: deep ocean teal, calm surfaces, mobile-first fintech UI.
+
+## Brand assets
+
+- Favicon / app glyph (original SVG, **transparent background**): `frontend/public/favicon.svg`
+- Raster preview: `frontend/public/orka-icon.png`
+- Wordmark component: `BrandMark.vue` — glyph only (no tile/shadow); use on login and desktop nav
+- Do **not** replace with third-party whale logos or copyrighted characters
+- Prefer the SVG for UI; keep the mark free of framed squares so it reads as a mobile app icon
+
+## Palette (tokens only)
+
+Edit `frontend/src/styles/tokens/colors.css`. Never hardcode hex in components.
+
+| Token | Role |
+|-------|------|
+| `--color-primary` | Deep ocean `#0B4F6C` |
+| `--color-accent` | Teal `#14B8A6` |
+| `--color-loan` | Ocean blue `#0369A1` (not purple) |
+| `--color-income` / `--color-expense` | Semantic money |
+
+Avoid: purple-on-white themes, cream+terracotta defaults, heavy glow stacks, emoji decoration.
+
+## Typography
+
+- UI: `Sora` via `--font-family-ui`
+- Amounts: `IBM Plex Mono` + `.font-mono-amount`
+
+## Motion
+
+Use `--duration-fast` / `--duration-normal` and `--ease-out`. Respect `prefers-reduced-motion`. Prefer 2–3 intentional motions (rise, hover lift, empty fade) — not noise.
