@@ -16,7 +16,7 @@ export default defineConfig({
     port: 5173,
     hmr: true,
     // Temporary tunnel host for phone preview — remove when unused
-    allowedHosts: ['.trycloudflare.com'],
+    allowedHosts: ['.trycloudflare.com', '.ngrok-free.app', '.ngrok.app'],
     watch: {
       usePolling: true,
     },
