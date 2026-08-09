@@ -28,19 +28,77 @@ ion-content::part(scroll) {
   width: 100%;
 }
 
-/* ── Page content: full width with side padding ── */
+/*
+ * Shared content rail — header + page body use the same width/padding.
+ * Desktop: max-width shell centered; padding always applied.
+ */
+.layout-rail,
 .page-container {
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
+  margin-inline: 0;
   padding-inline: var(--layout-page-padding-x);
-  padding-bottom: var(--layout-page-padding-bottom);
+}
+
+.page-container {
+  padding-bottom: calc(
+    var(--layout-page-padding-bottom) + env(safe-area-inset-bottom, 0px)
+  );
+}
+
+@media (max-width: 1023px) {
+  /*
+   * Mobile: keep content→footer spacing tight.
+   * Dock clearance lives on AppMobileFooter (or on page-container when it is last).
+   */
+  .page-container {
+    padding-bottom: 8px;
+  }
+
+  /* Detail / error / pages without footer — clear the floating dock */
+  ion-content > .page-container:last-child {
+    padding-bottom: var(--layout-tab-dock-clearance);
+  }
+}
+
+.page-container--narrow {
+  max-width: var(--layout-content-medium);
+  margin-inline: auto;
+}
+
+/* Side padding that matches .layout-rail without max-width (period strip, etc.) */
+.layout-inline {
+  box-sizing: border-box;
+  width: 100%;
+  padding-inline: var(--layout-page-padding-x);
 }
 
 @media (min-width: 1024px) {
-  .page-container--rail {
-    max-width: var(--layout-content-rail);
+  .layout-rail,
+  .page-container {
+    max-width: var(--layout-shell-max);
     margin-inline: auto;
+  }
+
+  .page-container--narrow {
+    max-width: var(--layout-content-medium);
+  }
+
+  .layout-inline {
+    max-width: var(--layout-shell-max);
+    margin-inline: auto;
+  }
+
+  /*
+   * Full-bleed bars (tab bar): keep background edge-to-edge,
+   * but inset children so they line up with .layout-rail content.
+   */
+  .layout-bleed-pad {
+    padding-inline: max(
+      var(--layout-page-padding-x),
+      calc((100% - var(--layout-shell-max)) / 2 + var(--layout-page-padding-x))
+    );
   }
 }
 
@@ -58,29 +116,35 @@ ion-content::part(scroll) {
     background: transparent;
   }
 
-  ion-tabs.tabs-shell ion-tab-bar {
+  ion-tabs.tabs-shell ion-tab-bar.tab-bar {
     order: -1;
     position: sticky;
     top: 0;
     z-index: 100;
+    display: flex;
+    justify-content: center;
+    align-items: center;
     width: 100%;
-    height: auto;
-    min-height: 64px;
-    padding: 10px var(--layout-page-padding-x);
+    height: var(--layout-header-height);
+    min-height: var(--layout-header-height);
+    max-height: var(--layout-header-height);
+    padding: 0;
+    --padding-start: 0;
+    --padding-end: 0;
     border-top: none;
     border-bottom: 1px solid var(--color-border);
-    justify-content: flex-start;
-    align-items: center;
-    gap: 4px;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    box-sizing: border-box;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
   }
 
   ion-tabs.tabs-shell ion-tab-button {
-    flex: 0 1 auto;
+    flex: 0 0 auto;
     max-width: none;
     min-width: 0;
-    min-height: 40px;
+    height: var(--layout-control-height);
+    min-height: var(--layout-control-height);
+    max-height: var(--layout-control-height);
     padding-inline: 14px;
     margin: 0;
     border-radius: var(--radius-full);

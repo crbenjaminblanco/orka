@@ -15,6 +15,8 @@ export default defineConfig({
   server: {
     port: 5173,
     hmr: true,
+    // Temporary tunnel host for phone preview — remove when unused
+    allowedHosts: ['.trycloudflare.com'],
     watch: {
       usePolling: true,
     },

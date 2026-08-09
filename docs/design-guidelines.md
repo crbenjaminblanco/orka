@@ -18,9 +18,34 @@ The SVG mark has **no background tile** — it is a mobile-style transparent gly
 ## Desktop shell (`≥1024px`)
 
 - Top sticky nav with brand + pill tab buttons
+- **Same content width** as pages: `--layout-shell-max` + `--layout-page-padding-x` (header padding matches `.page-container`)
 - Home uses a two-column dashboard (summary | balance panel)
-- Period filter becomes a horizontal control strip
-- Lists use a content rail (`--layout-content-rail`) and larger radius
+- Period filter is a horizontal strip in scroll content (not sticky)
+- Shared heights: `--layout-header-height`, `--layout-control-height`, `--layout-row-height`, `--layout-card-padding`
+
+## Layout
+
+Mobile-first, then adapt:
+
+1. Single column on phone
+2. Multi-column from `640px`
+3. Full-width web shell + **sticky top nav only** from `1024px`
+
+### Alignment convention
+
+- Use `.page-container` or `.layout-inline` — do not invent ad-hoc `max-width` + padding
+- Card grids: stretch peers (`height: 100%` / `align-items: stretch`)
+- List rows: `min-height: var(--layout-row-height)`
+
+### Header / period sticky rules
+
+- **Mobile:** no sticky page header (native app shell); titles live in scroll content with the period filter
+- **Mobile tab bar:** floating glass dock (`--layout-tab-dock-height`), inset from edges — not a full-bleed bar
+- **Mobile filters:** compact “Mostrar filtros” opens a bottom sheet (period + currency); desktop keeps the inline panel
+- **Desktop:** only the top tab bar sticks; page title + period live in scroll content
+- Appearance (Claro/Oscuro) + language: mobile opens Settings from a footer row → bottom sheet modal; desktop uses toolbar toggles
+- Do not put `PeriodFilterBar` inside `ion-header`
+- Chips (currency, place, theme/locale): prefer segmented track (muted rail + elevated active pill)
 
 ## Color system
 
@@ -44,22 +69,6 @@ Light mode is the default product look. Dark tokens exist for preference / `.dar
 
 - **UI:** Sora (`--font-family-ui`)
 - **Money:** IBM Plex Mono + class `.font-mono-amount`
-
-## Layout
-
-Mobile-first, then adapt:
-
-1. Single column on phone
-2. Multi-column from `640px`
-3. Full-width web shell + **sticky top nav only** from `1024px`
-
-### Header / period sticky rules
-
-- **Mobile:** `PageToolbar` (title) sticks; `PagePeriodFilter` scrolls with content
-- **Desktop:** only the top tab bar sticks (brand + tabs + actions); page title + period live in scroll content — never sticky under the nav
-- Do not put `PeriodFilterBar` inside `ion-header`
-
-Shared padding: `--layout-page-padding-x`. Use `.page-container` on page bodies.
 
 ## Components
 

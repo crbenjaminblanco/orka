@@ -1,4 +1,5 @@
 import { resolvePayDayForMonth } from './salary.js'
+import { addMoney, subMoney } from './money.js'
 import {
   getAnchorDate,
   getISOWeekRange,
@@ -76,6 +77,23 @@ function expandMonthly(item, anchor, filter) {
   return dates
 }
 
+/** Fixed calendar days each month (e.g. [14, 28] for quincena CR). */
+function expandMonthDays(item, filter, daysOfMonth) {
+  const dates = []
+  const days = [...new Set(daysOfMonth.map((d) => Number(d)).filter((d) => Number.isFinite(d) && d >= 1))]
+    .sort((a, b) => a - b)
+
+  for (const { year, month } of getMonthsMatchingFilter(filter)) {
+    for (const dayOfMonth of days) {
+      const day = resolvePayDayForMonth(year, month, dayOfMonth)
+      const iso = toISO(year, month, day)
+      if (matchesPeriod(iso, filter)) dates.push(iso)
+    }
+  }
+
+  return dates
+}
+
 function expandAnnual(item, anchor, filter) {
   const interval = item.intervalo_recurrencia ?? 1
   const dates = []
@@ -135,7 +153,11 @@ function expandRecurringItem(item, filter) {
       dates = expandByDays(item, anchor, filter, 7)
       break
     case 'quincenal':
-      dates = expandByDays(item, anchor, filter, 14)
+      if (Array.isArray(item.dias_pago) && item.dias_pago.length > 0) {
+        dates = expandMonthDays(item, filter, item.dias_pago)
+      } else {
+        dates = expandByDays(item, anchor, filter, 14)
+      }
       break
     case 'diario':
       dates = expandByDays(item, anchor, filter, 1)
@@ -171,7 +193,8 @@ export function expandRecurringForPeriod(items, filter) {
 function sumByCurrency(items) {
   const totals = {}
   for (const item of items) {
-    totals[item.tipo_moneda] = (totals[item.tipo_moneda] || 0) + item.monto
+    const code = item.tipo_moneda
+    totals[code] = addMoney(totals[code] || 0, item.monto)
   }
   return totals
 }
@@ -194,7 +217,7 @@ export function buildBalanceByCurrency(expenses, income, loans) {
     const exp = expenseTotals[currency] || 0
     const loan = loanTotals[currency] || 0
     result[currency] = {
-      total: inc - exp - loan,
+      total: subMoney(subMoney(inc, exp), loan),
       breakdown: { income: inc, expense: exp, loan },
     }
   }

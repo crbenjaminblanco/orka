@@ -1,9 +1,10 @@
 <template>
-  <div class="period-filter">
+  <div class="period-filter" tabindex="-1">
     <ion-segment
       :key="periodFilterResetToken"
       :value="filter.granularity"
       scrollable
+      mode="ios"
       class="period-filter__segment"
       @ion-change="onGranularityChange"
     >
@@ -25,17 +26,43 @@
     </ion-segment>
 
     <div class="period-filter__nav">
-      <ion-button fill="clear" size="small" :aria-label="t('filter.prev')" @click="goPrev">
+      <ion-button
+        fill="clear"
+        size="small"
+        class="period-filter__nav-btn"
+        :aria-label="t('filter.prev')"
+        @click="goPrev"
+      >
         <ion-icon slot="icon-only" :icon="chevronBackOutline" />
       </ion-button>
-      <button type="button" class="period-filter__label" @click="resetToNow">
-        {{ periodLabel }}
+
+      <button
+        :id="pickerTriggerId"
+        type="button"
+        class="period-filter__label"
+        :aria-expanded="pickerOpen"
+        :aria-haspopup="true"
+        :aria-label="t('filter.pickPeriod')"
+        @click="pickerOpen = true"
+      >
+        <span class="period-filter__label-text">{{ periodLabel }}</span>
       </button>
-      <ion-button fill="clear" size="small" :aria-label="t('filter.next')" @click="goNext">
+
+      <ion-button
+        fill="clear"
+        size="small"
+        class="period-filter__nav-btn"
+        :aria-label="t('filter.next')"
+        @click="goNext"
+      >
         <ion-icon slot="icon-only" :icon="chevronForwardOutline" />
       </ion-button>
     </div>
-    <p v-if="showHint" class="period-filter__hint">{{ t('filter.todayHint') }}</p>
+
+    <PeriodDatePicker
+      v-model:is-open="pickerOpen"
+      :trigger-id="pickerTriggerId"
+    />
   </div>
 </template>
 
@@ -50,17 +77,23 @@ import {
   IonIcon,
 } from '@ionic/vue'
 import { chevronBackOutline, chevronForwardOutline } from 'ionicons/icons'
-import { periodFilterResetToken, usePeriodFilter } from '@/composables/usePeriodFilter'
+import PeriodDatePicker from '@/components/layout/PeriodDatePicker.vue'
+import { usePeriodFilter } from '@/composables/usePeriodFilter'
 import { formatPeriodLabel } from '@/utils/dateFilter'
 
-defineProps({
-  showHint: { type: Boolean, default: true },
-})
+const pickerTriggerId = 'period-filter-date-trigger'
 
 const { t, locale } = useI18n()
-const { filter, setGranularity, goPrev, goNext, resetToNow } = usePeriodFilter()
+const {
+  filter,
+  resetToken: periodFilterResetToken,
+  setGranularity,
+  goPrev,
+  goNext,
+} = usePeriodFilter()
 
 const segmentInteractive = ref(false)
+const pickerOpen = ref(false)
 
 const periodLabel = computed(() =>
   formatPeriodLabel(filter, locale.value, t),
@@ -79,6 +112,7 @@ function onGranularityChange(event) {
   if (!value || value === filter.granularity) return
 
   setGranularity(value)
+  pickerOpen.value = false
 }
 </script>
 
@@ -87,39 +121,89 @@ function onGranularityChange(event) {
   width: 100%;
   padding: 4px 0 8px;
   box-sizing: border-box;
+  border-radius: var(--radius-lg);
+  outline: none;
+  transition: box-shadow var(--duration-normal) var(--ease-out);
+}
+
+.period-filter--flash {
+  box-shadow: 0 0 0 2px var(--color-primary);
 }
 
 .period-filter__segment {
-  margin-bottom: 8px;
+  margin-bottom: 10px;
+  min-height: var(--layout-control-height);
   --background: var(--color-bg-muted);
+  border-radius: var(--radius-full);
+  padding: 3px;
+}
+
+.period-filter__segment ion-segment-button {
+  --padding-start: 10px;
+  --padding-end: 10px;
+  --indicator-box-shadow: var(--shadow-sm);
+  min-height: calc(var(--layout-control-height) - 6px);
+  letter-spacing: var(--letter-spacing-wide);
 }
 
 .period-filter__nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 4px;
+  min-height: var(--layout-control-height);
+  padding: 3px;
+  background: var(--color-bg-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+}
+
+.period-filter__nav-btn {
+  --padding-start: 8px;
+  --padding-end: 8px;
+  --color: var(--color-text-muted);
+  --border-radius: var(--radius-full);
+  min-width: var(--layout-control-height);
+  margin: 0;
 }
 
 .period-filter__label {
   flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
   text-align: center;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text);
   text-transform: capitalize;
   line-height: var(--line-height-snug);
-  background: none;
-  border: none;
-  padding: 8px 4px;
+  background: transparent;
+  border: 1px solid transparent;
+  min-height: calc(var(--layout-control-height) - 6px);
+  padding: 6px 12px;
   cursor: pointer;
-  border-radius: var(--radius-md);
-  transition: background var(--duration-fast) var(--ease-out);
+  border-radius: var(--radius-full);
+  transition:
+    background var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
 }
 
-.period-filter__label:hover {
+.period-filter__label-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.period-filter__label:hover,
+.period-filter__label[aria-expanded='true'] {
   color: var(--color-primary);
   background: var(--color-primary-muted);
+  border-color: color-mix(in srgb, var(--color-primary) 28%, var(--color-border));
 }
 
 .period-filter__label:focus-visible {
@@ -127,29 +211,17 @@ function onGranularityChange(event) {
   box-shadow: var(--shadow-focus);
 }
 
-.period-filter__hint {
-  margin: 4px 0 0;
-  text-align: center;
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-}
-
-.period-filter__nav ion-button {
-  --color: var(--color-text-muted);
-  flex-shrink: 0;
-  --border-radius: var(--radius-full);
-}
-
 @media (min-width: 1024px) {
   .period-filter {
     padding: 0;
   }
 
+  .period-filter__segment {
+    margin-bottom: 0;
+  }
+
   .period-filter__nav {
-    background: var(--color-bg-muted);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-full);
-    padding: 2px 8px;
+    width: 100%;
   }
 }
 </style>

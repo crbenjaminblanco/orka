@@ -36,6 +36,10 @@ export function sanitizeSalaryInput(key, value, fallback) {
   if (key === 'firstFortnightPayDay' || key === 'secondFortnightPayDay') {
     return clampPayDay(value, fallback)
   }
+  if (key === 'aguinaldoMonthsWorked') {
+    if (!Number.isFinite(value)) return fallback
+    return Math.min(12, Math.max(0, Math.round(value)))
+  }
   if (key === 'cajaRate' || key === 'firstFortnightRate') {
     return clampRate(value, fallback)
   }

@@ -7,13 +7,15 @@
     "notFound": "Movimiento no encontrado",
     "yes": "Sí",
     "no": "No",
-    "none": "-"
+    "none": "-",
+    "back": "Volver",
+    "close": "Cerrar"
   },
   "nav": {
     "home": "Inicio",
     "expenses": "Gastos",
     "income": "Ingresos",
-    "loans": "Préstamos",
+    "loans": "Deudas",
     "salary": "Salario"
   },
   "auth": {
@@ -35,13 +37,63 @@
     "title": "Orka",
     "expenses": "Gastos",
     "income": "Ingresos",
-    "loans": "Préstamos",
+    "loans": "Deudas",
     "movements": "{count} movimientos",
     "balanceByCurrency": "Balance por moneda",
+    "balance": "Balance",
     "inFavor": "a favor",
     "against": "en contra",
+    "outflow": "Gastos",
+    "periodFlow": "Flujo del periodo",
+    "periodFlowHint": "Ingresos frente a gastos (incluye deudas)",
+    "fxCombined": "Total",
+    "currencyFilter": "Moneda",
+    "currencyFilterLabel": "Moneda",
+    "currencyTotalHint": "Todo convertido a colones",
+    "currencyCrcHint": "Solo movimientos en CRC",
+    "currencyUsdHint": "Solo movimientos en USD",
+    "currencyEmpty": "Sin movimientos en {currency} este periodo",
+    "balanceTotal": "Balance total (CRC)",
+    "balanceCurrency": "Balance {currency}",
+    "fxRateNote": "USD→CRC venta BCCR {venta} · {date}",
+    "fxTitle": "Tipo de cambio USD/CRC",
+    "fxCompra": "Compra",
+    "fxVenta": "Venta",
+    "fxUsdCrc": "USD → CRC · BCCR",
+    "fxDate": "Referencia {date}",
+    "flowGroupFilter": "Filtrar flujo por grupo de cuenta",
+    "placeFilter": "Filtrar por grupo",
+    "placeFilterLabel": "Grupo",
+    "accountFilterLabel": "Cuenta",
+    "places": {
+      "all": "Todos",
+      "avalon": "Avalon",
+      "fuerteventura": "Fuerteventura",
+      "zarcero": "Zarcero",
+      "ella": "Ella"
+    },
+    "flowGroups": {
+      "all": "Todo",
+      "efectivo": "Efectivo",
+      "debito": "Débito",
+      "credito": "Crédito"
+    },
+    "insightsTitle": "Detalle del periodo",
+    "insightsHint": "Según la moneda elegida arriba",
+    "insightsHintCrc": "Solo colones",
+    "insightsHintUsd": "Solo dólares",
+    "insightsPriorityHint": "Barras: áreas de gasto",
+    "insightsDebtTitle": "Deudas pendientes",
+    "insightsDebtHint": "Barras: cuotas del periodo",
+    "insightsDebtCenter": "Saldo",
+    "viewFlowDetail": "Ver en detalle",
+    "flowDetailTitle": "Desglose del flujo",
+    "flowDetailHint": "Cada movimiento del balance — las cuotas de deudas van en gastos",
+    "flowDetailEmpty": "No hay movimientos para desglosar",
+    "placeEmptyExpandPeriod": "Sin movimientos de {place} en este periodo. Prueba ampliar el periodo (trimestre o año).",
+    "placeEmptyGoToPeriod": "Ir al filtro de periodo",
     "aboutTitle": "Sobre esta app",
-    "aboutText": "Datos en backend/data/*.json vía API. Lista para iOS y Android con Capacitor."
+    "aboutText": "Orka lee tus finanzas desde la API (backend/data/*.json) y está lista para iOS y Android con Capacitor."
   },
   "filter": {
     "day": "Día",
@@ -53,13 +105,135 @@
     "next": "Periodo siguiente",
     "weekRange": "{start} – {end}",
     "quarterLabel": "T{quarter} {year}",
-    "todayHint": "Toca el periodo para volver a hoy",
-    "noDataForPeriod": "Sin movimientos en {period}"
+    "quarterShort": "T{quarter}",
+    "noDataForPeriod": "Sin movimientos en {period}",
+    "pickPeriod": "Elegir periodo",
+    "showFilters": "Mostrar filtros",
+    "filtersTitle": "Filtros",
+    "filtersDone": "Listo",
+    "jumpToday": "Hoy",
+    "jumpThisWeek": "Esta semana",
+    "jumpThisMonth": "Este mes",
+    "jumpThisQuarter": "Este trimestre",
+    "jumpThisYear": "Este año"
   },
   "transaction": {
     "recurring": "Recurrente",
     "inactive": "Inactivo",
-    "annualRate": "{rate}% anual"
+    "annualRate": "{rate}% anual",
+    "zeroRate": "0% · sin interés",
+    "installmentProgress": "Cuota {current}/{total}",
+    "balanceChip": "Pendiente {amount}",
+    "lastInstallmentChip": "Fin {date}",
+    "priority": {
+      "must": "Imprescindible",
+      "need": "Necesario",
+      "want": "Deseo"
+    },
+    "categoryPath": "{group} · {item}"
+  },
+  "charts": {
+    "ungrouped": "Sin clasificar",
+    "other": "Sin clasificar",
+    "groupBy": "Agrupar gráfico por",
+    "modes": {
+      "priority": "Prioridad",
+      "category": "Categoría",
+      "source": "Origen",
+      "account": "Cuenta",
+      "installment": "Cuotas",
+      "balance": "Saldo"
+    },
+    "incomeSources": {
+      "salary": "Salario",
+      "salary1": "Salario · 1ra quincena",
+      "salary2": "Salario · 2da quincena",
+      "aguinaldo": "Aguinaldo"
+    },
+    "expense": {
+      "title": "Tipo de gasto",
+      "center": "Total",
+      "modes": {
+        "priority": "Por must / need / want",
+        "category": "Por área de gasto"
+      }
+    },
+    "income": {
+      "title": "Ingresos",
+      "center": "Total",
+      "modes": {
+        "source": "Por origen",
+        "account": "Por cuenta"
+      }
+    },
+    "loan": {
+      "title": "Préstamos",
+      "center": "Total",
+      "modes": {
+        "installment": "Cuotas del periodo",
+        "balance": "Saldo pendiente"
+      }
+    }
+  },
+  "list": {
+    "organize": "Organizar lista",
+    "groupBy": "Agrupar",
+    "sortBy": "Ordenar",
+    "ascending": "Ascendente",
+    "descending": "Descendente",
+    "ungrouped": "Sin etiqueta",
+    "group": {
+      "date": "Fecha",
+      "account": "Cuenta",
+      "label": "Etiqueta",
+      "category": "Categoría",
+      "priority": "Prioridad",
+      "rate": "Tasa"
+    },
+    "sort": {
+      "date": "Fecha",
+      "amount": "Monto",
+      "name": "Nombre",
+      "priority": "Prioridad",
+      "balance": "Saldo",
+      "rate": "Tasa",
+      "progress": "Avance"
+    },
+    "rateBuckets": {
+      "0": "Tasa 0%",
+      "low": "Hasta 12%",
+      "mid": "12% – 20%",
+      "high": "Más de 20%"
+    }
+  },
+  "categories": {
+    "groups": {
+      "housing": "Vivienda",
+      "utilities": "Servicios",
+      "transport": "Transporte",
+      "wellness": "Bienestar",
+      "protection": "Protección",
+      "subscriptions": "Suscripciones",
+      "lifestyle": "Estilo de vida",
+      "other": "Sin clasificar"
+    },
+    "items": {
+      "realty": "Propiedad",
+      "rent": "Alquiler",
+      "maintenance": "Mantenimiento",
+      "utilities": "Servicios básicos",
+      "transport": "Movilidad",
+      "wellness": "Cuidado personal",
+      "fitness": "Deporte",
+      "insurance": "Seguros",
+      "childSupport": "Manutención",
+      "audio": "Audio y apps",
+      "streaming": "Streaming",
+      "software": "Software",
+      "services": "Servicios",
+      "family": "Familia",
+      "other": "Sin clasificar"
+    }
   },
   "frequency": {
     "diario": "Diario",
@@ -78,33 +252,49 @@
   },
   "detail": {
     "title": "Detalle",
+    "summary": "Resumen",
     "types": {
       "expenses": "Gasto",
       "income": "Ingreso",
-      "loans": "Préstamo"
+      "loans": "Deuda"
     },
     "account": "Cuenta",
     "currency": "Moneda",
-    "label": "Label",
+    "label": "Etiqueta",
+    "category": "Categoría",
+    "categoryGroup": "Área",
+    "priority": "Prioridad",
     "note": "Nota",
-    "issueDate": "Fecha emisión",
-    "paymentDate": "Fecha pago",
+    "issueDate": "Fecha de emisión",
+    "paymentDate": "Fecha de pago",
     "dueDate": "Fecha límite",
     "recurring": "Recurrente",
     "frequency": "Frecuencia",
     "active": "Activo",
-    "loanSection": "Datos del préstamo",
+    "loanSection": "Datos de la deuda",
     "annualInterest": "Interés anual",
-    "advanceInterest": "Interés adelanto cuota",
-    "lastInstallment": "Última cuota",
-    "insurance": "Seguro"
+    "advanceInterest": "Interés por adelanto",
+    "startDate": "Inicio del crédito",
+    "lastInstallment": "Última cuota del plan",
+    "lastCharge": "Último cargo",
+    "insurance": "Seguro",
+    "origin": "Origen",
+    "creditAmount": "Monto del crédito",
+    "outstandingBalance": "Saldo pendiente",
+    "installmentAmount": "Cuota del periodo",
+    "installmentProgress": "Progreso de cuotas",
+    "totalInstallments": "Cuotas totales"
   },
   "settings": {
+    "title": "Configuración",
+    "subtitle": "Tema e idioma",
+    "openHint": "Tema e idioma",
+    "done": "Listo",
     "language": "Idioma",
-    "theme": "Tema",
+    "theme": "Apariencia",
+    "appearance": "Apariencia",
     "themeLight": "Claro",
-    "themeDark": "Oscuro",
-    "themeSystem": "Sistema"
+    "themeDark": "Oscuro"
   },
   "accounts": {
     "title": "Cuentas",
@@ -116,7 +306,16 @@
     "currencies": "Monedas",
     "dayOfMonth": "Día {day}",
     "noBillingCycle": "-",
-    "inactive": "Inactiva"
+    "inactive": "Inactiva",
+    "creditCard": "Tarjeta",
+    "cashWallet": "Efectivo",
+    "cashName": "Efectivo",
+    "debitAccount": "Débito",
+    "groups": {
+      "cash": "Efectivo",
+      "debit": "Débito",
+      "credit": "Crédito"
+    }
   },
   "salary": {
     "title": "Calculadora de salario",
@@ -144,6 +343,12 @@
     "netMonthly": "Neto mensual",
     "firstFortnight": "1ra quincena",
     "secondFortnight": "2da quincena",
+    "aguinaldo": "Aguinaldo",
+    "aguinaldoMonths": "Meses laborados (aguinaldo, 1–12)",
+    "aguinaldoHint": "Ley 2412 · MTSS: promedio de salarios del 1 dic al 30 nov ÷ 12. Se carga el 31 de diciembre.",
+    "aguinaldoDocs": "Documentación MTSS",
+    "aguinaldoDocsOffline": "MTSS no respondió; se usa la fórmula oficial Ley 2412.",
+    "aguinaldoLoadDate": "Fecha en Orka: 31 dic",
     "updateSalary": "Actualizar salario",
     "updateSuccess": "Salario guardado en salary.json",
     "updateError": "No se pudo guardar el salario"

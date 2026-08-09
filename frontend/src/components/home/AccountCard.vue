@@ -1,32 +1,39 @@
 <template>
   <article
     class="account-card"
-    :class="{ 'account-card--inactive': !account.activo, 'account-card--cash': !hasBillingCycle }"
+    :class="{
+      'account-card--inactive': !account.activo,
+      [`account-card--${tipo}`]: true,
+    }"
   >
-    <div class="account-card__accent" />
-    <div class="account-card__body">
-      <h3 class="account-card__name">{{ account.nombre }}</h3>
+    <div class="account-card__face">
+      <header class="account-card__top">
+        <span class="account-card__chip" aria-hidden="true" />
+        <span class="account-card__kind">{{ kindLabel }}</span>
+      </header>
 
-      <div class="account-card__meta">
-        <dl v-if="hasBillingCycle" class="account-card__dates">
-          <div class="account-card__date">
-            <dt class="account-card__label">{{ t('accounts.cutOffShort') }}</dt>
-            <dd class="account-card__value font-mono-amount">
-              {{ formatBillingDayValue(account.fecha_corte) }}
-            </dd>
-          </div>
-          <div class="account-card__date">
-            <dt class="account-card__label">{{ t('accounts.paymentShort') }}</dt>
-            <dd class="account-card__value font-mono-amount">
-              {{ formatBillingDayValue(account.fecha_pago) }}
-            </dd>
-          </div>
-        </dl>
-
-        <p v-else class="account-card__cash-note">{{ t('accounts.noBillingCycle') }}</p>
+      <div class="account-card__main">
+        <h3 class="account-card__name">{{ displayName }}</h3>
+        <p class="account-card__currencies">{{ account.monedas.join(' · ') }}</p>
       </div>
 
-      <p class="account-card__currencies">{{ account.monedas.join(' / ') }}</p>
+      <footer class="account-card__footer">
+        <template v-if="tipo === 'credito'">
+          <div class="account-card__stat">
+            <span class="account-card__label">{{ t('accounts.cutOffShort') }}</span>
+            <span class="account-card__value font-mono-amount">
+              {{ formatBillingDayValue(account.fecha_corte) }}
+            </span>
+          </div>
+          <div class="account-card__stat">
+            <span class="account-card__label">{{ t('accounts.paymentShort') }}</span>
+            <span class="account-card__value font-mono-amount">
+              {{ formatBillingDayValue(account.fecha_pago) }}
+            </span>
+          </div>
+        </template>
+        <p v-else class="account-card__cash-note">{{ t('accounts.noBillingCycle') }}</p>
+      </footer>
     </div>
   </article>
 </template>
@@ -35,6 +42,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { formatBillingDayValue } from '@/utils/format'
+import { formatAccountName, resolveAccountTipo } from '@/utils/accounts'
 
 const props = defineProps({
   account: {
@@ -45,17 +53,28 @@ const props = defineProps({
 
 const { t } = useI18n()
 
-const hasBillingCycle = computed(() => props.account.fecha_corte != null)
+const tipo = computed(() => resolveAccountTipo(props.account))
+
+const displayName = computed(() => formatAccountName(props.account.nombre, t))
+
+const kindLabel = computed(() => {
+  if (tipo.value === 'credito') return t('accounts.creditCard')
+  if (tipo.value === 'efectivo') return t('accounts.cashWallet')
+  return t('accounts.debitAccount')
+})
 </script>
 
 <style scoped>
 .account-card {
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 5.25rem;
+  border-radius: 18px;
   overflow: hidden;
-  text-align: center;
+  border: 1px solid transparent;
+  box-shadow:
+    0 8px 22px color-mix(in srgb, var(--color-primary) 10%, transparent),
+    var(--shadow-sm);
   transition:
     transform var(--duration-normal) var(--ease-out),
     box-shadow var(--duration-normal) var(--ease-out);
@@ -63,89 +82,172 @@ const hasBillingCycle = computed(() => props.account.fecha_corte != null)
 
 @media (hover: hover) and (pointer: fine) {
   .account-card:hover {
-    transform: translateY(-2px);
+    transform: translateY(-1px);
     box-shadow: var(--shadow-md);
   }
 }
 
 .account-card--inactive {
-  opacity: 0.65;
+  opacity: 0.6;
 }
 
-.account-card__accent {
-  height: 3px;
-  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
-}
-
-.account-card--cash .account-card__accent {
-  background: var(--color-text-muted);
-}
-
-.account-card__body {
-  padding: 16px;
-}
-
-.account-card__name {
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--letter-spacing-tight);
-  color: var(--color-text);
-  margin: 0 0 14px;
-}
-
-.account-card__meta {
-  display: flex;
-  align-items: center;
-  min-height: 58px;
-  margin: 0 0 14px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--color-border-subtle);
-}
-
-.account-card__dates {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  width: 100%;
-  margin: 0;
-}
-
-.account-card__date {
+.account-card__face {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 4px;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 5.25rem;
+  padding: 12px 14px;
+  color: var(--color-text-inverse);
 }
 
-.account-card__label {
-  font-size: var(--font-size-xs);
+/* Credit cards — ocean / teal */
+.account-card--credito .account-card__face {
+  background:
+    radial-gradient(ellipse 80% 70% at 100% 0%, rgb(125 211 199 / 0.28), transparent 55%),
+    linear-gradient(135deg, #0b4f6c 0%, #0a3a52 48%, #083042 100%);
+}
+
+/* Debit — slate bank look, distinct from credit */
+.account-card--debito .account-card__face {
+  background:
+    radial-gradient(ellipse 70% 60% at 0% 100%, rgb(148 163 184 / 0.22), transparent 50%),
+    linear-gradient(135deg, #334155 0%, #1e293b 52%, #0f172a 100%);
+  border: 1px solid color-mix(in srgb, #94a3b8 28%, transparent);
+}
+
+.account-card--debito .account-card__chip {
+  background: linear-gradient(145deg, #cbd5e1 0%, #94a3b8 55%, #64748b 100%);
+}
+
+/* Cash / wallet — light surface */
+.account-card--efectivo .account-card__face {
+  color: var(--color-text);
+  background:
+    linear-gradient(135deg, var(--color-bg-elevated), var(--color-primary-muted));
+  border: 1px solid var(--color-border);
+}
+
+.account-card--efectivo .account-card__chip {
+  background: linear-gradient(145deg, var(--color-accent-soft), var(--color-accent));
+}
+
+.account-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 0;
+}
+
+.account-card__chip {
+  width: 26px;
+  height: 18px;
+  border-radius: 4px;
+  background:
+    linear-gradient(145deg, #f0d78c 0%, #c9a227 55%, #a68516 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25);
+  flex-shrink: 0;
+}
+
+.account-card__kind {
+  font-size: 0.625rem;
   font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-wide);
   text-transform: uppercase;
-  color: var(--color-text-muted);
-  margin: 0;
+  opacity: 0.78;
 }
 
-.account-card__value {
-  font-size: var(--font-size-xl);
+.account-card__main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.account-card__name {
+  margin: 0;
+  font-size: var(--font-size-base);
   font-weight: var(--font-weight-bold);
-  color: var(--color-text);
-  margin: 0;
-}
-
-.account-card__cash-note {
-  width: 100%;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-  margin: 0;
-  text-align: center;
+  letter-spacing: var(--letter-spacing-tight);
+  line-height: var(--line-height-tight);
 }
 
 .account-card__currencies {
+  margin: 0;
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
+  letter-spacing: 0.04em;
+  opacity: 0.8;
+}
+
+.account-card__footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: 20px;
+  min-height: 0;
+}
+
+.account-card__stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 3.5rem;
+}
+
+.account-card__label {
+  font-size: 0.625rem;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-wide);
-  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+
+.account-card__value {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-tight);
+  line-height: 1;
+}
+
+.account-card__cash-note {
   margin: 0;
+  font-size: var(--font-size-xs);
+  opacity: 0.75;
+}
+
+@media (min-width: 640px) {
+  .account-card,
+  .account-card__face {
+    min-height: 4.75rem;
+  }
+
+  .account-card__face {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    column-gap: 16px;
+    row-gap: 0;
+    padding: 12px 16px;
+  }
+
+  .account-card__top {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 4.25rem;
+  }
+
+  .account-card__main {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .account-card__footer {
+    flex: 0 0 auto;
+    margin-inline-start: auto;
+    align-items: center;
+  }
 }
 </style>

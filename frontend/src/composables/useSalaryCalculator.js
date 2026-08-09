@@ -25,6 +25,8 @@ const EMPTY_RESULT = {
   netMonthly: 0,
   firstFortnight: 0,
   secondFortnight: 0,
+  aguinaldo: 0,
+  aguinaldoDetail: null,
 }
 
 function normalizeInputs(saved) {
@@ -46,6 +48,7 @@ function normalizeInputs(saved) {
     extraAmount: merged.extraAmount,
     overtime: merged.overtime ?? 0,
     bonus: merged.bonus ?? 0,
+    aguinaldoMonthsWorked: merged.aguinaldoMonthsWorked ?? 12,
     cajaRate: merged.cajaRate,
     firstFortnightRate: merged.firstFortnightRate,
     taxCredit: merged.taxCredit,

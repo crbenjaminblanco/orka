@@ -1,22 +1,42 @@
 ﻿<template>
   <ion-button
-    id="locale-toggle-trigger"
-    fill="clear"
+    :id="triggerId"
+    :fill="showLabel ? 'outline' : 'clear'"
     class="locale-toggle"
+    :class="{ 'locale-toggle--labeled': showLabel }"
     :aria-label="t('settings.language')"
   >
-    <span slot="icon-only" class="locale-toggle__code">{{ currentCode }}</span>
+    <FlagIcon :code="locale" size="sm" class="locale-toggle__flag" />
+    <span class="locale-toggle__code">{{ currentCode }}</span>
+    <ion-icon
+      v-if="showLabel"
+      class="locale-toggle__chevron"
+      :icon="chevronDownOutline"
+      aria-hidden="true"
+    />
   </ion-button>
 
-  <ion-popover trigger="locale-toggle-trigger" dismiss-on-select="true">
+  <ion-popover
+    class="toolbar-menu-popover"
+    :trigger="triggerId"
+    :show-backdrop="false"
+    dismiss-on-select="true"
+    side="bottom"
+    alignment="end"
+  >
     <ion-list lines="none" class="locale-toggle__list">
       <ion-item
         v-for="opt in options"
         :key="opt.value"
         button
         :detail="false"
+        class="toolbar-menu-option"
+        :class="{ 'toolbar-menu-option--active': locale === opt.value }"
         @click="selectLocale(opt.value)"
       >
+        <span slot="start" class="locale-toggle__option-flag">
+          <FlagIcon :code="opt.value" size="md" />
+        </span>
         <ion-label>{{ opt.label }}</ion-label>
         <ion-icon
           v-if="locale === opt.value"
@@ -41,12 +61,19 @@ import {
   IonItem,
   IonLabel,
 } from '@ionic/vue'
-import { checkmarkOutline } from 'ionicons/icons'
+import { checkmarkOutline, chevronDownOutline } from 'ionicons/icons'
+import FlagIcon from '@/components/ui/FlagIcon.vue'
 import { useLocale } from '@/composables/useLocale'
+
+const props = defineProps({
+  showLabel: { type: Boolean, default: false },
+  idPrefix: { type: String, default: 'locale' },
+})
 
 const { t } = useI18n()
 const { locale, options } = useLocale()
 
+const triggerId = computed(() => `${props.idPrefix}-toggle-trigger`)
 const currentCode = computed(() => locale.value.toUpperCase())
 
 function selectLocale(value) {
@@ -56,21 +83,61 @@ function selectLocale(value) {
 
 <style scoped>
 .locale-toggle {
-  --color: var(--color-text-muted);
+  --color: var(--color-text-secondary);
+  margin: 0;
+  text-transform: none;
+}
+
+.locale-toggle--labeled {
+  --background: var(--color-bg-elevated);
+  --background-hover: var(--color-primary-muted);
+  --background-activated: var(--color-primary-muted);
+  --color: var(--color-text);
+  --border-color: var(--color-border);
+  --border-width: 1px;
+  --border-radius: var(--radius-full);
+  --padding-start: 12px;
+  --padding-end: 10px;
+  --box-shadow: var(--shadow-sm);
+  min-height: var(--layout-control-height);
+  height: var(--layout-control-height);
+  font-weight: var(--font-weight-semibold);
+}
+
+.locale-toggle__flag {
+  /* Spacing via adjacent text, same as theme-toggle__icon → label */
+  flex-shrink: 0;
 }
 
 .locale-toggle__code {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.5rem;
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
+  margin-inline-start: 6px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
   letter-spacing: var(--letter-spacing-wide);
+  color: var(--color-primary);
+}
+
+.locale-toggle--labeled .locale-toggle__code {
+  font-size: var(--font-size-sm);
+}
+
+.locale-toggle__chevron {
+  margin-inline-start: 4px;
+  font-size: 14px;
+  color: var(--color-text-muted);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.locale-toggle.ion-activated .locale-toggle__chevron {
+  transform: translateY(1px);
 }
 
 .locale-toggle__list {
-  padding: 4px 0;
-  min-width: 160px;
+  min-width: 188px;
+}
+
+.locale-toggle__option-flag {
+  display: inline-flex;
+  align-items: center;
 }
 </style>

@@ -1,16 +1,25 @@
 ﻿<template>
-  <div class="toolbar-actions">
-    <LocaleToggle />
-    <span class="toolbar-actions__divider" aria-hidden="true" />
-    <ThemeToggle />
+  <div class="toolbar-actions" :class="{ 'toolbar-actions--desktop': variant === 'desktop' }">
+    <LocaleToggle
+      :show-label="variant === 'desktop'"
+      :id-prefix="`${idPrefix}-locale`"
+    />
+    <ThemeToggle
+      :show-label="variant === 'desktop'"
+      :id-prefix="`${idPrefix}-theme`"
+    />
     <ion-button
       v-if="showLogout"
       fill="clear"
       class="toolbar-actions__logout"
+      :class="{ 'toolbar-actions__logout--desktop': variant === 'desktop' }"
       :aria-label="t('auth.signOut')"
       @click="onLogout"
     >
       <ion-icon slot="icon-only" :icon="logOutOutline" />
+      <span v-if="variant === 'desktop'" class="toolbar-actions__logout-label">
+        {{ t('auth.signOut') }}
+      </span>
     </ion-button>
     <slot />
   </div>
@@ -26,6 +35,15 @@ import LocaleToggle from '@/components/layout/LocaleToggle.vue'
 import ThemeToggle from '@/components/layout/ThemeToggle.vue'
 import { useAuth } from '@/composables/useAuth'
 import { isAuthConfigured } from '@/config/amplify'
+
+defineProps({
+  variant: {
+    type: String,
+    default: 'compact',
+    validator: (v) => ['compact', 'desktop'].includes(v),
+  },
+  idPrefix: { type: String, default: 'toolbar' },
+})
 
 const { t } = useI18n()
 const router = useRouter()
@@ -47,12 +65,22 @@ async function onLogout() {
   padding-inline: 6px 10px;
 }
 
-.toolbar-actions__divider {
-  flex-shrink: 0;
-  width: 1px;
-  height: 18px;
-  margin-inline: 4px;
-  background: var(--color-border);
+.toolbar-actions--desktop {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.toolbar-actions--desktop :deep(ion-button.locale-toggle--labeled),
+.toolbar-actions--desktop :deep(ion-button.theme-toggle--labeled) {
+  flex: 0 0 auto;
+  margin: 0;
+  min-width: 0;
+  opacity: 1;
+  visibility: visible;
 }
 
 .toolbar-actions :deep(ion-button) {
@@ -61,11 +89,39 @@ async function onLogout() {
   --padding-top: 8px;
   --padding-bottom: 8px;
   margin: 0;
-  min-width: 40px;
-  min-height: 40px;
+  min-width: var(--layout-control-height);
+  min-height: var(--layout-control-height);
+}
+
+.toolbar-actions--desktop :deep(ion-button.locale-toggle--labeled),
+.toolbar-actions--desktop :deep(ion-button.theme-toggle--labeled) {
+  --padding-start: 12px;
+  --padding-end: 10px;
+  min-width: auto;
 }
 
 .toolbar-actions :deep(ion-button::part(native)) {
   border-radius: var(--radius-sm);
+}
+
+.toolbar-actions--desktop :deep(ion-button.locale-toggle--labeled::part(native)),
+.toolbar-actions--desktop :deep(ion-button.theme-toggle--labeled::part(native)) {
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-elevated);
+  box-shadow: var(--shadow-sm);
+}
+
+.toolbar-actions__logout--desktop {
+  --background: transparent;
+  --padding-start: 10px;
+  --padding-end: 12px;
+  gap: 6px;
+}
+
+.toolbar-actions__logout-label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  text-transform: none;
 }
 </style>

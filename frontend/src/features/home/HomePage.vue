@@ -1,10 +1,8 @@
 <template>
   <ion-page>
-    <PageToolbar :title="t('home.title')" />
-
     <ion-content :fullscreen="true">
-      <PagePeriodFilter />
-      <LoadingState v-if="loading" />
+      <PagePeriodFilter :title="t('nav.home')" />
+      <LoadingState v-if="loading || periodLoading" />
       <div v-else-if="errorKey" class="home-page__error page-container">
         <EmptyState :message="t(errorKey)" />
         <p class="home-page__error-hint">{{ t('common.loadErrorHint') }}</p>
@@ -12,108 +10,185 @@
       </div>
 
       <div v-else class="home-page page-container">
+        <section class="home-page__flow">
+          <HomeFlowFilters v-model:place="flowPlace" />
+
+          <HomeFlowHighlights
+            :income="viewFlow.income"
+            :expense="viewFlow.expense"
+            :income-count="viewIncome.length"
+            :expense-count="viewExpenses.length + viewLoans.length"
+            :currency="displayCurrency"
+          />
+
+          <PeriodOverviewChart
+            :expenses="viewExpenses"
+            :income="viewIncome"
+            :loans="viewLoans"
+            :currency-tab="currencyTab"
+            :scoped-to-items="true"
+            :empty-message="viewEmptyLabel"
+            :empty-action="emptyAction"
+            :empty-action-label="emptyActionLabel"
+          />
+        </section>
+
+        <section v-if="hasBreakdowns" class="home-page__breakdowns">
+          <TabChartPanel
+            v-if="viewIncome.length"
+            type="income"
+            :items="viewIncome"
+            :currency-tab="currencyTab"
+            :display-currency="displayCurrency"
+            :empty-message="viewEmptyLabel"
+          />
+          <TabChartPanel
+            v-if="viewExpenses.length"
+            type="expense"
+            :items="viewExpenses"
+            :currency-tab="currencyTab"
+            :display-currency="displayCurrency"
+            :empty-message="viewEmptyLabel"
+          />
+          <TabChartPanel
+            v-if="viewLoans.length"
+            type="loan"
+            :items="viewLoans"
+            :currency-tab="currencyTab"
+            :display-currency="displayCurrency"
+            :empty-message="viewEmptyLabel"
+          />
+        </section>
+
         <section class="home-page__accounts">
           <header class="home-page__hero home-page__hero--accounts">
-            <p class="home-page__eyebrow">Orka</p>
             <p class="home-page__greeting">{{ t('accounts.title') }}</p>
           </header>
-          <AccountsPanel :accounts="accounts" />
-        </section>
-
-        <div class="home-page__dashboard">
-          <header class="home-page__hero home-page__hero--dash">
-            <p class="home-page__greeting">{{ t('home.title') }}</p>
-            <p class="home-page__tagline">{{ t('home.balanceByCurrency') }}</p>
-          </header>
-
-          <section class="home-page__summary">
-            <SummaryCard
-              :title="t('home.expenses')"
-              :subtitle="t('home.movements', { count: totalExpenses })"
-              :icon="trendingDownOutline"
-              variant="expense"
-            />
-            <SummaryCard
-              :title="t('home.income')"
-              :subtitle="t('home.movements', { count: totalIncome })"
-              :icon="trendingUpOutline"
-              variant="income"
-            />
-            <SummaryCard
-              :title="t('home.loans')"
-              :subtitle="t('home.movements', { count: totalLoans })"
-              :icon="walletOutline"
-              variant="loan"
-            />
-          </section>
-
-          <section class="home-page__balance">
-            <h2 class="home-page__section-title">{{ t('home.balanceByCurrency') }}</h2>
-            <EmptyState
-              v-if="periodHasNoMovements"
-              :message="periodEmptyLabel"
-              :icon="calendarOutline"
-            />
-            <template v-else>
-              <BalanceCard
-                v-for="(entry, currency) in balanceByCurrency"
-                :key="currency"
-                :currency="currency"
-                :total="entry.total"
-                :breakdown="entry.breakdown"
-              />
-            </template>
-          </section>
-        </div>
-
-        <section class="home-page__about">
-          <article class="home-page__about-card">
-            <h3 class="home-page__about-title">{{ t('home.aboutTitle') }}</h3>
-            <p class="home-page__about-text">{{ t('home.aboutText') }}</p>
-          </article>
+          <AccountsPanel :accounts="viewAccounts" />
         </section>
       </div>
+
+      <AppMobileFooter v-if="!loading && !errorKey" show-about />
     </ion-content>
   </ion-page>
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { IonPage, IonContent, IonButton } from '@ionic/vue'
-import {
-  trendingDownOutline,
-  trendingUpOutline,
-  walletOutline,
-  calendarOutline,
-} from 'ionicons/icons'
-import PageToolbar from '@/components/layout/PageToolbar.vue'
 import PagePeriodFilter from '@/components/layout/PagePeriodFilter.vue'
 import LoadingState from '@/components/ui/LoadingState.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
-import SummaryCard from '@/components/home/SummaryCard.vue'
-import BalanceCard from '@/components/home/BalanceCard.vue'
 import AccountsPanel from '@/components/home/AccountsPanel.vue'
+import PeriodOverviewChart from '@/components/home/PeriodOverviewChart.vue'
+import HomeFlowFilters from '@/components/home/HomeFlowFilters.vue'
+import HomeFlowHighlights from '@/components/home/HomeFlowHighlights.vue'
+import TabChartPanel from '@/components/charts/TabChartPanel.vue'
+import AppMobileFooter from '@/components/layout/AppMobileFooter.vue'
 import { useFinances } from '@/composables/useFinances'
-import { usePeriodEmptyLabel } from '@/composables/usePeriodFilter'
+import { usePeriodEmptyLabel, focusPeriodFilterTabs } from '@/composables/usePeriodFilter'
+import { CURRENCY_FILTER_TOTAL, useCurrencyFilter } from '@/composables/useCurrencyFilter'
+import { buildHomeFlow, scopeHomeItems } from '@/utils/homeCharts'
 
 const { t } = useI18n()
 const periodEmptyLabel = usePeriodEmptyLabel()
+const { currencyTab, displayCurrency } = useCurrencyFilter()
 const {
   loading,
   periodLoading,
   errorKey,
-  totalExpenses,
-  totalIncome,
-  totalLoans,
-  balanceByCurrency,
+  filteredExpenses,
+  filteredIncome,
+  filteredLoans,
   accounts,
   loadData,
   reloadData,
 } = useFinances()
 
-const periodHasNoMovements = computed(
-  () => !periodLoading.value && totalExpenses.value + totalIncome.value + totalLoans.value === 0,
+const flowPlace = ref('all')
+
+const homeScope = computed(() =>
+  scopeHomeItems(filteredExpenses.value, filteredIncome.value, filteredLoans.value, {
+    place: flowPlace.value,
+    currencyTab: currencyTab.value,
+  }),
+)
+
+const viewExpenses = computed(() => homeScope.value.expenses)
+const viewIncome = computed(() => homeScope.value.income)
+const viewLoans = computed(() => homeScope.value.loans)
+
+const hasBreakdowns = computed(
+  () =>
+    viewExpenses.value.length > 0 ||
+    viewIncome.value.length > 0 ||
+    viewLoans.value.length > 0,
+)
+
+const viewAccounts = computed(() => {
+  const list = accounts.value || []
+  if (currencyTab.value === CURRENCY_FILTER_TOTAL) return list
+  return list.filter((account) =>
+    (account?.monedas || []).includes(currencyTab.value),
+  )
+})
+
+const viewFlow = computed(() =>
+  buildHomeFlow({
+    expenses: viewExpenses.value,
+    income: viewIncome.value,
+    loans: viewLoans.value,
+    currencyTab: currencyTab.value,
+  }),
+)
+
+const periodItemCount = computed(
+  () =>
+    (filteredExpenses.value?.length || 0) +
+    (filteredIncome.value?.length || 0) +
+    (filteredLoans.value?.length || 0),
+)
+
+const placeItemCount = computed(
+  () =>
+    homeScope.value.placeExpenses.length +
+    homeScope.value.placeIncome.length +
+    homeScope.value.placeLoans.length,
+)
+
+const viewItemCount = computed(
+  () => viewExpenses.value.length + viewIncome.value.length + viewLoans.value.length,
+)
+
+const viewEmptyLabel = computed(() => {
+  if (periodItemCount.value === 0) return periodEmptyLabel.value
+  if (flowPlace.value !== 'all' && placeItemCount.value === 0) {
+    return t('home.placeEmptyExpandPeriod', {
+      place: t(`home.places.${flowPlace.value}`),
+    })
+  }
+  if (currencyTab.value !== CURRENCY_FILTER_TOTAL && viewItemCount.value === 0) {
+    return t('home.currencyEmpty', { currency: currencyTab.value })
+  }
+  if (viewItemCount.value === 0) {
+    return t('home.placeEmptyExpandPeriod', {
+      place: t(`home.places.${flowPlace.value}`),
+    })
+  }
+  return periodEmptyLabel.value
+})
+
+const emptyAction = computed(() => {
+  if (periodItemCount.value === 0) return focusPeriodFilterTabs
+  if (flowPlace.value !== 'all' && placeItemCount.value === 0) return focusPeriodFilterTabs
+  if (currencyTab.value !== CURRENCY_FILTER_TOTAL && viewItemCount.value === 0) return null
+  if (viewItemCount.value === 0) return focusPeriodFilterTabs
+  return null
+})
+
+const emptyActionLabel = computed(() =>
+  emptyAction.value ? t('home.placeEmptyGoToPeriod') : '',
 )
 
 function retryLoad() {
@@ -146,18 +221,27 @@ onMounted(loadData)
   text-align: center;
 }
 
+.home-page__flow {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.home-page__breakdowns {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.home-page__accounts {
+  min-width: 0;
+}
+
 .home-page__hero {
   padding: 8px 0 16px;
   animation: home-rise var(--duration-normal) var(--ease-out);
-}
-
-.home-page__eyebrow {
-  margin: 0 0 6px;
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--letter-spacing-wide);
-  text-transform: uppercase;
-  color: var(--color-accent);
 }
 
 .home-page__greeting {
@@ -168,74 +252,8 @@ onMounted(loadData)
   margin: 0;
 }
 
-.home-page__tagline {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-  margin: 6px 0 0;
-}
-
-.home-page__dashboard {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.home-page__summary {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--layout-gap);
-}
-
-@media (min-width: 640px) {
-  .home-page__summary {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-.home-page__section-title {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--letter-spacing-wide);
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-  margin: 0 0 12px;
-}
-
-.home-page__balance {
-  display: flex;
-  flex-direction: column;
-}
-
-.home-page__accounts {
-  min-width: 0;
-}
-
 .home-page__hero--accounts {
-  padding-top: 12px;
-}
-
-.home-page__about-card {
-  background:
-    linear-gradient(160deg, color-mix(in srgb, var(--color-accent) 12%, white), var(--color-bg-elevated) 45%),
-    var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  padding: 20px 22px;
-}
-
-.home-page__about-title {
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-semibold);
-  margin: 0 0 8px;
-  color: var(--color-text);
-}
-
-.home-page__about-text {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  line-height: var(--line-height-normal);
-  margin: 0;
+  padding-top: 4px;
 }
 
 @media (min-width: 1024px) {
@@ -243,57 +261,12 @@ onMounted(loadData)
     padding-top: 8px;
   }
 
+  .home-page__flow {
+    gap: 14px;
+  }
+
   .home-page__greeting {
     font-size: var(--font-size-3xl);
-  }
-
-  .home-page__dashboard {
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-    grid-template-areas:
-      'hero hero'
-      'summary balance';
-    gap: 24px 28px;
-    align-items: start;
-  }
-
-  .home-page__hero--dash {
-    grid-area: hero;
-    padding: 0 0 4px;
-  }
-
-  .home-page__summary {
-    grid-area: summary;
-    grid-template-columns: 1fr;
-  }
-
-  .home-page__balance {
-    grid-area: balance;
-    background: color-mix(in srgb, var(--color-bg-elevated) 70%, transparent);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
-    padding: 20px;
-    box-shadow: var(--shadow-sm);
-    backdrop-filter: blur(8px);
-  }
-
-  .home-page__balance :deep(.balance-card) {
-    margin-bottom: 12px;
-  }
-
-  .home-page__balance :deep(.balance-card:last-child) {
-    margin-bottom: 0;
-  }
-
-  .home-page__about-card {
-    max-width: 40rem;
-  }
-}
-
-@media (min-width: 1280px) {
-  .home-page__summary {
-    grid-template-columns: 1fr;
-    gap: 14px;
   }
 }
 

@@ -1,0 +1,27 @@
+---
+description: Money amounts — storage, rounding, display (CRC/USD)
+globs: backend/**/*.{js,json},frontend/src/**/*.{js,vue}
+alwaysApply: false
+---
+
+# Money amounts
+
+See [docs/money-conventions.md](../../docs/money-conventions.md).
+
+## Storage
+
+- JSON money fields are **numbers**, max **2 decimal places**
+- Never store money as strings
+- Rates / percent fields are not money (more decimals OK)
+
+## Backend
+
+- Use `backend/src/lib/money.js`: `roundMoney`, `addMoney`, `subMoney`, `mulMoney`
+- Round after every monetary calculation before returning API JSON
+
+## Frontend
+
+- Primary UI: `formatAmount` or `AmountDisplay` (full values, no k/M/mil)
+- `formatAmountCompact` is an alias of `formatAmount` (kept for call-site stability)
+- Class `font-mono-amount` for tabular figures
+- Do not hand-roll currency with `toFixed` + symbols

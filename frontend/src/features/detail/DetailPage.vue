@@ -1,58 +1,92 @@
 <template>
   <ion-page>
-    <ion-header class="page-toolbar">
-      <ion-toolbar class="page-toolbar__bar">
+    <ion-header class="detail-header">
+      <ion-toolbar class="detail-header__bar">
         <ion-buttons slot="start">
-          <ion-back-button default-href="/tabs/home" text="" />
+          <ion-back-button :default-href="backHref" text="" />
         </ion-buttons>
-        <ion-title class="page-toolbar__title">{{ t('detail.title') }}</ion-title>
-        <ion-buttons slot="end" class="page-toolbar__actions">
-          <ToolbarActions />
-        </ion-buttons>
+        <ion-title class="detail-header__title">{{ t('detail.title') }}</ion-title>
       </ion-toolbar>
     </ion-header>
 
-    <ion-content v-if="item" class="detail-page page-container">
-      <article class="detail-page__hero">
-        <span class="detail-page__type">{{ t(`detail.types.${type}`) }}</span>
-        <h1 class="detail-page__category">{{ item.categoria }}</h1>
-        <AmountDisplay
-          :amount="item.monto"
-          :currency="item.tipo_moneda"
-          :type="amountType"
-          large
-        />
-      </article>
+    <ion-content :fullscreen="true">
+      <div v-if="item" class="detail-page page-container page-container--narrow">
+        <header class="detail-page__desktop-nav">
+          <button type="button" class="detail-page__back" @click="goBack">
+            <ion-icon :icon="arrowBackOutline" aria-hidden="true" />
+            <span>{{ t('common.back') }}</span>
+          </button>
+          <p class="detail-page__desktop-kicker">{{ t('detail.title') }}</p>
+        </header>
 
-      <section class="detail-page__section">
-        <dl class="detail-page__fields">
-          <div v-for="field in baseFields" :key="field.key" class="detail-page__field">
-            <dt class="detail-page__label">{{ field.label }}</dt>
-            <dd class="detail-page__value">{{ field.value }}</dd>
-          </div>
-        </dl>
-      </section>
+        <article class="detail-page__hero">
+          <span class="detail-page__type">{{ t(`detail.types.${type}`) }}</span>
+          <h1 class="detail-page__category">{{ heroTitle }}</h1>
+          <AmountDisplay
+            :amount="heroAmount"
+            :currency="item.tipo_moneda"
+            :type="amountType"
+            :crc-amount="heroCrcAmount"
+            large
+          />
+          <p
+            v-if="isLoan && Number.isFinite(Number(item.porcentaje_interes_anual))"
+            class="detail-page__rate font-mono-amount"
+            :class="{ 'detail-page__rate--zero': Number(item.porcentaje_interes_anual) <= 0 }"
+          >
+            {{ loanRateLabel }}
+          </p>
+          <p v-if="isLoan && item.saldo_pendiente != null" class="detail-page__hero-sub">
+            {{ t('detail.installmentAmount') }}:
+            {{ formatAmount(item.monto, item.tipo_moneda) }}
+          </p>
+          <LoanProgress
+            v-if="isLoan && item.cuotas_totales && item.cuota_numero != null"
+            class="detail-page__progress"
+            variant="hero"
+            :current="item.cuota_numero"
+            :total="item.cuotas_totales"
+            :label="t('detail.installmentProgress')"
+          />
+          <p v-if="isLoan && item.fecha_fin" class="detail-page__hero-sub">
+            {{ t('detail.lastInstallment') }}:
+            {{ formatDate(item.fecha_fin) }}
+          </p>
+        </article>
 
-      <section v-if="type === 'loans'" class="detail-page__section">
-        <h2 class="detail-page__section-title">{{ t('detail.loanSection') }}</h2>
-        <dl class="detail-page__fields">
-          <div v-for="field in loanFields" :key="field.key" class="detail-page__field">
-            <dt class="detail-page__label">{{ field.label }}</dt>
-            <dd class="detail-page__value font-mono-amount">{{ field.value }}</dd>
-          </div>
-        </dl>
-      </section>
-    </ion-content>
+        <div class="detail-page__grid">
+          <section class="detail-page__section">
+            <h2 class="detail-page__section-title">{{ t('detail.summary') }}</h2>
+            <dl class="detail-page__fields">
+              <div v-for="field in baseFields" :key="field.key" class="detail-page__field">
+                <dt class="detail-page__label">{{ field.label }}</dt>
+                <dd class="detail-page__value">{{ field.value }}</dd>
+              </div>
+            </dl>
+          </section>
 
-    <ion-content v-else>
-      <EmptyState :message="t('common.notFound')" />
+          <section v-if="type === 'loans'" class="detail-page__section">
+            <h2 class="detail-page__section-title">{{ t('detail.loanSection') }}</h2>
+            <dl class="detail-page__fields">
+              <div v-for="field in loanFields" :key="field.key" class="detail-page__field">
+                <dt class="detail-page__label">{{ field.label }}</dt>
+                <dd class="detail-page__value font-mono-amount">{{ field.value }}</dd>
+              </div>
+            </dl>
+          </section>
+        </div>
+      </div>
+
+      <div v-else class="detail-page page-container page-container--narrow">
+        <EmptyState :message="t('common.notFound')" />
+      </div>
     </ion-content>
   </ion-page>
 </template>
 
 <script setup>
 import { computed, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
   IonPage,
@@ -62,19 +96,39 @@ import {
   IonContent,
   IonButtons,
   IonBackButton,
+  IonIcon,
 } from '@ionic/vue'
+import { arrowBackOutline } from 'ionicons/icons'
 import AmountDisplay from '@/components/ui/AmountDisplay.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
-import ToolbarActions from '@/components/layout/ToolbarActions.vue'
+import LoanProgress from '@/components/loan/LoanProgress.vue'
 import { getItemByTypeAndIndex, useFinances } from '@/composables/useFinances'
-import { formatDate, formatRecurrenceFrequency } from '@/utils/format'
+import { formatAmount, formatDate, formatPercent, formatRecurrenceFrequency } from '@/utils/format'
+import { formatAccountName } from '@/utils/accounts'
+import { isExpensePriority, resolveExpenseTitle, resolveLoanTitle } from '@/utils/transactionTitle'
+import {
+  categoryGroupLabelKey,
+  categoryLabelKey,
+  resolveCategoryMeta,
+} from '@/utils/expenseTaxonomy'
 
 const route = useRoute()
-const { t } = useI18n()
+const router = useRouter()
+const { t, te } = useI18n()
 const { loadData } = useFinances()
 
 const type = computed(() => route.params.type)
 const item = computed(() => getItemByTypeAndIndex(type.value, route.params.index))
+const isLoan = computed(() => type.value === 'loans')
+
+const backHref = computed(() => {
+  const map = {
+    expenses: '/tabs/expenses',
+    income: '/tabs/income',
+    loans: '/tabs/loans',
+  }
+  return map[type.value] || '/tabs/home'
+})
 
 const amountType = computed(() => {
   if (type.value === 'income') return 'income'
@@ -82,41 +136,183 @@ const amountType = computed(() => {
   return 'expense'
 })
 
+const heroTitle = computed(() => {
+  if (!item.value) return ''
+  if (isLoan.value) return resolveLoanTitle(item.value)
+  if (type.value === 'expenses') {
+    return resolveExpenseTitle(item.value)
+  }
+  return item.value.categoria
+})
+
+const loanRateLabel = computed(() => {
+  if (!item.value) return ''
+  const rate = Number(item.value.porcentaje_interes_anual)
+  if (!Number.isFinite(rate) || rate <= 0) return t('transaction.zeroRate')
+  return t('transaction.annualRate', { rate: formatPercent(rate) })
+})
+
+const heroAmount = computed(() => {
+  if (!item.value) return 0
+  if (isLoan.value && item.value.saldo_pendiente != null) return item.value.saldo_pendiente
+  return item.value.monto
+})
+
+const heroCrcAmount = computed(() => {
+  if (!item.value) return null
+  if (isLoan.value && item.value.saldo_pendiente_crc != null) {
+    return item.value.saldo_pendiente_crc
+  }
+  return item.value.monto_crc ?? null
+})
+
 const baseFields = computed(() => {
   if (!item.value) return []
   const i = item.value
-  return [
-    { key: 'account', label: t('detail.account'), value: i.cuenta },
+  const fields = [
+    { key: 'account', label: t('detail.account'), value: formatAccountName(i.cuenta, t) },
     { key: 'currency', label: t('detail.currency'), value: i.tipo_moneda },
-    { key: 'label', label: t('detail.label'), value: i.label || t('common.none') },
+  ]
+
+  if (type.value === 'expenses') {
+    const meta = resolveCategoryMeta(i.categoria)
+    const groupKey = categoryGroupLabelKey(meta.group)
+    const itemKey = categoryLabelKey(meta.key)
+    fields.push({
+      key: 'categoryGroup',
+      label: t('detail.categoryGroup'),
+      value: te(groupKey) ? t(groupKey) : meta.group,
+    })
+    fields.push({
+      key: 'category',
+      label: t('detail.category'),
+      value: te(itemKey) ? t(itemKey) : i.categoria || t('common.none'),
+    })
+    if (isExpensePriority(i.prioridad)) {
+      fields.push({
+        key: 'priority',
+        label: t('detail.priority'),
+        value: t(`transaction.priority.${i.prioridad}`),
+      })
+    }
+    fields.push({
+      key: 'label',
+      label: t('detail.label'),
+      value: i.label || t('common.none'),
+    })
+  } else {
+    fields.push({
+      key: 'label',
+      label: t('detail.label'),
+      value: i.label || t('common.none'),
+    })
+  }
+
+  fields.push(
     { key: 'note', label: t('detail.note'), value: i.nota || t('common.none') },
     { key: 'issue', label: t('detail.issueDate'), value: formatDate(i.fecha_emision) },
     { key: 'payment', label: t('detail.paymentDate'), value: formatDate(i.fecha_pago) },
     { key: 'due', label: t('detail.dueDate'), value: formatDate(i.fecha_limite) },
     { key: 'recurring', label: t('detail.recurring'), value: i.es_recurrente ? t('common.yes') : t('common.no') },
-    ...(i.es_recurrente
-      ? [{
-          key: 'freq',
-          label: t('detail.frequency'),
-          value: formatRecurrenceFrequency(
-            i.frecuencia_recurrencia,
-            t,
-            i.intervalo_recurrencia ?? 1,
-          ),
-        }]
-      : []),
-    { key: 'active', label: t('detail.active'), value: i.activo ? t('common.yes') : t('common.no') },
-  ]
+  )
+
+  if (i.es_recurrente) {
+    fields.push({
+      key: 'freq',
+      label: t('detail.frequency'),
+      value: formatRecurrenceFrequency(
+        i.frecuencia_recurrencia,
+        t,
+        i.intervalo_recurrencia ?? 1,
+      ),
+    })
+  }
+
+  fields.push({
+    key: 'active',
+    label: t('detail.active'),
+    value: i.activo ? t('common.yes') : t('common.no'),
+  })
+
+  return fields
 })
 
 const loanFields = computed(() => {
   if (!item.value || type.value !== 'loans') return []
   const i = item.value
-  const fields = [
-    { key: 'rate', label: t('detail.annualInterest'), value: `${i.porcentaje_interes_anual}%` },
-    { key: 'advance', label: t('detail.advanceInterest'), value: `${i.porcentaje_interes_adelanto_cuota}%` },
-    { key: 'last', label: t('detail.lastInstallment'), value: i.fecha_ultima_cuota || t('common.none') },
-  ]
+  const fields = []
+
+  if (i.origen) {
+    fields.push({ key: 'origin', label: t('detail.origin'), value: i.origen })
+  }
+  if (i.monto_credito != null) {
+    fields.push({
+      key: 'credit',
+      label: t('detail.creditAmount'),
+      value: formatAmount(i.monto_credito, i.tipo_moneda),
+    })
+  }
+  if (i.saldo_pendiente != null) {
+    fields.push({
+      key: 'balance',
+      label: t('detail.outstandingBalance'),
+      value: formatAmount(i.saldo_pendiente, i.tipo_moneda),
+    })
+  }
+  fields.push({
+    key: 'installment',
+    label: t('detail.installmentAmount'),
+    value: formatAmount(i.monto, i.tipo_moneda),
+  })
+  if (i.cuotas_totales != null) {
+    fields.push({
+      key: 'totalInstallments',
+      label: t('detail.totalInstallments'),
+      value: String(i.cuotas_totales),
+    })
+  }
+  if (i.cuota_numero != null && i.cuotas_totales != null) {
+    fields.push({
+      key: 'progress',
+      label: t('detail.installmentProgress'),
+      value: `${i.cuota_numero} / ${i.cuotas_totales}`,
+    })
+  }
+  if (i.fecha_inicio) {
+    fields.push({
+      key: 'start',
+      label: t('detail.startDate'),
+      value: formatDate(i.fecha_inicio),
+    })
+  }
+  if (i.fecha_fin) {
+    fields.push({
+      key: 'end',
+      label: t('detail.lastInstallment'),
+      value: formatDate(i.fecha_fin),
+    })
+  }
+  if (i.fecha_ultima_cuota) {
+    fields.push({
+      key: 'lastCharge',
+      label: t('detail.lastCharge'),
+      value: formatDate(i.fecha_ultima_cuota),
+    })
+  }
+  fields.push(
+    {
+      key: 'rate',
+      label: t('detail.annualInterest'),
+      value: Number(i.porcentaje_interes_anual) <= 0
+        ? t('transaction.zeroRate')
+        : t('transaction.annualRate', { rate: formatPercent(i.porcentaje_interes_anual) }),
+    },
+    {
+      key: 'advance',
+      label: t('detail.advanceInterest'),
+      value: `${formatPercent(i.porcentaje_interes_adelanto_cuota)}%`,
+    },
+  )
   if (i.monto_seguro) {
     fields.push({
       key: 'insurance',
@@ -127,12 +323,44 @@ const loanFields = computed(() => {
   return fields
 })
 
+function goBack() {
+  if (window.history.length > 1) {
+    router.back()
+    return
+  }
+  router.replace(backHref.value)
+}
+
 onMounted(loadData)
 </script>
 
 <style scoped>
+/* Mobile sticky header — not .page-toolbar (that class is hidden on desktop) */
+.detail-header__bar {
+  --padding-start: var(--layout-page-padding-x);
+  --padding-end: 4px;
+  --min-height: var(--layout-header-height);
+}
+
+.detail-header__title {
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-lg);
+  letter-spacing: var(--letter-spacing-tight);
+  padding-inline: 0;
+}
+
+.detail-header__actions {
+  margin-inline-end: 0;
+}
+
 .detail-page {
+  box-sizing: border-box;
   padding-top: 16px;
+  padding-bottom: var(--layout-page-padding-bottom);
+}
+
+.detail-page__desktop-nav {
+  display: none;
 }
 
 .detail-page__hero {
@@ -161,6 +389,36 @@ onMounted(loadData)
   color: var(--color-text);
   margin: 0 0 12px;
   letter-spacing: var(--letter-spacing-tight);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.detail-page__hero-sub {
+  margin: 10px 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.detail-page__rate {
+  margin: 10px 0 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-tight);
+  color: var(--color-warning);
+}
+
+.detail-page__rate--zero {
+  color: var(--color-income);
+}
+
+.detail-page__progress {
+  margin-top: 4px;
+}
+
+.detail-page__grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .detail-page__section {
@@ -169,7 +427,7 @@ onMounted(loadData)
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
   padding: 4px 0;
-  margin-bottom: 16px;
+  min-width: 0;
 }
 
 .detail-page__section-title {
@@ -187,10 +445,10 @@ onMounted(loadData)
 }
 
 .detail-page__field {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(7rem, 40%) minmax(0, 1fr);
+  gap: 12px 16px;
   align-items: baseline;
-  gap: 16px;
   padding: 12px 16px;
   border-bottom: 1px solid var(--color-border-subtle);
 }
@@ -203,7 +461,7 @@ onMounted(loadData)
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
   margin: 0;
-  flex-shrink: 0;
+  min-width: 0;
 }
 
 .detail-page__value {
@@ -212,5 +470,90 @@ onMounted(loadData)
   color: var(--color-text);
   margin: 0;
   text-align: right;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+@media (min-width: 1024px) {
+  .detail-header {
+    display: none;
+  }
+
+  .detail-page {
+    padding-top: 28px;
+  }
+
+  .detail-page__desktop-nav {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .detail-page__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--color-primary);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+  }
+
+  .detail-page__back:hover {
+    color: var(--color-primary-hover);
+  }
+
+  .detail-page__desktop-kicker {
+    margin: 0;
+    font-size: var(--font-size-3xl);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--letter-spacing-tight);
+    color: var(--color-text);
+    line-height: var(--line-height-tight);
+  }
+
+  .detail-page__hero {
+    padding: 28px 32px;
+    border-radius: var(--radius-xl);
+    margin-bottom: 20px;
+  }
+
+  .detail-page__category {
+    font-size: var(--font-size-xl);
+  }
+
+  .detail-page__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+  }
+
+  .detail-page__grid > .detail-page__section:only-child {
+    grid-column: 1 / -1;
+  }
+
+  .detail-page__section {
+    border-radius: var(--radius-lg);
+  }
+
+  .detail-page__field {
+    grid-template-columns: minmax(8rem, 38%) minmax(0, 1fr);
+    padding: 14px 20px;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1100px) {
+  .detail-page__grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

@@ -14,54 +14,60 @@ Orka is a **mobile-first** Ionic Vue app. Design for small screens first; enhanc
 - **Tailwind** — layout utilities in templates when useful (`flex`, `gap`, `grid`)
 - **BEM** — scoped `<style>` for component structure and states (`block__element--modifier`)
 
+## Alignment shell (required on desktop)
+
+Header, filters, and page bodies share one horizontal system from `layout.css` / `layout-shell.css`:
+
+| Token / class | Role |
+|---------------|------|
+| `--layout-shell-max` | Max content width (72–80rem) |
+| `--layout-page-padding-x` | Side padding |
+| `.page-container` / `.layout-rail` | Constrained content |
+| `.layout-inline` | Same padding/max for strips (period filter) |
+
+Desktop tab bar: full-bleed background, but **padding-inline** uses the same formula so brand/tabs/actions line up with page content.
+
+## Shared heights
+
+| Token | Use |
+|-------|-----|
+| `--layout-header-height` | Top/bottom chrome |
+| `--layout-tab-dock-height` | Mobile floating tab dock |
+| `--layout-tab-dock-inset` | Side inset for floating dock |
+| `--layout-tab-dock-clearance` | Bottom scroll/footer space under floating dock |
+| `--layout-control-height` | Tabs, buttons, filter nav (40px) |
+| `--layout-touch-target` | Minimum mobile tap size (44px) |
+| `--layout-row-height` | Transaction rows |
+| `--layout-card-padding` | Card internal padding |
+| `--layout-icon-size` | Summary / large icons |
+| `--layout-meta-min-height` | Account card meta block |
+
+Grids: `align-items: stretch` + `height: 100%` on cards so peers match.
+
 ## Surfaces
 
-- Cards/panels: `--radius-lg`, `--shadow-sm`, `1px` `--color-border`
+- Cards/panels: larger radius on mobile (~18–20px), soft primary-tinted shadow, `1px` border
+- Filter/settings chips: segmented track (muted rail + elevated active pill)
 - Hover lift only with `@media (hover: hover) and (pointer: fine)`
-- App atmosphere: soft radial washes on `body` in `main.css` — keep content backgrounds transparent where possible
-
-## Mobile-first layout
-
-```css
-/* ✅ GOOD — base = mobile, then expand */
-.page__grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-}
-
-@media (min-width: 640px) {
-  .page__grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-/* ❌ BAD — desktop first with max-width */
-```
 
 ## Breakpoints
 
 | Name | Value | Use |
 |------|-------|-----|
 | `sm` | `640px` | Multi-column grids |
-| `lg` | `1024px` | Full-width web shell + top tab bar |
-| `xl` | `1440px` | Wider account grids |
-
-## Page containers
-
-- Use `.page-container` — full width with `--layout-page-padding-x`
-- Desktop (`≥1024px`): full viewport width; tab bar on top
+| `lg` | `1024px` | Desktop shell + top tab bar |
+| `xl` | `1440px` | Wider shell / account grids |
 
 ## Header sticky rules
 
-- **Mobile:** only `PageToolbar` (title) sticks
-- **Desktop:** only top tab bar sticks (brand + tabs + actions)
-- Period filter goes in **`PagePeriodFilter` inside `ion-content`** — never sticky, never inside `ion-header`
+- **Mobile:** no sticky page header; titles + filters scroll in content
+- **Desktop:** only top tab bar sticks
+- Period filter: `PagePeriodFilter` inside `ion-content` — never sticky
+- Appearance (Claro/Oscuro) + language on mobile live in `AppMobileFooter` settings
 
 ## Checklist
 
-- Touch targets ≥ `40px`
+- No hardcoded px for shell width/row height — use tokens
+- Touch targets ≥ `--layout-control-height` / `--layout-touch-target`
 - `min-width: 0` on truncating flex children
-- Safe areas on bottom chrome
 - Amounts use `.font-mono-amount`
-- Brand via `BrandMark`, not ad-hoc logo markup

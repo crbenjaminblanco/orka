@@ -1,23 +1,45 @@
 ﻿<template>
   <ion-button
-    id="theme-toggle-trigger"
-    fill="clear"
+    :id="triggerId"
+    :fill="showLabel ? 'outline' : 'clear'"
     class="theme-toggle"
+    :class="{ 'theme-toggle--labeled': showLabel }"
     :aria-label="t('settings.theme')"
   >
-    <ion-icon slot="icon-only" :icon="currentIcon" />
+    <ion-icon class="theme-toggle__icon" :icon="currentIcon" aria-hidden="true" />
+    <span v-if="showLabel" class="theme-toggle__label">{{ currentLabel }}</span>
+    <ion-icon
+      v-if="showLabel"
+      class="theme-toggle__chevron"
+      :icon="chevronDownOutline"
+      aria-hidden="true"
+    />
   </ion-button>
 
-  <ion-popover trigger="theme-toggle-trigger" dismiss-on-select="true">
+  <ion-popover
+    class="toolbar-menu-popover"
+    :trigger="triggerId"
+    :show-backdrop="false"
+    dismiss-on-select="true"
+    side="bottom"
+    alignment="end"
+  >
     <ion-list lines="none" class="theme-toggle__list">
       <ion-item
         v-for="opt in themeOptions"
         :key="opt.value"
         button
         :detail="false"
+        class="toolbar-menu-option"
+        :class="{ 'toolbar-menu-option--active': theme === opt.value }"
         @click="selectTheme(opt.value)"
       >
-        <ion-icon slot="start" :icon="opt.icon" aria-hidden="true" />
+        <ion-icon
+          slot="start"
+          class="toolbar-menu-popover__icon"
+          :icon="opt.icon"
+          aria-hidden="true"
+        />
         <ion-label>{{ t(opt.labelKey) }}</ion-label>
         <ion-icon
           v-if="theme === opt.value"
@@ -45,25 +67,36 @@ import {
 import {
   sunnyOutline,
   moonOutline,
-  phonePortraitOutline,
   checkmarkOutline,
+  chevronDownOutline,
 } from 'ionicons/icons'
 import { useTheme } from '@/composables/useTheme'
+
+const props = defineProps({
+  showLabel: { type: Boolean, default: false },
+  idPrefix: { type: String, default: 'theme' },
+})
 
 const { t } = useI18n()
 const { setTheme, getTheme } = useTheme()
 
-const theme = ref('system')
+const theme = ref('light')
 
 const themeOptions = [
   { value: 'light', labelKey: 'settings.themeLight', icon: sunnyOutline },
   { value: 'dark', labelKey: 'settings.themeDark', icon: moonOutline },
-  { value: 'system', labelKey: 'settings.themeSystem', icon: phonePortraitOutline },
 ]
+
+const triggerId = computed(() => `${props.idPrefix}-toggle-trigger`)
 
 const currentIcon = computed(() => {
   const match = themeOptions.find((opt) => opt.value === theme.value)
-  return match?.icon ?? phonePortraitOutline
+  return match?.icon ?? sunnyOutline
+})
+
+const currentLabel = computed(() => {
+  const match = themeOptions.find((opt) => opt.value === theme.value)
+  return match ? t(match.labelKey) : t('settings.theme')
 })
 
 onMounted(() => {
@@ -78,15 +111,58 @@ function selectTheme(value) {
 
 <style scoped>
 .theme-toggle {
-  --color: var(--color-text-muted);
+  --color: var(--color-text-secondary);
+  margin: 0;
+  text-transform: none;
 }
 
-.theme-toggle ion-icon {
-  font-size: 1.25rem;
+.theme-toggle--labeled {
+  --background: var(--color-bg-elevated);
+  --background-hover: var(--color-primary-muted);
+  --background-activated: var(--color-primary-muted);
+  --color: var(--color-text);
+  --border-color: var(--color-border);
+  --border-width: 1px;
+  --border-radius: var(--radius-full);
+  --padding-start: 12px;
+  --padding-end: 10px;
+  --box-shadow: var(--shadow-sm);
+  min-height: var(--layout-control-height);
+  height: var(--layout-control-height);
+  font-weight: var(--font-weight-semibold);
+}
+
+.theme-toggle__icon {
+  margin-inline-end: 0;
+  font-size: 1.15rem;
+  color: var(--color-primary);
+}
+
+.theme-toggle__label {
+  margin-inline-start: 6px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+}
+
+.theme-toggle__chevron {
+  margin-inline-start: 4px;
+  font-size: 14px;
+  color: var(--color-text-muted);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.theme-toggle.ion-activated .theme-toggle__chevron {
+  transform: translateY(1px);
 }
 
 .theme-toggle__list {
-  padding: 4px 0;
-  min-width: 180px;
+  min-width: 188px;
+}
+
+.theme-toggle__list :deep(.toolbar-menu-popover__icon) {
+  margin-inline-end: 12px;
+  font-size: 1.15rem;
+  color: var(--color-primary);
 }
 </style>

@@ -1,5 +1,16 @@
 <template>
-  <div class="transaction-list page-container">
+  <div class="transaction-list">
+    <ListOrganizeBar
+      v-if="items.length > 0"
+      :transaction-type="transactionType"
+      :group-key="groupKey"
+      :sort-key="sortKey"
+      :sort-dir="sortDir"
+      @update:group-key="groupKey = $event"
+      @update:sort-key="sortKey = $event"
+      @update:sort-dir="sortDir = $event"
+    />
+
     <EmptyState
       v-if="items.length === 0"
       :message="emptyMessage"
@@ -27,12 +38,14 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { calendarOutline } from 'ionicons/icons'
 import TransactionItem from './TransactionItem.vue'
+import ListOrganizeBar from './ListOrganizeBar.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
-import { groupByDate } from '@/utils/format'
+import { GROUP_KEYS, SORT_KEYS, organizeItems } from '@/utils/listOrganize'
 
 const props = defineProps({
   items: { type: Array, default: () => [] },
@@ -42,7 +55,32 @@ const props = defineProps({
 })
 
 const router = useRouter()
-const groups = computed(() => groupByDate(props.items))
+const { t, te } = useI18n()
+
+const groupKey = ref('date')
+const sortKey = ref('date')
+const sortDir = ref('desc')
+
+watch(
+  () => props.transactionType,
+  (type) => {
+    const groups = GROUP_KEYS[type] || GROUP_KEYS.expense
+    const sorts = SORT_KEYS[type] || SORT_KEYS.expense
+    if (!groups.includes(groupKey.value)) groupKey.value = 'date'
+    if (!sorts.includes(sortKey.value)) sortKey.value = 'date'
+  },
+)
+
+const groups = computed(() =>
+  organizeItems(props.items, {
+    type: props.transactionType,
+    groupKey: groupKey.value,
+    sortKey: sortKey.value,
+    sortDir: sortDir.value,
+    t,
+    te,
+  }),
+)
 
 function onSelect(item) {
   if (item._salarySource) {
@@ -57,11 +95,11 @@ function onSelect(item) {
 
 <style scoped>
 .transaction-list {
-  padding-top: 8px;
+  padding-top: 4px;
 }
 
 .transaction-list__group {
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
 .transaction-list__header {
@@ -71,14 +109,24 @@ function onSelect(item) {
   text-transform: uppercase;
   color: var(--color-text-muted);
   padding: 0 4px 8px;
+  margin: 0;
 }
 
 .transaction-list__card {
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  background: color-mix(in srgb, var(--color-bg-elevated) 96%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-border) 88%, transparent);
+  border-radius: 20px;
+  box-shadow:
+    0 8px 24px color-mix(in srgb, var(--color-primary) 6%, transparent),
+    var(--shadow-sm);
   overflow: hidden;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.transaction-list__card :deep(.transaction-item) {
+  /* Keep amount + chevron flush with the card’s inner edge */
+  padding-inline: 14px;
 }
 
 .transaction-list__card .transaction-item:last-child {
@@ -88,17 +136,18 @@ function onSelect(item) {
 @media (min-width: 1024px) {
   .transaction-list {
     padding-top: 16px;
-    max-width: var(--layout-content-rail);
-    margin-inline: auto;
   }
 
   .transaction-list__group {
-    margin-bottom: 24px;
+    margin-bottom: 20px;
   }
 
   .transaction-list__card {
     border-radius: var(--radius-xl);
     box-shadow: var(--shadow-md);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--color-bg-elevated);
   }
 }
 </style>

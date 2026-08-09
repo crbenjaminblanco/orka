@@ -16,8 +16,8 @@ const routes = [
     children: [
       { path: '', redirect: '/tabs/home' },
       { path: 'home', component: () => import('@/features/home/HomePage.vue') },
-      { path: 'expenses', component: () => import('@/features/expenses/ExpensesPage.vue') },
       { path: 'income', component: () => import('@/features/income/IncomePage.vue') },
+      { path: 'expenses', component: () => import('@/features/expenses/ExpensesPage.vue') },
       { path: 'loans', component: () => import('@/features/loans/LoansPage.vue') },
       { path: 'salary', component: () => import('@/features/salary/SalaryCalculatorPage.vue') },
     ],

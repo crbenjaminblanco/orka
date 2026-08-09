@@ -1,4 +1,4 @@
-import { reactive, ref, computed } from 'vue'
+import { computed, inject, provide, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   getDefaultFilter,
@@ -11,6 +11,8 @@ import {
   getISOWeekRange,
   formatPeriodLabel,
 } from '@/utils/dateFilter'
+
+export const periodFilterKey = Symbol('orkaPeriodFilter')
 
 /** Shared period filter — reset on each finance tab enter (no persistence). */
 export const periodFilter = reactive(getDefaultFilter())
@@ -33,7 +35,7 @@ function syncFromWeek(weekYear, week) {
   Object.assign(periodFilter, toFilterFromDate(start, 'week'))
 }
 
-export function usePeriodFilter() {
+function createPeriodFilterApi() {
   function setGranularity(granularity) {
     if (granularity === periodFilter.granularity) return
     const anchor = getAnchorDate(periodFilter)
@@ -104,13 +106,55 @@ export function usePeriodFilter() {
     resetPeriodFilter()
   }
 
+  /** Jump to a calendar date keeping the current granularity. */
+  function setFromDate(date) {
+    if (!date) return
+    Object.assign(periodFilter, toFilterFromDate(date, periodFilter.granularity))
+  }
+
   return {
     filter: periodFilter,
+    resetToken: periodFilterResetToken,
     setGranularity,
+    setFromDate,
     goPrev,
     goNext,
     resetToNow,
+    resetPeriodFilter,
   }
+}
+
+const periodFilterApi = createPeriodFilterApi()
+
+/** Provide the shared period API to finance tab descendants. */
+export function providePeriodFilter() {
+  provide(periodFilterKey, periodFilterApi)
+  return periodFilterApi
+}
+
+export function usePeriodFilter() {
+  return inject(periodFilterKey, periodFilterApi)
+}
+
+const PERIOD_FILTER_TABS_ID = 'period-filter-tabs'
+
+/** Shared open state for the mobile filters sheet. */
+export const periodFiltersOpen = ref(false)
+
+/** Open filters (mobile sheet) and/or scroll to the period controls. */
+export function focusPeriodFilterTabs() {
+  periodFiltersOpen.value = true
+
+  window.requestAnimationFrame(() => {
+    const el = document.getElementById(PERIOD_FILTER_TABS_ID)
+    if (!el) return
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    el.classList.add('period-filter--flash')
+    el.focus?.({ preventScroll: true })
+    window.setTimeout(() => {
+      el.classList.remove('period-filter--flash')
+    }, 1200)
+  })
 }
 
 /** Label for empty lists: "Sin movimientos en {period}" */

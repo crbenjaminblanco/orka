@@ -17,7 +17,7 @@ financeRouter.get('/revision', async (_req, res, next) => {
 
 financeRouter.get('/period', async (req, res, next) => {
   try {
-    res.json(getFinancePeriod(req.query))
+    res.json(await getFinancePeriod(req.query))
   } catch (error) {
     next(error)
   }
@@ -25,11 +25,13 @@ financeRouter.get('/period', async (req, res, next) => {
 
 financeRouter.get('/summary', async (req, res, next) => {
   try {
-    const period = getFinancePeriod(req.query)
+    const period = await getFinancePeriod(req.query)
     res.json({
       filter: period.filter,
+      fx: period.fx,
       counts: period.counts,
       balanceByCurrency: period.balanceByCurrency,
+      balanceCombinedCrc: period.balanceCombinedCrc,
     })
   } catch (error) {
     next(error)

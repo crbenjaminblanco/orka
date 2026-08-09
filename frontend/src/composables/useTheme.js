@@ -5,38 +5,34 @@ export function useTheme() {
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
   }
 
+  function normalizeTheme(mode) {
+    if (mode === 'light' || mode === 'dark') return mode
+    return getSystemTheme()
+  }
+
   function applyTheme(mode) {
+    const resolved = normalizeTheme(mode)
     const root = document.documentElement
     root.classList.remove('light', 'dark')
-
-    const resolved = mode === 'system' ? getSystemTheme() : mode
-    if (mode !== 'system') {
-      root.classList.add(mode)
-    }
-
+    root.classList.add(resolved)
     root.classList.toggle('ion-palette-dark', resolved === 'dark')
   }
 
   function initTheme() {
-    const saved = localStorage.getItem(THEME_KEY) || 'system'
+    const saved = normalizeTheme(localStorage.getItem(THEME_KEY))
+    localStorage.setItem(THEME_KEY, saved)
     applyTheme(saved)
-
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-      if (localStorage.getItem(THEME_KEY) === 'system') {
-        applyTheme('system')
-      }
-    })
-
     return saved
   }
 
   function setTheme(mode) {
-    localStorage.setItem(THEME_KEY, mode)
-    applyTheme(mode)
+    const next = normalizeTheme(mode)
+    localStorage.setItem(THEME_KEY, next)
+    applyTheme(next)
   }
 
   function getTheme() {
-    return localStorage.getItem(THEME_KEY) || 'system'
+    return normalizeTheme(localStorage.getItem(THEME_KEY))
   }
 
   return { initTheme, setTheme, getTheme }

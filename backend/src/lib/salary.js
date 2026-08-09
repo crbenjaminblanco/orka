@@ -1,4 +1,10 @@
 import { getItemDate, getMonthsMatchingFilter, matchesPeriod } from './dateFilter.js'
+import { roundMoney } from './money.js'
+import {
+  AGUINALDO_DOCS,
+  calculateAguinaldoFromMonthlyGross,
+  fetchMtssAguinaldoDocs,
+} from './mtssAguinaldo.js'
 
 export function clampPayDay(day, fallback = 1) {
   if (!Number.isFinite(day)) return fallback
@@ -23,6 +29,8 @@ export const DEFAULT_SALARY_INPUTS = {
   extraAmount: 30_303.03 + 12_240.94,
   overtime: 0,
   bonus: 0,
+  /** Meses del periodo de aguinaldo con salario (1–12). */
+  aguinaldoMonthsWorked: 12,
   cajaRate: 0.1067,
   firstFortnightRate: 0.4,
   taxCredit: 4_400,
@@ -59,19 +67,46 @@ export function calculateSalary(rawInputs) {
   const firstFortnight = monthlyBase * (inputs.firstFortnightRate ?? 0.4)
   const secondFortnight = netMonthly - firstFortnight
 
+  const aguinaldoCore = calculateAguinaldoFromMonthlyGross(grossTotal, {
+    monthsWorked: inputs.aguinaldoMonthsWorked ?? 12,
+  })
+
   return {
-    monthlyBase,
-    grossTotal,
-    caja,
-    rent1,
-    rent2,
-    rent3,
-    rent4,
-    totalDeductions,
-    taxCredit,
-    netMonthly,
-    firstFortnight,
-    secondFortnight,
+    monthlyBase: roundMoney(monthlyBase),
+    grossTotal: roundMoney(grossTotal),
+    caja: roundMoney(caja),
+    rent1: roundMoney(rent1),
+    rent2: roundMoney(rent2),
+    rent3: roundMoney(rent3),
+    rent4: roundMoney(rent4),
+    totalDeductions: roundMoney(totalDeductions),
+    taxCredit: roundMoney(taxCredit),
+    netMonthly: roundMoney(netMonthly),
+    firstFortnight: roundMoney(firstFortnight),
+    secondFortnight: roundMoney(secondFortnight),
+    aguinaldo: aguinaldoCore.amount,
+    aguinaldoDetail: aguinaldoCore,
+  }
+}
+
+/** Full salary calc + live/cached MTSS docs metadata. */
+export async function calculateSalaryWithAguinaldoDocs(rawInputs) {
+  const result = calculateSalary(rawInputs)
+  const docs = await fetchMtssAguinaldoDocs()
+  return {
+    ...result,
+    aguinaldoDetail: {
+      ...result.aguinaldoDetail,
+      docs: {
+        law: docs.law,
+        pageUrl: docs.pageUrl,
+        faqUrl: docs.faqUrl,
+        calculatorUrl: docs.calculatorUrl,
+        reachable: docs.reachable,
+        checkedAt: docs.checkedAt,
+        formulaSource: docs.formulaSource,
+      },
+    },
   }
 }
 
@@ -104,6 +139,37 @@ function buildSalaryEntry(params) {
   }
 }
 
+function buildAguinaldoEntry(year, amount) {
+  const iso = `${year}-12-31T00:00:00`
+  return {
+    cuenta: 'Cash Colones',
+    tipo_moneda: 'CRC',
+    monto: amount,
+    categoria: 'Aguinaldo',
+    fecha_emision: iso,
+    fecha_pago: iso,
+    fecha_limite: iso,
+    label: 'Aguinaldo',
+    nota: `${AGUINALDO_DOCS.law} · MTSS`,
+    es_recurrente: true,
+    frecuencia_recurrencia: 'anual',
+    activo: true,
+    _salarySource: true,
+    _aguinaldo: true,
+  }
+}
+
+/**
+ * Years whose Dec 31 may fall in the current filter window.
+ */
+function yearsForAguinaldo(filter) {
+  const years = new Set()
+  for (const { year, month } of getMonthsMatchingFilter(filter)) {
+    if (month === 12) years.add(year)
+  }
+  return [...years]
+}
+
 export function buildSalaryIncomeForFilter(filter, inputs, result) {
   const entries = []
   const firstDay = inputs.firstFortnightPayDay ?? DEFAULT_SALARY_INPUTS.firstFortnightPayDay
@@ -130,6 +196,14 @@ export function buildSalaryIncomeForFilter(filter, inputs, result) {
     ]
 
     for (const entry of monthEntries) {
+      if (matchesPeriod(getItemDate(entry), filter)) entries.push(entry)
+    }
+  }
+
+  const aguinaldoAmount = result.aguinaldo ?? result.aguinaldoDetail?.amount
+  if (aguinaldoAmount != null && Number(aguinaldoAmount) > 0) {
+    for (const year of yearsForAguinaldo(filter)) {
+      const entry = buildAguinaldoEntry(year, aguinaldoAmount)
       if (matchesPeriod(getItemDate(entry), filter)) entries.push(entry)
     }
   }

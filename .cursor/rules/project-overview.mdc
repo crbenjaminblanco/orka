@@ -8,7 +8,8 @@ alwaysApply: true
 - `backend/` — Express API, reads `backend/data/*.json`
 - `frontend/` — Ionic Vue, calls API via Vite proxy
 - `docs/design-guidelines.md` — brand & UI guidelines
-- `.cursor/rules/` — agent rules (brand, styling, Vue, i18n, data)
+- `docs/money-conventions.md` — money storage, rounding, display
+- `.cursor/rules/` — agent rules (brand, styling, Vue, i18n, data, money)
 
 ```bash
 npm install && npm run dev

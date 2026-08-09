@@ -2,7 +2,7 @@
   /* Sora — modern UI; whale/fintech presence without generic Inter */
   --font-family-ui: 'Sora', system-ui, -apple-system, sans-serif;
 
-  /* IBM Plex Mono — amounts, financial figures */
+  /* Amounts use Sora + tabular nums (see .font-mono-amount) — clearer than Plex Mono’s dotted 0 next to ₡ */
   --font-family-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
   --font-size-xs: 0.6875rem;

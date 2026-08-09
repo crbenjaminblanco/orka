@@ -30,10 +30,14 @@ defineProps({
 <style scoped>
 .summary-card {
   position: relative;
+  height: 100%;
+  min-height: calc(var(--layout-icon-size) + var(--layout-card-padding) * 2);
   background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  border: 1px solid color-mix(in srgb, var(--color-border) 88%, transparent);
+  border-radius: 18px;
+  box-shadow:
+    0 8px 22px color-mix(in srgb, var(--color-primary) 6%, transparent),
+    var(--shadow-sm);
   overflow: hidden;
   isolation: isolate;
   transition:
@@ -66,19 +70,15 @@ defineProps({
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 16px 16px 16px 18px;
-}
-
-@media (min-width: 1024px) {
-  .summary-card__body {
-    padding: 18px 18px 18px 20px;
-  }
+  height: 100%;
+  padding: var(--layout-card-padding) var(--layout-card-padding) var(--layout-card-padding) 18px;
+  box-sizing: border-box;
 }
 
 .summary-card__icon-wrap {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-md);
+  width: var(--layout-icon-size);
+  height: var(--layout-icon-size);
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;

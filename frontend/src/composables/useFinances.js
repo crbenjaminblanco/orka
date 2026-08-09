@@ -1,6 +1,7 @@
 import { ref, watch, computed } from 'vue'
 import { fetchFinanceData, fetchFinancePeriod } from '@/services/financeApi'
 import { periodFilter } from '@/composables/usePeriodFilter'
+import { setFxRate } from '@/composables/useFxRate'
 
 const expenses = ref([])
 const income = ref([])
@@ -10,6 +11,7 @@ const filteredExpenses = ref([])
 const filteredIncome = ref([])
 const filteredLoans = ref([])
 const balanceByCurrency = ref({})
+const balanceCombinedCrc = ref(null)
 const totalExpenses = ref(0)
 const totalIncome = ref(0)
 const totalLoans = ref(0)
@@ -35,6 +37,8 @@ async function loadPeriod() {
     filteredIncome.value = data.income
     filteredLoans.value = data.loans
     balanceByCurrency.value = data.balanceByCurrency
+    balanceCombinedCrc.value = data.balanceCombinedCrc || null
+    setFxRate(data.fx)
     totalExpenses.value = data.counts.expenses
     totalIncome.value = data.counts.income
     totalLoans.value = data.counts.loans
@@ -91,6 +95,7 @@ export function useFinances() {
     filteredIncome,
     filteredLoans,
     balanceByCurrency,
+    balanceCombinedCrc,
     loans,
     accounts,
     periodFilter,
@@ -109,10 +114,20 @@ export function useFinances() {
 }
 
 export function getItemByTypeAndIndex(type, index) {
+  const idx = Number(index)
+  const filteredMap = {
+    expenses: filteredExpenses.value,
+    income: filteredIncome.value,
+    loans: filteredLoans.value,
+  }
+  // Prefer the period instance (has cuota_numero / saldo for the viewed month)
+  const fromPeriod = filteredMap[type]?.find((item) => item._originalIndex === idx)
+  if (fromPeriod) return fromPeriod
+
   const map = {
     expenses: expenses.value,
     income: income.value,
     loans: loans.value,
   }
-  return map[type]?.[Number(index)] ?? null
+  return map[type]?.[idx] ?? null
 }

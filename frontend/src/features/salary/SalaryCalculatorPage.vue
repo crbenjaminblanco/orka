@@ -1,11 +1,9 @@
 <template>
   <ion-page>
-    <PageToolbar :title="t('nav.salary')" />
-
     <ion-content :fullscreen="true">
-      <header class="page-desktop-heading page-container">
-        <h1 class="page-desktop-heading__title">{{ t('nav.salary') }}</h1>
-        <p class="page-desktop-heading__subtitle">{{ t('salary.subtitle') }}</p>
+      <header class="page-content-heading page-container">
+        <h1 class="page-content-heading__title">{{ t('nav.salary') }}</h1>
+        <p class="page-content-heading__subtitle">{{ t('salary.subtitle') }}</p>
       </header>
       <div class="salary-page page-container">
         <header class="salary-page__hero">
@@ -118,9 +116,36 @@
               :value="result.secondFortnight"
               strong
             />
+
+            <div class="salary-card__divider" />
+
+            <SalaryResultRow
+              :label="t('salary.aguinaldo')"
+              :value="result.aguinaldo"
+              highlight
+              strong
+            />
+            <p class="salary-page__aguinaldo-hint">{{ t('salary.aguinaldoHint') }}</p>
+            <p class="salary-page__aguinaldo-meta">{{ t('salary.aguinaldoLoadDate') }}</p>
+            <p
+              v-if="aguinaldoDocsOffline"
+              class="salary-page__aguinaldo-meta salary-page__aguinaldo-meta--warn"
+            >
+              {{ t('salary.aguinaldoDocsOffline') }}
+            </p>
+            <a
+              v-if="aguinaldoDocsUrl"
+              class="salary-page__aguinaldo-link"
+              :href="aguinaldoDocsUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {{ t('salary.aguinaldoDocs') }}
+            </a>
           </article>
         </section>
       </div>
+      <AppMobileFooter />
     </ion-content>
   </ion-page>
 </template>
@@ -129,7 +154,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { IonPage, IonContent, IonButton } from '@ionic/vue'
-import PageToolbar from '@/components/layout/PageToolbar.vue'
+import AppMobileFooter from '@/components/layout/AppMobileFooter.vue'
 import SalaryField from '@/components/salary/SalaryField.vue'
 import SalaryResultRow from '@/components/salary/SalaryResultRow.vue'
 import { useSalaryCalculator } from '@/composables/useSalaryCalculator'
@@ -154,6 +179,7 @@ const rateFields = [
   { key: 'cajaRate', labelKey: 'salary.cajaRate', step: 0.0001, min: 0, max: 1 },
   { key: 'firstFortnightRate', labelKey: 'salary.firstFortnightRate', step: 0.01, min: 0, max: 1 },
   { key: 'taxCredit', labelKey: 'salary.taxCredit', step: 1, min: 0 },
+  { key: 'aguinaldoMonthsWorked', labelKey: 'salary.aguinaldoMonths', step: 1, min: 0, max: 12 },
 ]
 
 const rentRows = computed(() => [
@@ -162,6 +188,16 @@ const rentRows = computed(() => [
   { key: 'rent3', label: t('salary.rent3'), value: result.value.rent3 },
   { key: 'rent4', label: t('salary.rent4'), value: result.value.rent4 },
 ])
+
+const aguinaldoDocsUrl = computed(
+  () => result.value.aguinaldoDetail?.docs?.pageUrl || null,
+)
+
+const aguinaldoDocsOffline = computed(() => {
+  const docs = result.value.aguinaldoDetail?.docs
+  if (!docs) return false
+  return docs.reachable === false
+})
 </script>
 
 <style scoped>
@@ -257,5 +293,32 @@ const rentRows = computed(() => [
 
 .salary-page__feedback--error {
   color: var(--ion-color-danger, #eb445a);
+}
+
+.salary-page__aguinaldo-hint {
+  margin: 8px 0 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  line-height: 1.4;
+}
+
+.salary-page__aguinaldo-meta {
+  margin: 4px 0 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.salary-page__aguinaldo-meta--warn {
+  color: var(--color-warning);
+}
+
+.salary-page__aguinaldo-link {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 </style>

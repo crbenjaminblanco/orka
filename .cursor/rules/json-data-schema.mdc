@@ -8,4 +8,9 @@ globs: backend/data/*.json
 Spanish field names. See `backend/data/README.md`.
 
 - `"Loan, interests"` → `prestamos.json`
+- `"Realty"` → hipoteca / casa en `prestamos.json`
+- Loan extras: `origen`, `monto_credito`, `cuotas_totales`, `fecha_inicio`, `monto_seguro`
+- Expense `prioridad`: `must` | `need` | `want` (title uses `nota`/`label`; `categoria` is separate)
+- Account `tipo`: `efectivo` | `debito` | `credito` (Cash first in UI)
+- Montos: números ≤ 2 decimales; ver money-amounts rule / docs/money-conventions.md
 - Reload app after edits (backend reads on each request)

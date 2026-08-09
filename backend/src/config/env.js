@@ -13,6 +13,8 @@ const envSchema = z.object({
     .string()
     .optional()
     .transform((value) => value !== 'false'),
+  /** Cache TTL for BCCR/Hacienda FX (ms). Default 1 hour. */
+  FX_CACHE_TTL_MS: z.coerce.number().default(60 * 60 * 1000),
 })
 
 export const env = envSchema.parse(process.env)

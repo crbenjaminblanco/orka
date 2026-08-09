@@ -2,7 +2,11 @@ import { Router } from 'express'
 import { z } from 'zod'
 import { requireAuth } from '../middleware/auth.js'
 import { getSalaryProfile, saveSalaryProfile } from '../services/financeService.js'
-import { calculateSalary, DEFAULT_SALARY_INPUTS } from '../lib/salary.js'
+import {
+  calculateSalaryWithAguinaldoDocs,
+  DEFAULT_SALARY_INPUTS,
+} from '../lib/salary.js'
+import { fetchMtssAguinaldoDocs } from '../lib/mtssAguinaldo.js'
 
 export const salaryRouter = Router()
 
@@ -11,6 +15,7 @@ const salarySchema = z.object({
   extraAmount: z.number().nonnegative().optional(),
   overtime: z.number().nonnegative().optional(),
   bonus: z.number().nonnegative().optional(),
+  aguinaldoMonthsWorked: z.number().min(0).max(12).optional(),
   cajaRate: z.number().min(0).max(1).optional(),
   firstFortnightRate: z.number().min(0).max(1).optional(),
   taxCredit: z.number().nonnegative().optional(),
@@ -40,7 +45,7 @@ salaryRouter.put('/profile', async (req, res, next) => {
 salaryRouter.post('/calculate', async (req, res, next) => {
   try {
     const parsed = salarySchema.parse(req.body)
-    res.json(calculateSalary({ ...DEFAULT_SALARY_INPUTS, ...parsed }))
+    res.json(await calculateSalaryWithAguinaldoDocs({ ...DEFAULT_SALARY_INPUTS, ...parsed }))
   } catch (error) {
     next(error)
   }
@@ -48,7 +53,16 @@ salaryRouter.post('/calculate', async (req, res, next) => {
 
 salaryRouter.get('/calculate', async (_req, res, next) => {
   try {
-    res.json(calculateSalary(getSalaryProfile()))
+    res.json(await calculateSalaryWithAguinaldoDocs(getSalaryProfile()))
+  } catch (error) {
+    next(error)
+  }
+})
+
+/** Official MTSS aguinaldo docs probe + formula metadata. */
+salaryRouter.get('/aguinaldo/docs', async (_req, res, next) => {
+  try {
+    res.json(await fetchMtssAguinaldoDocs())
   } catch (error) {
     next(error)
   }

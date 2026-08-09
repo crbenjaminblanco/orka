@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync, existsSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { env } from '../config/env.js'
+import { enrichLoans } from '../lib/loanCompute.js'
 
 function readJson(filename) {
   const filePath = join(env.DATA_DIR, filename)
@@ -18,7 +19,7 @@ export function getFinanceBundle() {
     accounts: readJson('cuentas.json'),
     expenses: readJson('gastos.json'),
     income: readJson('ingresos.json'),
-    loans: readJson('prestamos.json'),
+    loans: enrichLoans(readJson('prestamos.json')),
   }
 }
 
@@ -27,6 +28,7 @@ const DEFAULT_SALARY = {
   extraAmount: 42_543.97,
   overtime: 0,
   bonus: 0,
+  aguinaldoMonthsWorked: 12,
   cajaRate: 0.1067,
   firstFortnightRate: 0.4,
   taxCredit: 4400,

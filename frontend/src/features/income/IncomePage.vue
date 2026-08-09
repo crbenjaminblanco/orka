@@ -1,17 +1,25 @@
 <template>
   <ion-page>
-    <PageToolbar :title="t('nav.income')" />
-
     <ion-content :fullscreen="true">
       <PagePeriodFilter :title="t('nav.income')" />
       <LoadingState v-if="loading || periodLoading" />
-      <TransactionList
-        v-else
-        :items="filteredIncome"
-        :empty-message="periodEmptyLabel"
-        transaction-type="income"
-        route-type="income"
-      />
+      <div v-else class="tab-page page-container">
+        <TabChartPanel
+          v-if="viewItems.length"
+          type="income"
+          :items="viewItems"
+          :currency-tab="currencyTab"
+          :display-currency="displayCurrency"
+          :empty-message="viewEmptyLabel"
+        />
+        <TransactionList
+          :items="viewItems"
+          :empty-message="viewEmptyLabel"
+          transaction-type="income"
+          route-type="income"
+        />
+      </div>
+      <AppMobileFooter v-if="!loading && !periodLoading" />
     </ion-content>
   </ion-page>
 </template>
@@ -20,16 +28,39 @@
 import { onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { IonPage, IonContent } from '@ionic/vue'
-import PageToolbar from '@/components/layout/PageToolbar.vue'
 import PagePeriodFilter from '@/components/layout/PagePeriodFilter.vue'
+import AppMobileFooter from '@/components/layout/AppMobileFooter.vue'
 import LoadingState from '@/components/ui/LoadingState.vue'
 import TransactionList from '@/components/transaction/TransactionList.vue'
+import TabChartPanel from '@/components/charts/TabChartPanel.vue'
 import { useFinances } from '@/composables/useFinances'
-import { usePeriodEmptyLabel } from '@/composables/usePeriodFilter'
+import {
+  useCurrencyFilter,
+  useCurrencyScopedItems,
+} from '@/composables/useCurrencyFilter'
 
 const { t } = useI18n()
 const { filteredIncome, loading, periodLoading, loadData } = useFinances()
-const periodEmptyLabel = usePeriodEmptyLabel()
+const { displayCurrency } = useCurrencyFilter()
+const { currencyTab, viewItems, viewEmptyLabel } = useCurrencyScopedItems(
+  () => filteredIncome.value,
+)
 
 onMounted(loadData)
 </script>
+
+<style scoped>
+.tab-page {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 4px;
+}
+
+@media (min-width: 1024px) {
+  .tab-page {
+    padding-top: 12px;
+    gap: 8px;
+  }
+}
+</style>
