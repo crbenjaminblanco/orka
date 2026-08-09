@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <ion-button
     :id="triggerId"
     :fill="showLabel ? 'outline' : 'clear'"
@@ -105,7 +105,7 @@ function selectLocale(value) {
 }
 
 .locale-toggle__flag {
-  /* Spacing via adjacent text, same as theme-toggle__icon → label */
+  /* Spacing via adjacent text, same as theme-toggle__icon ? label */
   flex-shrink: 0;
 }
 
@@ -123,7 +123,7 @@ function selectLocale(value) {
 
 .locale-toggle__chevron {
   margin-inline-start: 4px;
-  font-size: 14px;
+  font-size: var(--font-size-sm);
   color: var(--color-text-muted);
   transition: transform var(--duration-fast) var(--ease-out);
 }

@@ -487,7 +487,7 @@ function pickYear(year) {
 
 .period-picker__weekday {
   text-align: center;
-  font-size: 0.625rem;
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-wide);
   text-transform: uppercase;

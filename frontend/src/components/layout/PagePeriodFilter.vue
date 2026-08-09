@@ -5,17 +5,13 @@
         <h1 class="page-period__title">{{ title }}</h1>
       </div>
 
-      <!-- Home: FX → group / highlights / debts (no period) -->
+      <!-- Home: FX above period -->
       <div v-if="isHome" class="page-period__fx">
         <FxRatePair />
       </div>
 
-      <div v-if="$slots.prefilter" class="page-period__prefilter">
-        <slot name="prefilter" />
-      </div>
-
       <!-- Mobile: open period sheet -->
-      <div v-if="!isHome && !isDesktop" class="page-period__mobile">
+      <div v-if="!isDesktop" class="page-period__mobile">
         <button
           id="period-filter-tabs"
           type="button"
@@ -45,15 +41,19 @@
       </div>
 
       <!-- Desktop: inline panel -->
-      <div v-else-if="!isHome" class="page-period__panel">
+      <div v-else class="page-period__panel">
         <div id="period-filter-tabs" tabindex="-1">
           <PeriodFilterBar />
         </div>
       </div>
+
+      <div v-if="$slots.prefilter" class="page-period__prefilter">
+        <slot name="prefilter" />
+      </div>
     </div>
 
     <IonModal
-      v-if="!isHome && !isDesktop"
+      v-if="!isDesktop"
       :is-open="filtersOpen"
       class="page-period-modal"
       :breakpoints="[0, 0.55, 0.85]"
@@ -105,8 +105,8 @@ const props = defineProps({
   /** In-content page title (mobile app shell has no sticky header). */
   title: { type: String, default: '' },
   /**
-   * home: title → FX → (slot); no period filter
-   * default: title → period filter
+   * home: title → FX → period → (slot)
+   * default: title → period
    */
   variant: {
     type: String,
@@ -183,7 +183,7 @@ const periodButtonAria = computed(
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-bottom: 12px;
+  margin-top: 12px;
 }
 
 .page-period__mobile {
@@ -258,8 +258,8 @@ const periodButtonAria = computed(
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
   border-radius: 50%;
   font-size: 1.05rem;
@@ -286,7 +286,7 @@ const periodButtonAria = computed(
 }
 
 .page-period__open-eyebrow {
-  font-size: 10px;
+  font-size: var(--font-size-kicker);
   font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-wide);
   text-transform: uppercase;
@@ -294,7 +294,7 @@ const periodButtonAria = computed(
 }
 
 .page-period__open-period {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-meta);
   font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-tight);
   color: var(--color-text);
@@ -314,7 +314,7 @@ const periodButtonAria = computed(
 }
 
 .page-period__open-chevron {
-  font-size: 14px;
+  font-size: var(--font-size-sm);
   color: var(--color-text-muted);
   opacity: 0.55;
 }
@@ -445,8 +445,8 @@ const periodButtonAria = computed(
     margin-bottom: 12px;
   }
 
-  .page-period--home .page-period__prefilter {
-    margin-bottom: 14px;
+  .page-period__prefilter {
+    margin-top: 14px;
     gap: 12px;
   }
 }

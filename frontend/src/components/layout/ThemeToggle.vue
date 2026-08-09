@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <ion-button
     :id="triggerId"
     :fill="showLabel ? 'outline' : 'clear'"
@@ -147,7 +147,7 @@ function selectTheme(value) {
 
 .theme-toggle__chevron {
   margin-inline-start: 4px;
-  font-size: 14px;
+  font-size: var(--font-size-sm);
   color: var(--color-text-muted);
   transition: transform var(--duration-fast) var(--ease-out);
 }

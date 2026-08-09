@@ -153,7 +153,7 @@ async function onLogout() {
   padding: 6px 12px;
   border-radius: var(--radius-full);
   cursor: pointer;
-  min-height: 34px;
+  min-height: 40px;
   transition:
     background var(--duration-fast) var(--ease-out),
     color var(--duration-fast) var(--ease-out),

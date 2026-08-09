@@ -224,7 +224,7 @@ onBeforeUnmount(() => {
 
 .app-mobile-footer__settings-chevron {
   flex-shrink: 0;
-  font-size: 16px;
+  font-size: var(--font-size-base);
   color: var(--color-text-muted);
   opacity: 0.55;
 }

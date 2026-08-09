@@ -32,6 +32,18 @@ Fuente de verdad de Orka. El **backend** lee estos archivos; el frontend solo us
 
 No duplicar `categoria` en `label`. La UI muestra **título** = nota corta o label; **categoría** y **prioridad** van en chips.
 
+## Préstamos — clasificación (hubs)
+
+`label` es el tipo de producto. La UI agrupa con `classifyLoanKind()`:
+
+| Kind | `label` (convención) | Señales |
+|------|----------------------|---------|
+| **zero** | `Tasa 0` | label con “tasa 0” / `0%`, o `porcentaje_interes_anual` ≤ 0 |
+| **consumer** | `Extrafinanciamiento` (u otros con interés) | resto de créditos al consumo |
+| **mortgage** | `Hipoteca` | label Hipoteca, o `categoria: "Realty"` |
+
+Orden en Inicio: Tasa 0 → Estado actual (consumer) → Hipoteca.
+
 ## Préstamos — campos opcionales
 
 | Campo | Uso |

@@ -534,7 +534,7 @@ onMounted(loadData)
 }
 
 .detail-page__credit-ring-label {
-  font-size: 9px;
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
   letter-spacing: 0.04em;
   text-transform: uppercase;

@@ -143,7 +143,7 @@ const currentLabel = computed(() => {
 
 .currency-toggle__chevron {
   margin-inline-start: 4px;
-  font-size: 14px;
+  font-size: var(--font-size-sm);
   color: var(--color-text-muted);
   transition: transform var(--duration-fast) var(--ease-out);
 }

@@ -337,7 +337,7 @@ const ringSegments = computed(() => {
 }
 
 .period-chart__hero-label {
-  font-size: 10px;
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-wide);
   text-transform: uppercase;

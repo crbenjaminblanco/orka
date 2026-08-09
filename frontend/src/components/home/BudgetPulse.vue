@@ -247,7 +247,7 @@ const mixAria = computed(() =>
 
 .budget-pulse__kicker {
   margin: 0 0 2px;
-  font-size: 10px;
+  font-size: var(--font-size-kicker);
   font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-wide);
   text-transform: uppercase;
@@ -256,7 +256,7 @@ const mixAria = computed(() =>
 
 .budget-pulse__label {
   margin: 0;
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-meta);
   color: var(--color-text-secondary);
 }
 
@@ -264,7 +264,7 @@ const mixAria = computed(() =>
   flex-shrink: 0;
   padding: 4px 10px;
   border-radius: var(--radius-full, 999px);
-  font-size: 10px;
+  font-size: var(--font-size-kicker);
   font-weight: var(--font-weight-semibold);
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -275,7 +275,7 @@ const mixAria = computed(() =>
 
 .budget-pulse__net {
   margin: 0;
-  font-size: clamp(1.75rem, 7vw, 2.35rem);
+  font-size: var(--font-size-amount-tile);
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--letter-spacing-tight);
   line-height: 1.05;
@@ -291,7 +291,7 @@ const mixAria = computed(() =>
 
 .budget-pulse__net-hint {
   margin: 2px 0 14px;
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-meta);
   color: var(--color-text-muted);
   text-transform: lowercase;
 }
@@ -355,13 +355,13 @@ const mixAria = computed(() =>
 }
 
 .budget-pulse__rate-value {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-meta);
   font-weight: var(--font-weight-bold);
   color: var(--color-text);
 }
 
 .budget-pulse__rate-caption {
-  font-size: 11px;
+  font-size: var(--font-size-meta);
   color: var(--color-text-muted);
 }
 
@@ -371,7 +371,7 @@ const mixAria = computed(() =>
 
 .budget-pulse__mix-label {
   margin: 0 0 8px;
-  font-size: 10px;
+  font-size: var(--font-size-kicker);
   font-weight: var(--font-weight-semibold);
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -442,20 +442,20 @@ const mixAria = computed(() =>
 }
 
 .budget-pulse__legend-name {
-  font-size: 11px;
+  font-size: var(--font-size-meta);
   color: var(--color-text-secondary);
 }
 
 .budget-pulse__legend-pct {
-  font-size: 11px;
+  font-size: var(--font-size-meta);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text);
 }
 
 .budget-pulse__coach {
   margin: 0;
-  font-size: var(--font-size-xs);
-  line-height: 1.45;
+  font-size: var(--font-size-meta);
+  line-height: var(--line-height-snug);
   color: var(--color-text-secondary);
 }
 
@@ -476,7 +476,7 @@ const mixAria = computed(() =>
   }
 
   .budget-pulse__net {
-    font-size: 2.35rem;
+    font-size: var(--font-size-xl);
   }
 }
 

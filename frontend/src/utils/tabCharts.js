@@ -53,28 +53,83 @@ function pushBucket(map, key, label, tone, value) {
   map.get(key).value += value
 }
 
+/** Hub / chart kinds for portfolio loans. */
+export const LOAN_KIND = Object.freeze({
+  ZERO: 'zero',
+  CONSUMER: 'consumer',
+  MORTGAGE: 'mortgage',
+})
+
+/**
+ * Canonical loan classification (single source of truth).
+ *
+ * Conventions (`prestamos.json` `label`):
+ * - `Hipoteca` (+ categoria Realty) → mortgage
+ * - `Tasa 0` / rate ≤ 0 → zero
+ * - `Extrafinanciamiento` and other interest-bearing → consumer
+ */
+export function classifyLoanKind(item) {
+  if (!item) return LOAN_KIND.CONSUMER
+
+  const label = String(item.label || '').trim().toLowerCase()
+  const categoria = String(item.categoria || '').trim().toLowerCase()
+  const rate = Number(item.porcentaje_interes_anual)
+
+  const isMortgage =
+    label === 'hipoteca' ||
+    label.includes('hipoteca') ||
+    label === 'mortgage' ||
+    categoria === 'realty' ||
+    categoria === 'hipoteca' ||
+    categoria === 'housing'
+
+  if (isMortgage) return LOAN_KIND.MORTGAGE
+
+  const labeledZero =
+    label.includes('tasa 0') ||
+    label.includes('tasa0') ||
+    label.includes('0%') ||
+    /\bzero\b/.test(label)
+
+  if (labeledZero) return LOAN_KIND.ZERO
+  if (Number.isFinite(rate) && rate <= 0) return LOAN_KIND.ZERO
+
+  return LOAN_KIND.CONSUMER
+}
+
+export function isMortgageLoan(item) {
+  return classifyLoanKind(item) === LOAN_KIND.MORTGAGE
+}
+
+export function isZeroRateLoan(item) {
+  return classifyLoanKind(item) === LOAN_KIND.ZERO
+}
+
+export function isConsumerLoan(item) {
+  return classifyLoanKind(item) === LOAN_KIND.CONSUMER
+}
+
+/** Split portfolio into hub buckets (order: zero → consumer → mortgage). */
+export function partitionLoansByKind(items) {
+  const zero = []
+  const consumer = []
+  const mortgage = []
+  for (const item of items || []) {
+    const kind = classifyLoanKind(item)
+    if (kind === LOAN_KIND.ZERO) zero.push(item)
+    else if (kind === LOAN_KIND.MORTGAGE) mortgage.push(item)
+    else consumer.push(item)
+  }
+  return { zero, consumer, mortgage }
+}
+
 function loanToneFor(item, label) {
-  const lower = String(label || '').toLowerCase()
-  if (lower.includes('hipoteca')) return 'mortgage'
-  if (lower.includes('tasa 0') || Number(item?.porcentaje_interes_anual) <= 0) return 'zero'
+  const kind = classifyLoanKind(item)
+  if (kind === LOAN_KIND.MORTGAGE) return 'mortgage'
+  if (kind === LOAN_KIND.ZERO) return 'zero'
+  const lower = String(label || item?.label || '').toLowerCase()
   if (lower.includes('extra')) return 'extra'
   return 'loan'
-}
-
-/** Housing mortgage vs consumer payoff debts (label Hipoteca / categoria Realty). */
-export function isMortgageLoan(item) {
-  const label = String(item?.label || '').trim().toLowerCase()
-  const categoria = String(item?.categoria || '').trim().toLowerCase()
-  return label === 'hipoteca' || categoria === 'realty'
-}
-
-/** 0% installment loans (excludes mortgage). */
-export function isZeroRateLoan(item) {
-  if (!item || isMortgageLoan(item)) return false
-  const label = String(item?.label || '').trim().toLowerCase()
-  if (label.includes('tasa 0')) return true
-  const rate = Number(item?.porcentaje_interes_anual)
-  return Number.isFinite(rate) && rate <= 0
 }
 
 /** Detail-style label: product · origin/note (unique per loan). */

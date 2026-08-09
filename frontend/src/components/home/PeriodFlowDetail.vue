@@ -452,7 +452,7 @@ function onDidDismiss() {
 }
 
 .period-flow-detail__row-chevron {
-  font-size: 14px;
+  font-size: var(--font-size-sm);
   color: var(--color-text-muted);
   opacity: 0.45;
 }

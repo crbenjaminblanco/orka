@@ -152,7 +152,7 @@ const kindLabel = computed(() => {
 }
 
 .account-card__kind {
-  font-size: 0.625rem;
+  font-size: var(--font-size-kicker);
   font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-wide);
   text-transform: uppercase;
@@ -176,7 +176,7 @@ const kindLabel = computed(() => {
 
 .account-card__currencies {
   margin: 0;
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-meta);
   font-weight: var(--font-weight-medium);
   letter-spacing: 0.04em;
   opacity: 0.8;
@@ -198,7 +198,7 @@ const kindLabel = computed(() => {
 }
 
 .account-card__label {
-  font-size: 0.625rem;
+  font-size: var(--font-size-kicker);
   font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-wide);
   text-transform: uppercase;
@@ -206,7 +206,7 @@ const kindLabel = computed(() => {
 }
 
 .account-card__value {
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-title);
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--letter-spacing-tight);
   line-height: 1;
@@ -214,7 +214,7 @@ const kindLabel = computed(() => {
 
 .account-card__cash-note {
   margin: 0;
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-meta);
   opacity: 0.75;
 }
 

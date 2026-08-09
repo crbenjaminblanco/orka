@@ -8,6 +8,7 @@ globs: backend/data/*.json
 Spanish field names. See `backend/data/README.md`.
 
 - `"Loan, interests"` → `prestamos.json`
+- Loan `label`: `Hipoteca` | `Tasa 0` | `Extrafinanciamiento` (hubs: mortgage / zero / consumer)
 - `"Realty"` → hipoteca / casa en `prestamos.json`
 - Loan extras: `origen`, `monto_credito`, `cuotas_totales`, `fecha_inicio`, `monto_seguro`
 - Expense `prioridad`: `must` | `need` | `want` (title uses `nota`/`label`; `categoria` is separate)

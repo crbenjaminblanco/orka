@@ -19,7 +19,10 @@
     "income": "Income",
     "loans": "Debts",
     "analytics": "Analytics",
-    "salary": "Salary"
+    "analyticsHint": "Charts and period breakdown",
+    "salary": "Salary",
+    "salaryHint": "Calculator and aguinaldo",
+    "more": "More"
   },
   "loans": {
     "listLabel": "Period installments",
@@ -30,8 +33,10 @@
     "portfolioTitle": "Balance & progress",
     "portfolioBadge": "Ignores period filter",
     "hub": {
-      "kicker": "Current debt status",
-      "hint": "{count} consumer debts",
+      "sectionTitle": "Debts",
+      "sectionCount": "{count} summaries",
+      "kicker": "With interest",
+      "hint": "{count} interest-bearing loans",
       "paid": "Paid",
       "count": "Debts",
       "credit": "Credit",
@@ -39,8 +44,8 @@
       "periodInterest": "Interest",
       "periodPrincipal": "Principal",
       "installments": "Installments",
-      "ringAria": "Consumer debt progress: {pct}% paid",
-      "zeroKicker": "0% APR",
+      "ringAria": "Interest-bearing debt progress: {pct}% paid",
+      "zeroKicker": "0% rate",
       "zeroHint": "{count} zero-interest purchases",
       "zeroCount": "Debts",
       "zeroRingAria": "Zero-rate progress: {pct}% paid",
@@ -385,6 +390,7 @@
   },
   "accounts": {
     "title": "Accounts",
+    "sectionCount": "{count} accounts",
     "account": "Account",
     "cutOffDate": "Cut-off date",
     "cutOffShort": "Cut-off",

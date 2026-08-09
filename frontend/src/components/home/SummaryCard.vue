@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <article class="summary-card" :class="[`summary-card--${variant}`]">
     <div class="summary-card__body">
       <div class="summary-card__icon-wrap">
@@ -91,7 +91,7 @@ defineProps({
 .summary-card--loan .summary-card__icon-wrap { background: var(--color-loan-muted); }
 
 .summary-card__icon {
-  font-size: 22px;
+  font-size: var(--font-size-lg);
   color: var(--color-primary);
 }
 

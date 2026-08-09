@@ -163,7 +163,7 @@ function go(path) {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  font-size: 1rem;
+  font-size: var(--font-size-base);
   box-shadow: var(--shadow-sm);
 }
 
@@ -180,7 +180,7 @@ function go(path) {
 }
 
 .flow-highlights__count {
-  font-size: 10px;
+  font-size: var(--font-size-kicker);
   font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-wide);
   text-transform: uppercase;
@@ -192,7 +192,7 @@ function go(path) {
 
 .flow-highlights__amount {
   margin: 0;
-  font-size: clamp(1.05rem, 4.6vw, 1.35rem);
+  font-size: var(--font-size-amount-tile);
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--letter-spacing-tight);
   line-height: 1.1;
@@ -211,7 +211,7 @@ function go(path) {
 
 .flow-highlights__label {
   margin: 0;
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-meta);
   font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-tight);
   color: var(--color-text);

@@ -92,96 +92,116 @@ ion-buttons[slot='end'] {
   margin-inline-end: 0;
 }
 
-/* Mobile: floating glass dock */
-@media (max-width: 1023px) {
-  ion-tabs.tabs-shell {
-    --ion-safe-area-bottom: 0px;
-  }
+/* Mobile-first: floating glass dock (desktop resets at 1024px) */
+ion-tabs.tabs-shell {
+  --ion-safe-area-bottom: 0px;
+}
 
-  /* Soft fade so page wash doesn't clash under the floating dock */
-  ion-tabs.tabs-shell::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: calc(var(--layout-tab-dock-clearance) + 12px);
-    pointer-events: none;
-    z-index: 15;
-    background: linear-gradient(
-      180deg,
-      transparent 0%,
-      color-mix(in srgb, var(--color-bg) 72%, transparent) 42%,
-      color-mix(in srgb, var(--color-bg) 94%, transparent) 100%
-    );
-  }
+/* Soft fade so page wash doesn't clash under the floating dock */
+ion-tabs.tabs-shell::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--layout-tab-dock-clearance) + 12px);
+  pointer-events: none;
+  z-index: 15;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--color-bg) 72%, transparent) 42%,
+    color-mix(in srgb, var(--color-bg) 94%, transparent) 100%
+  );
+}
 
-  ion-tabs.tabs-shell ion-tab-bar.tab-bar {
-    --border: none;
-    --background: color-mix(in srgb, var(--color-bg-elevated) 94%, var(--color-bg) 6%);
-    position: absolute;
-    left: var(--layout-tab-dock-inset);
-    right: var(--layout-tab-dock-inset);
-    bottom: calc(var(--layout-tab-dock-offset) + env(safe-area-inset-bottom, 0px));
-    width: auto;
-    height: var(--layout-tab-dock-height);
-    min-height: var(--layout-tab-dock-height);
-    max-height: var(--layout-tab-dock-height);
-    padding: 0 6px;
-    margin: 0;
-    border: 1px solid color-mix(in srgb, var(--color-border) 75%, transparent);
-    border-radius: 22px;
-    box-shadow:
-      0 12px 32px color-mix(in srgb, var(--color-primary) 14%, transparent),
-      0 0 0 1px color-mix(in srgb, var(--color-bg-elevated) 40%, transparent),
-      var(--shadow-md);
-    backdrop-filter: blur(24px) saturate(1.4);
-    -webkit-backdrop-filter: blur(24px) saturate(1.4);
-    overflow: hidden;
-    contain: none;
-    z-index: 20;
-  }
+ion-tabs.tabs-shell ion-tab-bar.tab-bar {
+  --border: none;
+  --background: color-mix(in srgb, var(--color-bg-elevated) 94%, var(--color-bg) 6%);
+  position: absolute;
+  left: var(--layout-tab-dock-inset);
+  right: var(--layout-tab-dock-inset);
+  bottom: calc(var(--layout-tab-dock-offset) + env(safe-area-inset-bottom, 0px));
+  width: auto;
+  height: var(--layout-tab-dock-height);
+  min-height: var(--layout-tab-dock-height);
+  max-height: var(--layout-tab-dock-height);
+  padding: 0 6px;
+  margin: 0;
+  border: 1px solid color-mix(in srgb, var(--color-border) 75%, transparent);
+  border-radius: 22px;
+  box-shadow:
+    0 12px 32px color-mix(in srgb, var(--color-primary) 14%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--color-bg-elevated) 40%, transparent),
+    var(--shadow-md);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  overflow: hidden;
+  contain: none;
+  z-index: 20;
+}
 
-  ion-tabs.tabs-shell ion-tab-button {
-    --color: var(--color-text-muted);
-    --color-selected: var(--color-primary);
-    min-width: 0;
-    max-width: none;
-    flex: 1 1 0;
-    height: calc(var(--layout-tab-dock-height) - 10px);
-    min-height: calc(var(--layout-tab-dock-height) - 10px);
-    margin: 5px 2px;
-    padding-inline: 4px;
-    border-radius: 16px;
-    font-size: 10px;
-    font-weight: var(--font-weight-medium);
-    letter-spacing: var(--letter-spacing-tight);
-    transition:
-      color var(--duration-fast) var(--ease-out),
-      background var(--duration-fast) var(--ease-out);
-  }
+ion-tabs.tabs-shell ion-tab-button {
+  --color: var(--color-text-muted);
+  --color-selected: var(--color-primary);
+  min-width: 0;
+  max-width: none;
+  flex: 1 1 0;
+  height: calc(var(--layout-tab-dock-height) - 10px);
+  min-height: calc(var(--layout-tab-dock-height) - 10px);
+  margin: 5px 2px;
+  padding-inline: 4px;
+  border-radius: 16px;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-tight);
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out);
+}
 
-  ion-tabs.tabs-shell ion-tab-button.tab-selected {
-    background: color-mix(in srgb, var(--color-primary-muted) 88%, transparent);
-    color: var(--color-primary);
-    font-weight: var(--font-weight-semibold);
-  }
+ion-tabs.tabs-shell ion-tab-button.tab-selected {
+  background: color-mix(in srgb, var(--color-primary-muted) 88%, transparent);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+}
 
-  ion-tabs.tabs-shell ion-tab-button ion-icon {
-    font-size: 20px;
-    margin-bottom: 2px;
-  }
+ion-tabs.tabs-shell ion-tab-button ion-icon {
+  font-size: var(--font-size-lg);
+  margin-bottom: 2px;
+}
 
-  ion-tabs.tabs-shell ion-tab-button ion-label {
-    font-size: 10px;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+ion-tabs.tabs-shell ion-tab-button ion-label {
+  font-size: var(--font-size-xs);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 @media (min-width: 1024px) {
+  ion-tabs.tabs-shell {
+    --ion-safe-area-bottom: unset;
+  }
+
+  ion-tabs.tabs-shell::after {
+    content: none;
+    display: none;
+  }
+
+  ion-tabs.tabs-shell ion-tab-bar.tab-bar {
+    position: sticky;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    width: 100%;
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    overflow: visible;
+  }
+
   ion-tab-bar {
     --border: 1px solid var(--color-border);
     padding-bottom: 0;
@@ -213,7 +233,7 @@ ion-segment-button {
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
   text-transform: none;
-  min-height: 34px;
+  min-height: 40px;
   border-radius: var(--radius-sm);
 }
 

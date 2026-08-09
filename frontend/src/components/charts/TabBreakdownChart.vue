@@ -209,7 +209,7 @@ function segPct(value) {
 
 .tab-chart__hero-label {
   display: block;
-  font-size: 10px;
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-wide);
   text-transform: uppercase;
@@ -218,7 +218,7 @@ function segPct(value) {
 
 .tab-chart__hero-value {
   margin: 4px 0 0;
-  font-size: clamp(1.35rem, 6vw, 1.75rem);
+  font-size: var(--font-size-amount-card);
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--letter-spacing-tight);
   color: var(--color-text);
@@ -233,11 +233,7 @@ function segPct(value) {
 }
 
 .tab-chart__ring-wrap {
-  display: block;
-  width: 7.25rem;
-  flex-shrink: 0;
-  aspect-ratio: 1;
-  margin-inline: auto;
+  display: none;
 }
 
 .tab-chart__ring {
@@ -401,7 +397,7 @@ function segPct(value) {
   justify-content: center;
   width: 100%;
   margin-top: 4px;
-  min-height: 36px;
+  min-height: 40px;
   padding: 6px 12px;
   border: 1px solid color-mix(in srgb, var(--color-primary) 16%, var(--color-border));
   border-radius: var(--radius-full);
@@ -426,7 +422,10 @@ function segPct(value) {
   }
 
   .tab-chart__ring-wrap {
+    display: block;
     width: 8.75rem;
+    flex-shrink: 0;
+    aspect-ratio: 1;
     margin-inline: 0;
   }
 

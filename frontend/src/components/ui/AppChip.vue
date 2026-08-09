@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <span class="app-chip" :class="[`app-chip--${variant}`]">
     <ion-icon v-if="icon" :icon="icon" class="app-chip__icon" aria-hidden="true" />
     <slot>{{ label }}</slot>
@@ -51,7 +51,7 @@ defineProps({
 }
 
 .app-chip__icon {
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   flex-shrink: 0;
   opacity: 0.9;
 }

@@ -110,7 +110,7 @@ function onDirClick() {
 }
 
 .list-organize__label {
-  font-size: 10px;
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-wide);
   text-transform: uppercase;
@@ -162,7 +162,7 @@ function onDirClick() {
 }
 
 .list-organize__dir ion-icon {
-  font-size: 18px;
+  font-size: var(--font-size-lg);
 }
 
 @media (min-width: 640px) {

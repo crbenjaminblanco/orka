@@ -20,33 +20,6 @@
             :status="budgetInsight.status"
             :currency="displayCurrency"
           />
-          <LoanHubSummary
-            v-if="showZeroHub"
-            variant="zero"
-            :items="zeroRateItems"
-            :period-interest="zeroPeriodInterest"
-            :period-principal="zeroPeriodPrincipal"
-            :currency-tab="currencyTab"
-            :currency="displayCurrency"
-          />
-          <LoanHubSummary
-            v-if="showDebtHub"
-            variant="debts"
-            :items="interestDebtItems"
-            :period-interest="interestDebtPeriodInterest"
-            :period-principal="interestDebtPeriodPrincipal"
-            :currency-tab="currencyTab"
-            :currency="displayCurrency"
-          />
-          <LoanHubSummary
-            v-if="showMortgageHub"
-            variant="mortgage"
-            :items="mortgageItems"
-            :period-interest="mortgagePeriodInterest"
-            :period-principal="mortgagePeriodPrincipal"
-            :currency-tab="currencyTab"
-            :currency="displayCurrency"
-          />
         </template>
       </PagePeriodFilter>
       <LoadingState v-if="loading || periodLoading" />
@@ -57,11 +30,78 @@
       </div>
 
       <div v-else class="home-page page-container">
-        <section v-if="showAccounts" class="home-page__accounts">
-          <header class="home-page__hero home-page__hero--accounts">
-            <p class="home-page__greeting">{{ t('accounts.title') }}</p>
-          </header>
-          <AccountsPanel :accounts="viewAccounts" />
+        <section v-if="hasHubs" class="home-page__section">
+          <button
+            type="button"
+            class="home-page__disclose"
+            :aria-expanded="hubsOpen"
+            @click="hubsOpen = !hubsOpen"
+          >
+            <span class="home-page__disclose-copy">
+              <span class="home-page__disclose-label">{{ t('loans.hub.sectionTitle') }}</span>
+              <span class="home-page__disclose-meta">{{ hubMeta }}</span>
+            </span>
+            <ion-icon
+              class="home-page__disclose-chevron"
+              :class="{ 'home-page__disclose-chevron--open': hubsOpen }"
+              :icon="chevronDownOutline"
+              aria-hidden="true"
+            />
+          </button>
+          <div v-show="hubsOpen || isWide" class="home-page__disclose-body">
+            <LoanHubSummary
+              v-if="showZeroHub"
+              variant="zero"
+              :items="zeroRateItems"
+              :period-interest="zeroPeriodInterest"
+              :period-principal="zeroPeriodPrincipal"
+              :currency-tab="currencyTab"
+              :currency="displayCurrency"
+            />
+            <LoanHubSummary
+              v-if="showDebtHub"
+              variant="debts"
+              :items="interestDebtItems"
+              :period-interest="interestDebtPeriodInterest"
+              :period-principal="interestDebtPeriodPrincipal"
+              :currency-tab="currencyTab"
+              :currency="displayCurrency"
+            />
+            <LoanHubSummary
+              v-if="showMortgageHub"
+              variant="mortgage"
+              :items="mortgageItems"
+              :period-interest="mortgagePeriodInterest"
+              :period-principal="mortgagePeriodPrincipal"
+              :currency-tab="currencyTab"
+              :currency="displayCurrency"
+            />
+          </div>
+        </section>
+
+        <section v-if="showAccounts" class="home-page__section home-page__accounts">
+          <button
+            type="button"
+            class="home-page__disclose"
+            :aria-expanded="accountsOpen"
+            @click="accountsOpen = !accountsOpen"
+          >
+            <span class="home-page__disclose-copy">
+              <span class="home-page__disclose-label">{{ t('accounts.title') }}</span>
+              <span class="home-page__disclose-meta">
+                {{ t('accounts.sectionCount', { count: viewAccounts.length }) }}
+              </span>
+            </span>
+            <ion-icon
+              class="home-page__disclose-chevron"
+              :class="{ 'home-page__disclose-chevron--open': accountsOpen }"
+              :icon="chevronDownOutline"
+              aria-hidden="true"
+            />
+          </button>
+          <div v-show="accountsOpen || isWide" class="home-page__disclose-body">
+            <AccountsPanel :accounts="viewAccounts" />
+          </div>
         </section>
       </div>
 
@@ -71,9 +111,10 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { IonPage, IonContent, IonButton } from '@ionic/vue'
+import { IonPage, IonContent, IonButton, IonIcon } from '@ionic/vue'
+import { chevronDownOutline } from 'ionicons/icons'
 import PagePeriodFilter from '@/components/layout/PagePeriodFilter.vue'
 import LoadingState from '@/components/ui/LoadingState.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
@@ -90,7 +131,7 @@ import {
   filterItemsByCurrencyTab,
   scopeHomeItems,
 } from '@/utils/homeCharts'
-import { amountForCurrencyTab, isMortgageLoan, isZeroRateLoan } from '@/utils/tabCharts'
+import { amountForCurrencyTab, partitionLoansByKind } from '@/utils/tabCharts'
 import { fetchMe } from '@/services/financeApi'
 
 const { t } = useI18n()
@@ -109,6 +150,11 @@ const {
 } = useFinances()
 
 const userName = ref('')
+const hubsOpen = ref(false)
+const accountsOpen = ref(false)
+const isWide = ref(
+  typeof window !== 'undefined' ? window.matchMedia('(min-width: 640px)').matches : false,
+)
 
 const homeTitle = computed(() => {
   const name = userName.value.trim()
@@ -131,19 +177,11 @@ const portfolioItems = computed(() => {
   return filterItemsByCurrencyTab(list, currencyTab.value)
 })
 
-const interestDebtItems = computed(() =>
-  portfolioItems.value.filter(
-    (item) => !isMortgageLoan(item) && !isZeroRateLoan(item),
-  ),
-)
+const loanBuckets = computed(() => partitionLoansByKind(portfolioItems.value))
 
-const zeroRateItems = computed(() =>
-  portfolioItems.value.filter((item) => isZeroRateLoan(item)),
-)
-
-const mortgageItems = computed(() =>
-  portfolioItems.value.filter((item) => isMortgageLoan(item)),
-)
+const interestDebtItems = computed(() => loanBuckets.value.consumer)
+const zeroRateItems = computed(() => loanBuckets.value.zero)
+const mortgageItems = computed(() => loanBuckets.value.mortgage)
 
 const showDebtHub = computed(
   () => !loading.value && interestDebtItems.value.length > 0,
@@ -156,6 +194,20 @@ const showZeroHub = computed(
 const showMortgageHub = computed(
   () => !loading.value && mortgageItems.value.length > 0,
 )
+
+const hasHubs = computed(
+  () => showDebtHub.value || showZeroHub.value || showMortgageHub.value,
+)
+
+const hubCount = computed(() => {
+  let n = 0
+  if (showZeroHub.value) n += 1
+  if (showDebtHub.value) n += 1
+  if (showMortgageHub.value) n += 1
+  return n
+})
+
+const hubMeta = computed(() => t('loans.hub.sectionCount', { count: hubCount.value }))
 
 function sumPeriodInterest(items) {
   const sum = items.reduce(
@@ -252,14 +304,31 @@ const showAccounts = computed(
   () => !loading.value && viewAccounts.value.length > 0,
 )
 
+function syncWide(event) {
+  isWide.value = event.matches
+  if (event.matches) {
+    hubsOpen.value = true
+    accountsOpen.value = true
+  }
+}
+
 function retryLoad() {
   reloadData()
   loadUser()
 }
 
+let wideQuery = null
+
 onMounted(() => {
   loadData()
   loadUser()
+  wideQuery = window.matchMedia('(min-width: 640px)')
+  syncWide(wideQuery)
+  wideQuery.addEventListener('change', syncWide)
+})
+
+onBeforeUnmount(() => {
+  wideQuery?.removeEventListener('change', syncWide)
 })
 </script>
 
@@ -286,51 +355,88 @@ onMounted(() => {
   text-align: center;
 }
 
-.home-page__accounts {
+.home-page__section {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.home-page__disclose {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: var(--layout-touch-target);
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--color-border) 88%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--color-bg-elevated) 94%, transparent);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.home-page__disclose:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.home-page__disclose-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   min-width: 0;
 }
 
-.home-page__hero {
-  padding: 4px 0 12px;
-  animation: home-rise var(--duration-normal) var(--ease-out);
-}
-
-.home-page__greeting {
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-bold);
+.home-page__disclose-label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-tight);
-  color: var(--color-text);
-  margin: 0;
 }
 
-.home-page__hero--accounts {
-  padding-top: 0;
+.home-page__disclose-meta {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.home-page__disclose-chevron {
+  flex-shrink: 0;
+  font-size: var(--font-size-lg);
+  color: var(--color-text-muted);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.home-page__disclose-chevron--open {
+  transform: rotate(180deg);
+}
+
+.home-page__disclose-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media (min-width: 640px) {
+  .home-page__disclose {
+    display: none;
+  }
 }
 
 @media (min-width: 1024px) {
   .home-page {
     padding-top: 8px;
   }
-
-  .home-page__greeting {
-    font-size: var(--font-size-2xl);
-  }
-}
-
-@keyframes home-rise {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-page__hero {
-    animation: none;
+  .home-page__disclose-chevron {
+    transition: none;
   }
 }
 </style>

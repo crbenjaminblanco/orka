@@ -108,7 +108,7 @@ const crcTotal = computed(() => {
 }
 
 .balance-card__total {
-  font-size: clamp(1.1rem, 2vw, 1.75rem);
+  font-size: var(--font-size-amount-card);
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--letter-spacing-tight);
   min-width: 0;

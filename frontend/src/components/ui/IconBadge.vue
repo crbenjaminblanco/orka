@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="icon-badge" :class="badgeClass">
     <ion-icon :icon="resolvedIcon" />
   </div>
@@ -20,7 +20,7 @@ const props = defineProps({
     default: 'expense',
     validator: (v) => ['expense', 'income', 'loan'].includes(v),
   },
-  /** Expense category — drives a more specific icon when type is expense */
+  /** Expense category � drives a more specific icon when type is expense */
   category: {
     type: String,
     default: null,
@@ -45,22 +45,22 @@ const badgeClass = computed(() => {
 
 <style scoped>
 .icon-badge {
-  width: var(--layout-control-height);
-  height: var(--layout-control-height);
-  border-radius: 14px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  font-size: var(--font-size-base);
   flex-shrink: 0;
 }
 
-@media (max-width: 639px) {
+@media (min-width: 640px) {
   .icon-badge {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    font-size: 15px;
+    width: var(--layout-control-height);
+    height: var(--layout-control-height);
+    border-radius: 14px;
+    font-size: var(--font-size-lg);
   }
 }
 

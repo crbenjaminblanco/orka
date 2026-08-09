@@ -19,7 +19,10 @@
     "income": "Ingresos",
     "loans": "Deudas",
     "analytics": "Análisis",
-    "salary": "Salario"
+    "analyticsHint": "Gráficos y desglose del periodo",
+    "salary": "Salario",
+    "salaryHint": "Calculadora y aguinaldo",
+    "more": "Más"
   },
   "loans": {
     "listLabel": "Cuotas del periodo",
@@ -30,8 +33,10 @@
     "portfolioTitle": "Saldo y progreso",
     "portfolioBadge": "Sin filtro de periodo",
     "hub": {
-      "kicker": "Estado actual de la deuda",
-      "hint": "{count} deudas al consumo",
+      "sectionTitle": "Deudas",
+      "sectionCount": "{count} resúmenes",
+      "kicker": "Con interés",
+      "hint": "{count} créditos con tasa",
       "paid": "Pagado",
       "count": "Deudas",
       "credit": "Crédito",
@@ -39,7 +44,7 @@
       "periodInterest": "Intereses",
       "periodPrincipal": "Capital",
       "installments": "Cuotas",
-      "ringAria": "Progreso de deudas al consumo: {pct}% pagado",
+      "ringAria": "Progreso de créditos con interés: {pct}% pagado",
       "zeroKicker": "Tasa 0",
       "zeroHint": "{count} compras a tasa 0",
       "zeroCount": "Deudas",
@@ -385,6 +390,7 @@
   },
   "accounts": {
     "title": "Cuentas",
+    "sectionCount": "{count} cuentas",
     "account": "Cuenta",
     "cutOffDate": "Fecha de corte",
     "cutOffShort": "Corte",

@@ -59,7 +59,7 @@ const showCrc = computed(
   align-items: flex-end;
   gap: 1px;
   font-weight: var(--font-weight-semibold);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-meta);
   white-space: nowrap;
   min-width: 0;
   max-width: 100%;
@@ -72,7 +72,7 @@ const showCrc = computed(
 }
 
 .amount-display__crc {
-  font-size: 10px;
+  font-size: var(--font-size-kicker);
   font-weight: var(--font-weight-medium);
   color: var(--color-text-muted);
   line-height: 1.2;

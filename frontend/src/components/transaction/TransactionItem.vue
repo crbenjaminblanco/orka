@@ -384,7 +384,7 @@ const hasMobileChips = computed(
   flex-shrink: 0;
   padding: 2px 7px;
   border-radius: var(--radius-full);
-  font-size: 10px;
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--letter-spacing-tight);
   color: var(--color-warning);
@@ -444,7 +444,7 @@ const hasMobileChips = computed(
 
 .transaction-item__loan-pct {
   min-width: 2.25rem;
-  font-size: 10px;
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-muted);
   text-align: right;
@@ -476,7 +476,7 @@ const hasMobileChips = computed(
 
 .transaction-item__balance {
   margin: 0;
-  font-size: 10px;
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
   color: var(--color-text-muted);
   white-space: nowrap;
@@ -487,7 +487,7 @@ const hasMobileChips = computed(
 .transaction-item__chevron {
   flex-shrink: 0;
   width: 14px;
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   color: var(--color-text-muted);
   opacity: 0.28;
 }
@@ -529,7 +529,7 @@ const hasMobileChips = computed(
 
   .transaction-item__chevron {
     width: 16px;
-    font-size: 15px;
+    font-size: var(--font-size-base);
     opacity: 0.4;
   }
 

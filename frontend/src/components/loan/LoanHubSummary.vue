@@ -61,7 +61,7 @@
 
     <ul
       class="loan-hub__stats"
-      :class="{ 'loan-hub__stats--four': isDebts }"
+      :class="{ 'loan-hub__stats--two': isMortgage || isZero }"
     >
       <li class="loan-hub__stat">
         <span class="loan-hub__stat-label">{{ countLabel }}</span>
@@ -95,12 +95,6 @@
           </span>
         </li>
       </template>
-      <li class="loan-hub__stat">
-        <span class="loan-hub__stat-label">{{ t('loans.hub.remaining') }}</span>
-        <span class="loan-hub__stat-value font-mono-amount">
-          {{ formatAmountCompact(totalBalance, currency) }}
-        </span>
-      </li>
     </ul>
   </button>
 </template>
@@ -123,7 +117,7 @@ const props = defineProps({
   periodInterest: { type: Number, default: 0 },
   /** Period installment principal (capital) total for this hub scope. */
   periodPrincipal: { type: Number, default: 0 },
-  /** debts: interest-bearing consumer · zero: tasa 0 · mortgage: housing */
+  /** consumer: interest-bearing · zero: tasa 0 · mortgage: housing */
   variant: {
     type: String,
     default: 'debts',
@@ -144,7 +138,6 @@ const circumference = 2 * Math.PI * radius
 
 const isMortgage = computed(() => props.variant === 'mortgage')
 const isZero = computed(() => props.variant === 'zero')
-const isDebts = computed(() => props.variant === 'debts')
 
 const titleId = computed(() => {
   if (isMortgage.value) return 'loan-hub-mortgage-title'
@@ -327,7 +320,7 @@ const dash = computed(() => {
   align-items: center;
   gap: 5px;
   margin: 0 0 4px;
-  font-size: 9px;
+  font-size: var(--font-size-kicker);
   font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-wide);
   text-transform: uppercase;
@@ -335,19 +328,19 @@ const dash = computed(() => {
 }
 
 .loan-hub__kicker-icon {
-  font-size: 13px;
+  font-size: var(--font-size-meta);
   flex-shrink: 0;
 }
 
 .loan-hub__label {
   margin: 0;
-  font-size: 11px;
+  font-size: var(--font-size-meta);
   color: var(--color-text-muted);
 }
 
 .loan-hub__value {
   margin: 2px 0 0;
-  font-size: clamp(1.35rem, 5.5vw, 1.75rem);
+  font-size: var(--font-size-amount-tile);
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--letter-spacing-tight);
   color: var(--loan-hub-accent);
@@ -356,13 +349,13 @@ const dash = computed(() => {
 
 .loan-hub__hint {
   margin: 4px 0 0;
-  font-size: 10px;
+  font-size: var(--font-size-meta);
   color: var(--color-text-secondary);
 }
 
 .loan-hub__ring {
   position: relative;
-  width: 4.25rem;
+  width: 4.75rem;
   flex-shrink: 0;
   aspect-ratio: 1;
 }
@@ -388,22 +381,31 @@ const dash = computed(() => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0;
+  gap: 1px;
+  padding: 18%;
+  box-sizing: border-box;
+  text-align: center;
+  overflow: hidden;
 }
 
 .loan-hub__ring-pct {
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: var(--font-weight-bold);
   color: var(--color-text);
   line-height: 1;
 }
 
 .loan-hub__ring-label {
-  font-size: 8px;
+  font-size: 0.5625rem;
   font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--color-text-muted);
+  line-height: 1.05;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .loan-hub__stats {
@@ -420,8 +422,8 @@ const dash = computed(() => {
   border: 1px solid var(--color-border-subtle);
 }
 
-.loan-hub__stats--four {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+.loan-hub__stats--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .loan-hub__stat {
@@ -440,7 +442,7 @@ const dash = computed(() => {
 }
 
 .loan-hub__stat-label {
-  font-size: 9px;
+  font-size: var(--font-size-kicker);
   font-weight: var(--font-weight-semibold);
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -451,7 +453,7 @@ const dash = computed(() => {
 }
 
 .loan-hub__stat-value {
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-meta);
   font-weight: var(--font-weight-bold);
   color: var(--color-text);
   letter-spacing: var(--letter-spacing-tight);
@@ -476,16 +478,24 @@ const dash = computed(() => {
     padding: 14px 16px 12px;
   }
 
+  .loan-hub__value {
+    font-size: var(--font-size-xl);
+  }
+
   .loan-hub__ring {
-    width: 4.75rem;
+    width: 5.25rem;
   }
 
   .loan-hub__ring-pct {
     font-size: var(--font-size-xs);
   }
 
+  .loan-hub__ring-label {
+    font-size: 0.625rem;
+  }
+
   .loan-hub__stat-value {
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-body);
   }
 }
 

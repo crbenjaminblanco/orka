@@ -84,7 +84,7 @@ function onClick() {
 }
 
 .empty-state__icon {
-  font-size: 28px;
+  font-size: var(--font-size-xl);
 }
 
 .empty-state__text {

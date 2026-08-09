@@ -100,14 +100,14 @@ const fecha = computed(() => rate.value?.fecha || '')
 }
 
 .fx-rate__pair {
-  font-size: 9px;
+  font-size: var(--font-size-kicker);
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--letter-spacing-wide);
   color: var(--color-primary);
 }
 
 .fx-rate__arrow {
-  font-size: 10px;
+  font-size: var(--font-size-meta);
   color: var(--color-text-muted);
   opacity: 0.65;
 }
@@ -128,7 +128,7 @@ const fecha = computed(() => rate.value?.fecha || '')
 }
 
 .fx-rate__quote-label {
-  font-size: 9px;
+  font-size: var(--font-size-kicker);
   font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-wide);
   text-transform: uppercase;
@@ -136,7 +136,7 @@ const fecha = computed(() => rate.value?.fecha || '')
 }
 
 .fx-rate__quote-value {
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-meta);
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--letter-spacing-tight);
   line-height: 1.1;
@@ -160,7 +160,7 @@ const fecha = computed(() => rate.value?.fecha || '')
 
 .fx-rate__date {
   margin-inline-start: auto;
-  font-size: 9px;
+  font-size: var(--font-size-meta);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--letter-spacing-tight);
   color: var(--color-text-muted);
@@ -174,7 +174,7 @@ const fecha = computed(() => rate.value?.fecha || '')
   }
 
   .fx-rate__quote-value {
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-body);
   }
 }
 

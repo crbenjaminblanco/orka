@@ -42,24 +42,12 @@ ion-content::part(scroll) {
 }
 
 .page-container {
-  padding-bottom: calc(
-    var(--layout-page-padding-bottom) + env(safe-area-inset-bottom, 0px)
-  );
+  padding-bottom: 8px;
 }
 
-@media (max-width: 1023px) {
-  /*
-   * Mobile: keep content→footer spacing tight.
-   * Dock clearance lives on AppMobileFooter (or on page-container when it is last).
-   */
-  .page-container {
-    padding-bottom: 8px;
-  }
-
-  /* Detail / error / pages without footer — clear the floating dock */
-  ion-content > .page-container:last-child {
-    padding-bottom: var(--layout-tab-dock-clearance);
-  }
+/* Detail / error / pages without footer — clear the floating dock */
+ion-content > .page-container:last-child {
+  padding-bottom: var(--layout-tab-dock-clearance);
 }
 
 .page-container--narrow {
@@ -75,6 +63,18 @@ ion-content::part(scroll) {
 }
 
 @media (min-width: 1024px) {
+  .page-container {
+    padding-bottom: calc(
+      var(--layout-page-padding-bottom) + env(safe-area-inset-bottom, 0px)
+    );
+  }
+
+  ion-content > .page-container:last-child {
+    padding-bottom: calc(
+      var(--layout-page-padding-bottom) + env(safe-area-inset-bottom, 0px)
+    );
+  }
+
   .layout-rail,
   .page-container {
     max-width: var(--layout-shell-max);
