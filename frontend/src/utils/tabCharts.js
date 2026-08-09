@@ -1,9 +1,15 @@
-import { CURRENCY_FILTER_TOTAL } from '@/constants/currencyFilter'
+import {
+  CURRENCY_FILTER_TOTAL,
+  CURRENCY_FILTER_USD_ALL,
+  displayCurrencyForFilter,
+  isCombinedCurrencyTab,
+} from '@/constants/currencyFilter'
 import {
   categoryGroupLabelKey,
   resolveCategoryMeta,
 } from '@/utils/expenseTaxonomy'
-import { toCrc } from '@/composables/useFxRate'
+import { toCrc, toUsd } from '@/composables/useFxRate'
+import { formatAccountName } from '@/utils/accounts'
 import { isExpensePriority, resolveLoanTitle } from '@/utils/transactionTitle'
 
 /** Prefer backend monto_crc; else convert with FX; else native CRC only. */
@@ -16,24 +22,77 @@ export function amountInCrc(item, { field = 'monto', crcField = 'monto_crc' } = 
   return 0
 }
 
+/** All amounts in USD (native USD or CRC÷venta). */
+export function amountInUsd(item, { field = 'monto', crcField = 'monto_crc' } = {}) {
+  if (item?.tipo_moneda === 'USD') return Number(item?.[field]) || 0
+  const crc = amountInCrc(item, { field, crcField })
+  if (crc <= 0) return 0
+  return toUsd(crc, 'CRC') ?? 0
+}
+
 /**
  * Amount for currency filter.
  * @param {string} currencyTab
  */
 export function amountForCurrencyTab(item, currencyTab = CURRENCY_FILTER_TOTAL, opts = {}) {
   if (!currencyTab || currencyTab === CURRENCY_FILTER_TOTAL) return amountInCrc(item, opts)
+  if (currencyTab === CURRENCY_FILTER_USD_ALL) return amountInUsd(item, opts)
   if (item?.tipo_moneda !== currencyTab) return 0
   const field = opts.field || 'monto'
   return Number(item?.[field]) || 0
 }
 
 export function displayCurrencyForTab(currencyTab = CURRENCY_FILTER_TOTAL) {
-  return !currencyTab || currencyTab === CURRENCY_FILTER_TOTAL ? 'CRC' : currencyTab
+  return displayCurrencyForFilter(currencyTab)
 }
+
+export { isCombinedCurrencyTab }
 
 function pushBucket(map, key, label, tone, value) {
   if (!map.has(key)) map.set(key, { key, label, tone, value: 0 })
   map.get(key).value += value
+}
+
+function loanToneFor(item, label) {
+  const lower = String(label || '').toLowerCase()
+  if (lower.includes('hipoteca')) return 'mortgage'
+  if (lower.includes('tasa 0') || Number(item?.porcentaje_interes_anual) <= 0) return 'zero'
+  if (lower.includes('extra')) return 'extra'
+  return 'loan'
+}
+
+/** Housing mortgage vs consumer payoff debts (label Hipoteca / categoria Realty). */
+export function isMortgageLoan(item) {
+  const label = String(item?.label || '').trim().toLowerCase()
+  const categoria = String(item?.categoria || '').trim().toLowerCase()
+  return label === 'hipoteca' || categoria === 'realty'
+}
+
+/** 0% installment loans (excludes mortgage). */
+export function isZeroRateLoan(item) {
+  if (!item || isMortgageLoan(item)) return false
+  const label = String(item?.label || '').trim().toLowerCase()
+  if (label.includes('tasa 0')) return true
+  const rate = Number(item?.porcentaje_interes_anual)
+  return Number.isFinite(rate) && rate <= 0
+}
+
+/** Detail-style label: product · origin/note (unique per loan). */
+function loanDetailLabel(item) {
+  const product = String(item?.label || resolveLoanTitle(item) || '—').trim()
+  const detail = String(item?.origen || item?.nota || '').trim()
+  if (detail && detail !== product && !product.toLowerCase().includes(detail.toLowerCase())) {
+    return `${product} · ${detail}`
+  }
+  return product
+}
+
+function loanRowKey(item, prefix) {
+  const id =
+    item?._originalIndex ??
+    item?.id ??
+    `${item?.fecha_inicio || item?.fecha_emision || ''}-${item?.origen || ''}-${item?.monto_credito ?? item?.monto ?? ''}`
+  return `${prefix}:${id}`
 }
 
 /**
@@ -88,16 +147,18 @@ export function buildTabChartSegments(items, type, { t, te, currencyTab = CURREN
       pushBucket(map, key, label, tone, value)
     }
   } else if (type === 'loan') {
+    // Group period installments by loan type (label: Hipoteca, Tasa 0, …)
     for (const item of list) {
       const value = amountOf(item)
       if (value <= 0) continue
-      const label = String(item.label || resolveLoanTitle(item) || '—').trim()
-      let tone = 'loan'
-      const lower = label.toLowerCase()
-      if (lower.includes('hipoteca')) tone = 'mortgage'
-      else if (lower.includes('tasa 0') || Number(item.porcentaje_interes_anual) <= 0) tone = 'zero'
-      else if (lower.includes('extra')) tone = 'extra'
-      pushBucket(map, `l:${label}`, label, tone, value)
+      const typeLabel = String(item.label || '').trim() || t('charts.ungrouped')
+      pushBucket(
+        map,
+        `loan:${typeLabel}`,
+        typeLabel,
+        loanToneFor(item, typeLabel),
+        value,
+      )
     }
   }
 
@@ -116,10 +177,10 @@ export function buildTabChartSegments(items, type, { t, te, currencyTab = CURREN
   }
 }
 
-/** Secondary loan chart: outstanding balance by product (when available). */
-export function buildLoanBalanceSegments(items, { t, currencyTab = CURRENCY_FILTER_TOTAL } = {}) {
+/** Outstanding balance — one segment per loan, detail-style labels. */
+export function buildLoanBalanceSegments(items, { currencyTab = CURRENCY_FILTER_TOTAL } = {}) {
   const list = Array.isArray(items) ? items : []
-  const map = new Map()
+  const segments = []
 
   for (const item of list) {
     if (item.saldo_pendiente == null) continue
@@ -128,20 +189,16 @@ export function buildLoanBalanceSegments(items, { t, currencyTab = CURRENCY_FILT
       crcField: 'saldo_pendiente_crc',
     })
     if (value <= 0) continue
-    const label = String(item.label || resolveLoanTitle(item) || '—').trim()
-    let tone = 'loan'
-    const lower = label.toLowerCase()
-    if (lower.includes('hipoteca')) tone = 'mortgage'
-    else if (lower.includes('tasa 0') || Number(item.porcentaje_interes_anual) <= 0) tone = 'zero'
-    else if (lower.includes('extra')) tone = 'extra'
-    pushBucket(map, `b:${label}`, label, tone, value)
+    const label = loanDetailLabel(item)
+    segments.push({
+      key: loanRowKey(item, 'b'),
+      label,
+      tone: loanToneFor(item, label),
+      value: Math.round(value * 100) / 100,
+    })
   }
 
-  const segments = [...map.values()]
-    .map((s) => ({ ...s, value: Math.round(s.value * 100) / 100 }))
-    .filter((s) => s.value > 0)
-    .sort((a, b) => b.value - a.value)
-
+  segments.sort((a, b) => b.value - a.value)
   const total = segments.reduce((sum, s) => sum + s.value, 0)
   return {
     segments: segments.map((s) => ({
@@ -152,18 +209,138 @@ export function buildLoanBalanceSegments(items, { t, currencyTab = CURRENCY_FILT
   }
 }
 
-/** Income secondary: by account. */
-export function buildIncomeAccountSegments(items, { t, currencyTab = CURRENCY_FILTER_TOTAL } = {}) {
+/**
+ * Credit vs remaining for one loan (progress bar metrics).
+ * @returns {null | { label, balance, credit, paid, paidPct, currency, tone }}
+ */
+export function loanProgressForItem(item, { currencyTab = CURRENCY_FILTER_TOTAL } = {}) {
+  if (!item) return null
+
+  const balance = amountForCurrencyTab(item, currencyTab, {
+    field: 'saldo_pendiente',
+    crcField: 'saldo_pendiente_crc',
+  })
+  let credit = amountForCurrencyTab(item, currencyTab, {
+    field: 'monto_credito',
+    crcField: 'monto_credito_crc',
+  })
+  if (credit <= 0 && balance > 0) {
+    // Fallback: treat remaining as full credit so the bar still renders
+    credit = balance
+  }
+  if (credit <= 0 && balance <= 0) return null
+
+  const remaining = Math.max(0, Math.round((balance || 0) * 100) / 100)
+  const creditSafe = Math.max(remaining, Math.round(credit * 100) / 100)
+  const paid = Math.round(Math.max(0, creditSafe - remaining) * 100) / 100
+  const paidPct = creditSafe > 0
+    ? Math.min(100, Math.round((paid / creditSafe) * 1000) / 10)
+    : 0
+  const label = loanDetailLabel(item)
+
+  return {
+    label,
+    balance: remaining,
+    credit: creditSafe,
+    paid,
+    paidPct,
+    currency: displayCurrencyForTab(currencyTab),
+    tone: loanToneFor(item, label),
+  }
+}
+
+/**
+ * Loan progress chart: donut by remaining balance; rows show paid-of-credit progress.
+ */
+export function buildLoanProgressChartSegments(items, { currencyTab = CURRENCY_FILTER_TOTAL } = {}) {
+  const list = Array.isArray(items) ? items : []
+  const segments = []
+
+  for (const item of list) {
+    const metrics = loanProgressForItem(item, { currencyTab })
+    if (!metrics) continue
+    segments.push({
+      key: loanRowKey(item, 'p'),
+      label: metrics.label,
+      tone: metrics.tone,
+      value: metrics.balance,
+      paid: metrics.paid,
+      credit: metrics.credit,
+      paidPct: metrics.paidPct,
+      itemIndex: item._originalIndex ?? list.indexOf(item),
+    })
+  }
+
+  segments.sort((a, b) => b.value - a.value)
+  const total = Math.round(segments.reduce((sum, s) => sum + s.value, 0) * 100) / 100
+  return {
+    segments: segments.map((s) => ({
+      ...s,
+      pct: total > 0 ? Math.round((s.value / total) * 100) : 0,
+    })),
+    total,
+  }
+}
+
+/**
+ * Loan rows: original credit vs remaining balance (progress bar).
+ * Sorted by outstanding balance desc.
+ */
+export function buildLoanProgressRows(items, { currencyTab = CURRENCY_FILTER_TOTAL } = {}) {
+  const { segments, total } = buildLoanProgressChartSegments(items, { currencyTab })
+  return {
+    rows: segments.map((s) => ({
+      key: s.key,
+      label: s.label,
+      tone: s.tone,
+      balance: s.value,
+      paid: s.paid,
+      credit: s.credit,
+      paidPct: s.paidPct,
+    })),
+    total,
+  }
+}
+
+/** Group period amounts by account (`cuenta`). */
+export function buildAccountSegments(
+  items,
+  { t, currencyTab = CURRENCY_FILTER_TOTAL, toneFor } = {},
+) {
   const list = Array.isArray(items) ? items : []
   const map = new Map()
+  const resolveTone =
+    typeof toneFor === 'function' ? toneFor : () => toneFor || 'neutral'
 
   for (const item of list) {
     const value = amountForCurrencyTab(item, currencyTab)
     if (value <= 0) continue
-    const account = String(item.cuenta || '').trim() || t('charts.ungrouped')
-    pushBucket(map, `a:${account}`, account, 'income', value)
+    const raw = String(item.cuenta || '').trim()
+    const account = raw ? formatAccountName(raw, t) : t('charts.ungrouped')
+    pushBucket(map, `a:${raw || '—'}`, account, resolveTone(item), value)
   }
 
+  return finalizeSegments(map)
+}
+
+/** @deprecated Prefer buildAccountSegments — kept for call-site clarity. */
+export function buildIncomeAccountSegments(items, opts = {}) {
+  return buildAccountSegments(items, { ...opts, toneFor: 'income' })
+}
+
+/** @deprecated Prefer buildAccountSegments — kept for call-site clarity. */
+export function buildLoanAccountSegments(items, opts = {}) {
+  return buildAccountSegments(items, {
+    ...opts,
+    toneFor: (item) => loanToneFor(item, item?.label),
+  })
+}
+
+export function buildExpenseAccountSegments(items, opts = {}) {
+  return buildAccountSegments(items, { ...opts, toneFor: 'must' })
+}
+
+function finalizeSegments(map) {
   const segments = [...map.values()]
     .map((s) => ({ ...s, value: Math.round(s.value * 100) / 100 }))
     .filter((s) => s.value > 0)

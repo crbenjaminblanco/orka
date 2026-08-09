@@ -1,5 +1,10 @@
-﻿<template>
-  <button type="button" class="transaction-item" @click="$emit('select')">
+<template>
+  <button
+    type="button"
+    class="transaction-item"
+    :class="{ 'transaction-item--loan': isLoan }"
+    @click="$emit('select')"
+  >
     <IconBadge
       :type="transactionType"
       :category="isExpense ? item.categoria : null"
@@ -8,15 +13,40 @@
 
     <div class="transaction-item__main">
       <div class="transaction-item__copy">
-        <h3 class="transaction-item__title">{{ title }}</h3>
+        <div class="transaction-item__title-row">
+          <h3 class="transaction-item__title">{{ title }}</h3>
+          <span
+            v-if="showLoanRateLine"
+            class="transaction-item__rate-pill font-mono-amount"
+            :class="{ 'transaction-item__rate-pill--zero': isZeroRate }"
+          >
+            {{ ratePillLabel }}
+          </span>
+        </div>
         <p v-if="metaLine" class="transaction-item__meta">{{ metaLine }}</p>
-        <p
-          v-if="showLoanRateLine"
-          class="transaction-item__rate font-mono-amount"
-          :class="{ 'transaction-item__rate--zero': isZeroRate }"
-        >
-          {{ rateLineLabel }}
-        </p>
+
+        <div v-if="loanCreditProgress" class="transaction-item__loan-bar">
+          <div
+            class="transaction-item__loan-track"
+            role="progressbar"
+            :aria-valuenow="Math.round(loanCreditProgress.paidPct)"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            :aria-label="t('charts.loan.progressAria', {
+              label: title,
+              pct: Math.round(loanCreditProgress.paidPct),
+            })"
+          >
+            <div
+              class="transaction-item__loan-fill"
+              :class="`transaction-item__loan-fill--${loanCreditProgress.tone}`"
+              :style="{ width: `${loanCreditProgress.paidPct}%` }"
+            />
+          </div>
+          <span class="transaction-item__loan-pct font-mono-amount">
+            {{ Math.round(loanCreditProgress.paidPct) }}%
+          </span>
+        </div>
 
         <div v-if="hasMobileChips" class="transaction-item__chips">
           <AppChip
@@ -50,7 +80,6 @@
           />
           <AppChip
             v-if="showLoanProgress"
-            class="transaction-item__chip-desktop"
             :label="t('transaction.installmentProgress', {
               current: item.cuota_numero,
               total: item.cuotas_totales,
@@ -59,7 +88,6 @@
           />
           <AppChip
             v-if="showLoanEndDate"
-            class="transaction-item__chip-desktop"
             :label="t('transaction.lastInstallmentChip', {
               date: formatDate(item.fecha_fin),
             })"
@@ -74,15 +102,15 @@
             :amount="primaryAmount"
             :currency="item.tipo_moneda"
             :type="transactionType"
-            :crc-amount="item.monto_crc"
+            :crc-amount="primaryCrcAmount"
             :show-crc-equivalent="true"
           />
           <p
-            v-if="showLoanTotal"
+            v-if="showLoanInstallment"
             class="transaction-item__balance font-mono-amount"
           >
-            {{ t('transaction.balanceChip', {
-              amount: formatAmountCompact(item.saldo_pendiente, item.tipo_moneda),
+            {{ t('transaction.installmentChip', {
+              amount: formatAmountCompact(item.monto, item.tipo_moneda),
             }) }}
           </p>
         </div>
@@ -104,7 +132,12 @@ import { chevronForwardOutline } from 'ionicons/icons'
 import IconBadge from '@/components/ui/IconBadge.vue'
 import AmountDisplay from '@/components/ui/AmountDisplay.vue'
 import AppChip from '@/components/ui/AppChip.vue'
-import { formatAmountCompact, formatDate, formatPercent, resolveChipVariant } from '@/utils/format'
+import {
+  formatAmountCompact,
+  formatDate,
+  formatPercent,
+  resolveChipVariant,
+} from '@/utils/format'
 import { formatAccountName } from '@/utils/accounts'
 import {
   categoryGroupLabelKey,
@@ -113,6 +146,7 @@ import {
   resolvePriorityMeta,
 } from '@/utils/expenseTaxonomy'
 import { isExpensePriority, resolveTransactionTitle } from '@/utils/transactionTitle'
+import { loanProgressForItem } from '@/utils/tabCharts'
 
 const props = defineProps({
   item: { type: Object, required: true },
@@ -133,6 +167,12 @@ const isLoan = computed(() => props.transactionType === 'loan')
 const isExpense = computed(() => props.transactionType === 'expense')
 
 const title = computed(() => resolveTransactionTitle(props.item, props.transactionType))
+
+const loanCreditProgress = computed(() => {
+  if (!isLoan.value) return null
+  const currency = props.item.tipo_moneda || 'CRC'
+  return loanProgressForItem(props.item, { currencyTab: currency })
+})
 
 const accountLabel = computed(() => formatAccountName(props.item.cuenta, t))
 
@@ -164,16 +204,27 @@ const showLoanRateLine = computed(
   () => isLoan.value && Number.isFinite(annualRate.value),
 )
 const isZeroRate = computed(() => showLoanRateLine.value && annualRate.value <= 0)
-const rateLineLabel = computed(() => {
-  const rate = formatPercent(annualRate.value)
-  if (isZeroRate.value) return t('transaction.zeroRate')
-  return t('transaction.annualRate', { rate })
+const ratePillLabel = computed(() => {
+  if (isZeroRate.value) return '0%'
+  return `${formatPercent(annualRate.value)}%`
 })
 
-const primaryAmount = computed(() => props.item.monto)
+const primaryAmount = computed(() => {
+  if (isLoan.value && props.item.saldo_pendiente != null) {
+    return props.item.saldo_pendiente
+  }
+  return props.item.monto
+})
 
-const showLoanTotal = computed(
-  () => isLoan.value && props.item.saldo_pendiente != null,
+const primaryCrcAmount = computed(() => {
+  if (isLoan.value && props.item.saldo_pendiente_crc != null) {
+    return props.item.saldo_pendiente_crc
+  }
+  return props.item.monto_crc
+})
+
+const showLoanInstallment = computed(
+  () => isLoan.value && props.item.monto != null,
 )
 
 const priorityMeta = computed(() => resolvePriorityMeta(props.item.prioridad))
@@ -198,7 +249,10 @@ const showCategoryChip = computed(
 )
 
 const showLabelChip = computed(() => {
-  if (isLoan.value) return false
+  if (isLoan.value) {
+    const label = String(props.item.label || '').trim()
+    return Boolean(label) && label !== title.value
+  }
   if (!isExpense.value) return Boolean(props.item.label)
   const label = String(props.item.label || '').trim()
   if (!label) return false
@@ -231,6 +285,7 @@ const hasMobileChips = computed(
 
 <style scoped>
 .transaction-item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -248,6 +303,24 @@ const hasMobileChips = computed(
   transition:
     background var(--duration-fast) var(--ease-out),
     transform var(--duration-fast) var(--ease-out);
+}
+
+.transaction-item--loan {
+  align-items: stretch;
+  min-height: 72px;
+}
+
+.transaction-item--loan .transaction-item__main {
+  align-items: flex-start;
+}
+
+.transaction-item--loan .transaction-item__trail {
+  padding-top: 2px;
+}
+
+.transaction-item--loan .transaction-item__badge {
+  align-self: flex-start;
+  margin-top: 2px;
 }
 
 .transaction-item:last-child {
@@ -295,6 +368,34 @@ const hasMobileChips = computed(
   white-space: nowrap;
 }
 
+.transaction-item__title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.transaction-item__title-row .transaction-item__title {
+  flex: 1;
+  min-width: 0;
+}
+
+.transaction-item__rate-pill {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  font-size: 10px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-tight);
+  color: var(--color-warning);
+  background: color-mix(in srgb, var(--color-tag-credit-bg) 88%, transparent);
+}
+
+.transaction-item__rate-pill--zero {
+  color: var(--color-income);
+  background: color-mix(in srgb, var(--color-income-muted) 90%, transparent);
+}
+
 .transaction-item__meta {
   margin: 3px 0 0;
   font-size: var(--font-size-xs);
@@ -305,16 +406,50 @@ const hasMobileChips = computed(
   white-space: nowrap;
 }
 
-.transaction-item__rate {
-  margin: 4px 0 0;
-  font-size: 10px;
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-warning);
-  letter-spacing: var(--letter-spacing-tight);
+.transaction-item__loan-bar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
 }
 
-.transaction-item__rate--zero {
-  color: var(--color-income);
+.transaction-item__loan-track {
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-inset);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.transaction-item__loan-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-loan);
+  transition: width var(--duration-normal) var(--ease-out);
+}
+
+.transaction-item__loan-fill--mortgage {
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+}
+
+.transaction-item__loan-fill--zero {
+  background: var(--color-income);
+}
+
+.transaction-item__loan-fill--extra {
+  background: linear-gradient(90deg, var(--color-loan), var(--color-warning));
+}
+
+.transaction-item__loan-pct {
+  min-width: 2.25rem;
+  font-size: 10px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+  text-align: right;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 .transaction-item__trail {
@@ -376,6 +511,10 @@ const hasMobileChips = computed(
     padding: 14px 16px;
   }
 
+  .transaction-item--loan {
+    min-height: 72px;
+  }
+
   .transaction-item__title {
     font-size: var(--font-size-base);
   }
@@ -397,6 +536,12 @@ const hasMobileChips = computed(
   .transaction-item__chip-category,
   .transaction-item__chip-desktop {
     display: inline-flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .transaction-item__loan-fill {
+    transition: none;
   }
 }
 </style>

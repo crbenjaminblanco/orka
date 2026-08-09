@@ -8,7 +8,7 @@
     :segments="active.segments"
     :total="active.total"
   >
-    <template #modes>
+    <template v-if="modes.length > 1" #modes>
       <div
         class="chart-modes"
         role="tablist"
@@ -37,9 +37,10 @@ import { useI18n } from 'vue-i18n'
 import TabBreakdownChart from '@/components/charts/TabBreakdownChart.vue'
 import { CURRENCY_FILTER_TOTAL } from '@/constants/currencyFilter'
 import {
+  buildExpenseAccountSegments,
   buildExpenseCategorySegments,
   buildIncomeAccountSegments,
-  buildLoanBalanceSegments,
+  buildLoanAccountSegments,
   buildTabChartSegments,
   displayCurrencyForTab,
 } from '@/utils/tabCharts'
@@ -58,32 +59,38 @@ const props = defineProps({
 
 const { t, te } = useI18n()
 
+/**
+ * Shared chart filter convention across tabs:
+ * expense: category → account → priority
+ * income / loan: domain mode → account
+ */
 const MODES = {
   expense: [
-    { id: 'priority', labelKey: 'charts.modes.priority' },
     { id: 'category', labelKey: 'charts.modes.category' },
+    { id: 'account', labelKey: 'charts.modes.account' },
+    { id: 'priority', labelKey: 'charts.modes.priority' },
   ],
   income: [
     { id: 'source', labelKey: 'charts.modes.source' },
     { id: 'account', labelKey: 'charts.modes.account' },
   ],
   loan: [
-    { id: 'installment', labelKey: 'charts.modes.installment' },
-    { id: 'balance', labelKey: 'charts.modes.balance' },
+    { id: 'type', labelKey: 'charts.modes.type' },
+    { id: 'account', labelKey: 'charts.modes.account' },
   ],
 }
 
-const groupBy = ref(MODES[props.type][0].id)
+const groupBy = ref(MODES[props.type]?.[0]?.id || 'priority')
 
 watch(
   () => props.type,
   (type) => {
-    groupBy.value = MODES[type][0].id
+    groupBy.value = MODES[type]?.[0]?.id || 'priority'
   },
 )
 
 const modes = computed(() =>
-  MODES[props.type].map((m) => ({ id: m.id, label: t(m.labelKey) })),
+  (MODES[props.type] || []).map((m) => ({ id: m.id, label: t(m.labelKey) })),
 )
 
 const chartOpts = computed(() => ({
@@ -102,19 +109,26 @@ const resolvedCurrency = computed(
 
 const active = computed(() => {
   const opts = chartOpts.value
+  const mode = groupBy.value
+
+  if (mode === 'account') {
+    if (props.type === 'expense') return buildExpenseAccountSegments(props.items, opts)
+    if (props.type === 'income') return buildIncomeAccountSegments(props.items, opts)
+    if (props.type === 'loan') return buildLoanAccountSegments(props.items, opts)
+  }
+
   if (props.type === 'expense') {
-    return groupBy.value === 'category'
+    return mode === 'category'
       ? buildExpenseCategorySegments(props.items, opts)
       : buildTabChartSegments(props.items, 'expense', opts)
   }
   if (props.type === 'income') {
-    return groupBy.value === 'account'
-      ? buildIncomeAccountSegments(props.items, opts)
-      : buildTabChartSegments(props.items, 'income', opts)
+    return buildTabChartSegments(props.items, 'income', opts)
   }
-  return groupBy.value === 'balance'
-    ? buildLoanBalanceSegments(props.items, opts)
-    : buildTabChartSegments(props.items, 'loan', opts)
+  if (props.type === 'loan') {
+    return buildTabChartSegments(props.items, 'loan', opts)
+  }
+  return buildTabChartSegments(props.items, props.type, opts)
 })
 </script>
 

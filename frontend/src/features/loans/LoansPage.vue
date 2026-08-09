@@ -3,21 +3,37 @@
     <ion-content :fullscreen="true">
       <PagePeriodFilter :title="t('nav.loans')" />
       <LoadingState v-if="loading || periodLoading" />
-      <div v-else class="tab-page page-container">
-        <TabChartPanel
-          v-if="viewItems.length"
-          type="loan"
-          :items="viewItems"
-          :currency-tab="currencyTab"
-          :display-currency="displayCurrency"
-          :empty-message="viewEmptyLabel"
-        />
-        <TransactionList
-          :items="viewItems"
-          :empty-message="viewEmptyLabel"
-          transaction-type="loan"
-          route-type="loans"
-        />
+      <div v-else class="loans-page page-container">
+        <section class="loans-page__period" :aria-label="t('loans.periodScope')">
+          <header class="loans-page__scope-head">
+            <div class="loans-page__scope-copy">
+              <p class="loans-page__scope-kicker">{{ t('loans.periodScope') }}</p>
+              <h2 class="loans-page__scope-title">{{ t('loans.periodTitle') }}</h2>
+            </div>
+          </header>
+
+          <TabChartPanel
+            v-if="viewItems.length"
+            type="loan"
+            :items="viewItems"
+            :currency-tab="currencyTab"
+            :display-currency="displayCurrency"
+            :empty-message="viewEmptyLabel"
+          />
+
+          <div class="loans-page__list">
+            <header v-if="viewItems.length" class="loans-page__list-head">
+              <h3 class="loans-page__list-title">{{ t('loans.listLabel') }}</h3>
+              <span class="loans-page__list-count font-mono-amount">{{ viewItems.length }}</span>
+            </header>
+            <TransactionList
+              :items="viewItems"
+              :empty-message="viewEmptyLabel"
+              transaction-type="loan"
+              route-type="loans"
+            />
+          </div>
+        </section>
       </div>
       <AppMobileFooter v-if="!loading && !periodLoading" />
     </ion-content>
@@ -41,8 +57,8 @@ import {
 
 const { t } = useI18n()
 const { filteredLoans, loading, periodLoading, loadData } = useFinances()
-const { displayCurrency } = useCurrencyFilter()
-const { currencyTab, viewItems, viewEmptyLabel } = useCurrencyScopedItems(
+const { displayCurrency, currencyTab } = useCurrencyFilter()
+const { viewItems, viewEmptyLabel } = useCurrencyScopedItems(
   () => filteredLoans.value,
 )
 
@@ -50,17 +66,81 @@ onMounted(loadData)
 </script>
 
 <style scoped>
-.tab-page {
+.loans-page {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding-top: 4px;
+  gap: 12px;
+  padding-top: 6px;
+  padding-bottom: 8px;
+}
+
+.loans-page__period {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.loans-page__scope-head {
+  margin: 0 2px;
+}
+
+.loans-page__scope-kicker {
+  margin: 0 0 2px;
+  font-size: 10px;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--color-loan);
+}
+
+.loans-page__scope-title {
+  margin: 0;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-tight);
+  color: var(--color-text);
+}
+
+.loans-page__list-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 2px 2px 8px;
+}
+
+.loans-page__list-title {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+}
+
+.loans-page__list-count {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+}
+
+.loans-page__list :deep(.transaction-list) {
+  padding-top: 0;
+}
+
+.loans-page__list :deep(.list-organize) {
+  margin-bottom: 12px;
+  border-color: color-mix(in srgb, var(--color-loan) 12%, var(--color-border));
+  background: color-mix(in srgb, var(--color-loan-muted) 35%, var(--color-bg-elevated));
+}
+
+.loans-page__list :deep(.transaction-list__card) {
+  border-color: color-mix(in srgb, var(--color-loan) 12%, var(--color-border));
 }
 
 @media (min-width: 1024px) {
-  .tab-page {
-    padding-top: 12px;
-    gap: 8px;
+  .loans-page {
+    padding-top: 14px;
+    gap: 14px;
   }
 }
 </style>

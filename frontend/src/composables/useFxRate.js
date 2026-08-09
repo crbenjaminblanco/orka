@@ -17,6 +17,16 @@ export function toCrc(amount, currency, fx = rate.value) {
   return null
 }
 
+/** Convert native amount to USD using BCCR venta (CRC ÷ venta). */
+export function toUsd(amount, currency, fx = rate.value) {
+  const n = Number(amount) || 0
+  if (!currency || currency === 'USD') return Math.round(n * 100) / 100
+  if (currency === 'CRC' && fx?.venta) {
+    return Math.round((n / fx.venta) * 100) / 100
+  }
+  return null
+}
+
 export function useFxRate() {
   return {
     rate,
@@ -24,5 +34,6 @@ export function useFxRate() {
     compra: computed(() => rate.value?.compra ?? null),
     setFxRate,
     toCrc,
+    toUsd,
   }
 }

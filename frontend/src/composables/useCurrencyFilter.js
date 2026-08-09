@@ -3,11 +3,19 @@ import { useI18n } from 'vue-i18n'
 import {
   CURRENCY_FILTER_OPTIONS,
   CURRENCY_FILTER_TOTAL,
+  CURRENCY_FILTER_USD_ALL,
+  displayCurrencyForFilter,
+  isCombinedCurrencyTab,
 } from '@/constants/currencyFilter'
 import { filterItemsByCurrencyTab } from '@/utils/homeCharts'
 import { usePeriodEmptyLabel } from '@/composables/usePeriodFilter'
 
-export { CURRENCY_FILTER_TOTAL, CURRENCY_FILTER_OPTIONS }
+export {
+  CURRENCY_FILTER_TOTAL,
+  CURRENCY_FILTER_USD_ALL,
+  CURRENCY_FILTER_OPTIONS,
+  isCombinedCurrencyTab,
+}
 export const currencyFilterKey = Symbol('orkaCurrencyFilter')
 
 /**
@@ -17,10 +25,10 @@ export const currencyFilterKey = Symbol('orkaCurrencyFilter')
 export function createCurrencyFilter() {
   const currencyTab = ref(CURRENCY_FILTER_TOTAL)
 
-  const isTotal = computed(() => currencyTab.value === CURRENCY_FILTER_TOTAL)
+  const isTotal = computed(() => isCombinedCurrencyTab(currencyTab.value))
 
   const displayCurrency = computed(() =>
-    currencyTab.value === CURRENCY_FILTER_TOTAL ? 'CRC' : currencyTab.value,
+    displayCurrencyForFilter(currencyTab.value),
   )
 
   function setCurrencyTab(id) {
@@ -34,6 +42,7 @@ export function createCurrencyFilter() {
     displayCurrency,
     setCurrencyTab,
     CURRENCY_FILTER_TOTAL,
+    CURRENCY_FILTER_USD_ALL,
   }
 }
 

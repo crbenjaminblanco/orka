@@ -23,6 +23,10 @@
             <ion-icon :icon="walletOutline" />
             <ion-label>{{ t('nav.loans') }}</ion-label>
           </ion-tab-button>
+          <ion-tab-button tab="analytics" href="/tabs/analytics">
+            <ion-icon :icon="pieChartOutline" />
+            <ion-label>{{ t('nav.analytics') }}</ion-label>
+          </ion-tab-button>
           <ion-tab-button tab="salary" href="/tabs/salary">
             <ion-icon :icon="calculatorOutline" />
             <ion-label>{{ t('nav.salary') }}</ion-label>
@@ -49,6 +53,7 @@ import {
 } from '@ionic/vue'
 import {
   gridOutline,
+  pieChartOutline,
   trendingDownOutline,
   trendingUpOutline,
   walletOutline,

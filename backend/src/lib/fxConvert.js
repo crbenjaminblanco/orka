@@ -11,7 +11,7 @@ export function toCrc(amount, currency, fx) {
   return null
 }
 
-/** Attach monto_crc / saldo_pendiente_crc on non-CRC rows. */
+/** Attach monto_crc / saldo_pendiente_crc / interes_cuota_crc on non-CRC rows. */
 export function enrichItemWithCrc(item, fx) {
   if (!item || !fx?.venta) return item
   if (item.tipo_moneda === 'CRC') return item
@@ -28,6 +28,11 @@ export function enrichItemWithCrc(item, fx) {
   if (item.monto_credito != null) {
     const creditoCrc = toCrc(item.monto_credito, item.tipo_moneda, fx)
     if (creditoCrc != null) out.monto_credito_crc = creditoCrc
+  }
+
+  if (item.interes_cuota != null) {
+    const interesCrc = toCrc(item.interes_cuota, item.tipo_moneda, fx)
+    if (interesCrc != null) out.interes_cuota_crc = interesCrc
   }
 
   return out

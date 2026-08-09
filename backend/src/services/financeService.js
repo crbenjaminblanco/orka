@@ -48,6 +48,22 @@ export function saveSalaryProfile(input) {
   return profile
 }
 
+const DEFAULT_USER = {
+  nombre: '',
+}
+
+/** App user profile (`usuario.json`) — greeting name, etc. */
+export function getUserProfile() {
+  const filePath = join(env.DATA_DIR, 'usuario.json')
+  if (!existsSync(filePath)) return { ...DEFAULT_USER }
+  const data = readJson('usuario.json')
+  return {
+    ...DEFAULT_USER,
+    ...data,
+    nombre: String(data?.nombre || '').trim(),
+  }
+}
+
 export function getDataStatus() {
   const required = ['cuentas.json', 'gastos.json', 'ingresos.json', 'prestamos.json']
   const missing = required.filter((file) => !existsSync(join(env.DATA_DIR, file)))

@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import { requireAuth } from '../middleware/auth.js'
+import { getUserProfile } from '../services/financeService.js'
 import { financeRouter } from './finance.routes.js'
 import { salaryRouter } from './salary.routes.js'
 import { fxRouter } from './fx.routes.js'
@@ -7,7 +8,12 @@ import { fxRouter } from './fx.routes.js'
 export const apiRouter = Router()
 
 apiRouter.get('/v1/me', requireAuth, (req, res) => {
-  res.json({ userId: req.userId, mode: 'json' })
+  const profile = getUserProfile()
+  res.json({
+    userId: req.userId,
+    mode: 'json',
+    nombre: profile.nombre,
+  })
 })
 
 apiRouter.use('/v1/finance', financeRouter)

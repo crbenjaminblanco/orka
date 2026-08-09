@@ -9,6 +9,7 @@ Fuente de verdad de Orka. El **backend** lee estos archivos; el frontend solo us
 | `ingresos.json` | Ingresos (sin filas de salario) |
 | `prestamos.json` | Préstamos e intereses |
 | `salary.json` | Perfil de salario + aguinaldo (opcional, la app lo crea) |
+| `usuario.json` | Perfil de usuario (`nombre` para saludo en Inicio) |
 
 ## Reglas
 
@@ -48,5 +49,6 @@ No duplicar `categoria` en `label`. La UI muestra **título** = nota corta o lab
 
 - `fecha_fin` = `fecha_inicio` + (`cuotas_totales` − 1) meses (fecha de la última cuota del plan)
 - `fecha_pago` / `fecha_limite`: día de pago de la **cuenta** asociada (`cuentas.json`)
+- **No persistir** `interes_cuota`: el API lo calcula (interés de la cuota = saldo previo × tasa mensual)
 
 Tras editar, recarga la app (el backend lee el archivo en cada request).

@@ -2,7 +2,7 @@ import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { resetPeriodFilter } from '@/composables/usePeriodFilter'
 
-const FINANCE_TABS = new Set(['home', 'expenses', 'income', 'loans'])
+const FINANCE_TABS = new Set(['home', 'analytics', 'expenses', 'income', 'loans'])
 
 export function isFinanceTabPath(path = '') {
   const segment = String(path).replace(/\/$/, '').split('/').pop() ?? ''

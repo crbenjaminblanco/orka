@@ -4,6 +4,10 @@
       :show-label="variant === 'desktop'"
       :id-prefix="`${idPrefix}-locale`"
     />
+    <CurrencyToggle
+      :show-label="variant === 'desktop'"
+      :id-prefix="`${idPrefix}-currency`"
+    />
     <ThemeToggle
       :show-label="variant === 'desktop'"
       :id-prefix="`${idPrefix}-theme`"
@@ -31,6 +35,7 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { IonButton, IonIcon } from '@ionic/vue'
 import { logOutOutline } from 'ionicons/icons'
+import CurrencyToggle from '@/components/layout/CurrencyToggle.vue'
 import LocaleToggle from '@/components/layout/LocaleToggle.vue'
 import ThemeToggle from '@/components/layout/ThemeToggle.vue'
 import { useAuth } from '@/composables/useAuth'
@@ -74,6 +79,7 @@ async function onLogout() {
   min-width: 0;
 }
 
+.toolbar-actions--desktop :deep(ion-button.currency-toggle--labeled),
 .toolbar-actions--desktop :deep(ion-button.locale-toggle--labeled),
 .toolbar-actions--desktop :deep(ion-button.theme-toggle--labeled) {
   flex: 0 0 auto;
@@ -93,6 +99,7 @@ async function onLogout() {
   min-height: var(--layout-control-height);
 }
 
+.toolbar-actions--desktop :deep(ion-button.currency-toggle--labeled),
 .toolbar-actions--desktop :deep(ion-button.locale-toggle--labeled),
 .toolbar-actions--desktop :deep(ion-button.theme-toggle--labeled) {
   --padding-start: 12px;
@@ -104,6 +111,7 @@ async function onLogout() {
   border-radius: var(--radius-sm);
 }
 
+.toolbar-actions--desktop :deep(ion-button.currency-toggle--labeled::part(native)),
 .toolbar-actions--desktop :deep(ion-button.locale-toggle--labeled::part(native)),
 .toolbar-actions--desktop :deep(ion-button.theme-toggle--labeled::part(native)) {
   border-radius: var(--radius-full);

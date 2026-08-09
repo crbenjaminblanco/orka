@@ -9,14 +9,46 @@
     "no": "No",
     "none": "-",
     "back": "Volver",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "viewMore": "Ver más ({count})",
+    "viewLess": "Ver menos"
   },
   "nav": {
     "home": "Inicio",
     "expenses": "Gastos",
     "income": "Ingresos",
     "loans": "Deudas",
+    "analytics": "Análisis",
     "salary": "Salario"
+  },
+  "loans": {
+    "listLabel": "Cuotas del periodo",
+    "periodScope": "Filtrado por periodo",
+    "periodTitle": "Movimientos del periodo",
+    "periodBadge": "Usa el filtro",
+    "portfolioScope": "Cartera actual",
+    "portfolioTitle": "Saldo y progreso",
+    "portfolioBadge": "Sin filtro de periodo",
+    "hub": {
+      "kicker": "Estado actual de la deuda",
+      "hint": "{count} deudas al consumo",
+      "paid": "Pagado",
+      "count": "Deudas",
+      "credit": "Crédito",
+      "remaining": "Pendiente",
+      "periodInterest": "Intereses",
+      "periodPrincipal": "Capital",
+      "installments": "Cuotas",
+      "ringAria": "Progreso de deudas al consumo: {pct}% pagado",
+      "zeroKicker": "Tasa 0",
+      "zeroHint": "{count} compras a tasa 0",
+      "zeroCount": "Deudas",
+      "zeroRingAria": "Progreso de tasa 0: {pct}% pagado",
+      "mortgageKicker": "Hipoteca",
+      "mortgageHint": "Crédito de vivienda",
+      "mortgageCount": "Deudas",
+      "mortgageRingAria": "Progreso de la hipoteca: {pct}% pagado"
+    }
   },
   "auth": {
     "title": "Orka",
@@ -35,6 +67,8 @@
   },
   "home": {
     "title": "Orka",
+    "greeting": "Hola, {name}",
+    "greetingFallback": "Hola",
     "expenses": "Gastos",
     "income": "Ingresos",
     "loans": "Deudas",
@@ -46,10 +80,43 @@
     "outflow": "Gastos",
     "periodFlow": "Flujo del periodo",
     "periodFlowHint": "Ingresos frente a gastos (incluye deudas)",
-    "fxCombined": "Total",
+    "budget": {
+      "kicker": "Tu presupuesto",
+      "netLabel": "Lo que te queda",
+      "savingsRate": "Tasa de ahorro",
+      "targetHint": "meta {pct}%",
+      "targetMark": "Meta clásica {pct}%",
+      "mixLabel": "En qué se fue el gasto",
+      "noSavings": "0%",
+      "aria": "Resultado del presupuesto: {net} {direction}. Ahorro {rate}. Toca para ver análisis.",
+      "rateAria": "Tasa de ahorro {rate}, meta {target}%",
+      "alloc": {
+        "must": "Imprescindible",
+        "need": "Necesario",
+        "want": "Deseo",
+        "debt": "Deudas",
+        "other": "Otros"
+      },
+      "status": {
+        "empty": "Sin datos",
+        "healthy": "Sano",
+        "thin": "Justo",
+        "flat": "En cero",
+        "deficit": "Déficit"
+      },
+      "coach": {
+        "empty": "Cuando haya movimientos del periodo, aquí verás el resultado del presupuesto.",
+        "healthy": "Vas por buen camino: guardas al menos el 20% que recomienda la regla 50/30/20.",
+        "thin": "Hay sobrante, pero debajo del 20%. Baja deseos o acelera el pago de deudas.",
+        "flat": "Ingresos y gastos empatados. Un recorte pequeño crea margen de ahorro.",
+        "deficit": "Estás gastando más de lo que entra. Prioriza imprescindibles y revisa deudas."
+      }
+    },
+    "fxCombined": "Moneda",
     "currencyFilter": "Moneda",
     "currencyFilterLabel": "Moneda",
     "currencyTotalHint": "Todo convertido a colones",
+    "currencyUsdAllHint": "Todo convertido a dólares",
     "currencyCrcHint": "Solo movimientos en CRC",
     "currencyUsdHint": "Solo movimientos en USD",
     "currencyEmpty": "Sin movimientos en {currency} este periodo",
@@ -90,8 +157,10 @@
     "flowDetailTitle": "Desglose del flujo",
     "flowDetailHint": "Cada movimiento del balance — las cuotas de deudas van en gastos",
     "flowDetailEmpty": "No hay movimientos para desglosar",
+    "placeEmpty": "Sin movimientos de {place}",
     "placeEmptyExpandPeriod": "Sin movimientos de {place} en este periodo. Prueba ampliar el periodo (trimestre o año).",
     "placeEmptyGoToPeriod": "Ir al filtro de periodo",
+    "currencyEmptyNoPeriod": "Sin movimientos en {currency}",
     "aboutTitle": "Sobre esta app",
     "aboutText": "Orka lee tus finanzas desde la API (backend/data/*.json) y está lista para iOS y Android con Capacitor."
   },
@@ -108,6 +177,7 @@
     "quarterShort": "T{quarter}",
     "noDataForPeriod": "Sin movimientos en {period}",
     "pickPeriod": "Elegir periodo",
+    "period": "Periodo",
     "showFilters": "Mostrar filtros",
     "filtersTitle": "Filtros",
     "filtersDone": "Listo",
@@ -124,6 +194,7 @@
     "zeroRate": "0% · sin interés",
     "installmentProgress": "Cuota {current}/{total}",
     "balanceChip": "Pendiente {amount}",
+    "installmentChip": "Cuota {amount}",
     "lastInstallmentChip": "Fin {date}",
     "priority": {
       "must": "Imprescindible",
@@ -139,10 +210,11 @@
     "modes": {
       "priority": "Prioridad",
       "category": "Categoría",
-      "source": "Origen",
+      "source": "Categoría",
       "account": "Cuenta",
-      "installment": "Cuotas",
-      "balance": "Saldo"
+      "progress": "Progreso",
+      "amount": "Monto",
+      "type": "Categoría"
     },
     "incomeSources": {
       "salary": "Salario",
@@ -154,24 +226,30 @@
       "title": "Tipo de gasto",
       "center": "Total",
       "modes": {
-        "priority": "Por must / need / want",
-        "category": "Por área de gasto"
+        "priority": "Por imprescindible / necesario / deseo",
+        "category": "Por área de gasto",
+        "account": "Por cuenta"
       }
     },
     "income": {
       "title": "Ingresos",
       "center": "Total",
       "modes": {
-        "source": "Por origen",
+        "source": "Por categoría",
         "account": "Por cuenta"
       }
     },
     "loan": {
       "title": "Préstamos",
       "center": "Total",
+      "balanceCenter": "Por pagar",
+      "paidOfCredit": "{paid} pagado de {credit}",
+      "progressAria": "{label}: {pct}% pagado",
       "modes": {
-        "installment": "Cuotas del periodo",
-        "balance": "Saldo pendiente"
+        "progress": "Crédito vs lo que queda",
+        "amount": "Cuotas del periodo por tipo",
+        "type": "Por categoría",
+        "account": "Por cuenta"
       }
     }
   },
@@ -183,6 +261,7 @@
     "descending": "Descendente",
     "ungrouped": "Sin etiqueta",
     "group": {
+      "none": "Sin agrupar",
       "date": "Fecha",
       "account": "Cuenta",
       "label": "Etiqueta",
@@ -281,18 +360,26 @@
     "origin": "Origen",
     "creditAmount": "Monto del crédito",
     "outstandingBalance": "Saldo pendiente",
+    "creditProgress": "Progreso del crédito",
     "installmentAmount": "Cuota del periodo",
     "installmentProgress": "Progreso de cuotas",
     "totalInstallments": "Cuotas totales"
   },
   "settings": {
     "title": "Configuración",
-    "subtitle": "Tema e idioma",
-    "openHint": "Tema e idioma",
+    "subtitle": "Tema, idioma y moneda",
+    "openHint": "Tema, idioma y moneda",
     "done": "Listo",
     "language": "Idioma",
     "theme": "Apariencia",
     "appearance": "Apariencia",
+    "currency": "Moneda",
+    "currencyConvertCrc": "Convertir a CRC",
+    "currencyConvertUsd": "Convertir a USD",
+    "currencyConvertCrcShort": "→CRC",
+    "currencyConvertUsdShort": "→USD",
+    "currencyOnlyCrc": "Solo CRC",
+    "currencyOnlyUsd": "Solo USD",
     "themeLight": "Claro",
     "themeDark": "Oscuro"
   },

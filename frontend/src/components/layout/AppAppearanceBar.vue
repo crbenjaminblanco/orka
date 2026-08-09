@@ -38,6 +38,8 @@
       </div>
     </div>
 
+    <CurrencyFilterBar class="app-appearance__currency" />
+
     <button
       v-if="showLogout"
       type="button"
@@ -56,6 +58,7 @@ import { useI18n } from 'vue-i18n'
 import { IonIcon } from '@ionic/vue'
 import { moonOutline, sunnyOutline } from 'ionicons/icons'
 import FlagIcon from '@/components/ui/FlagIcon.vue'
+import CurrencyFilterBar from '@/components/layout/CurrencyFilterBar.vue'
 import { useAuth } from '@/composables/useAuth'
 import { useLocale } from '@/composables/useLocale'
 import { useTheme } from '@/composables/useTheme'
@@ -170,6 +173,14 @@ async function onLogout() {
   background: var(--color-bg-elevated);
   color: var(--color-primary);
   box-shadow: var(--shadow-sm);
+}
+
+.app-appearance__currency {
+  min-width: 4.5rem;
+}
+
+.app-appearance__currency :deep(.currency-filter__label) {
+  min-width: 4.5rem;
 }
 
 .app-appearance__logout {

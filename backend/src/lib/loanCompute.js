@@ -99,15 +99,47 @@ export function computeSaldoPendiente(loan, cuotaNumero) {
   return roundMoney(Math.max(0, balance))
 }
 
+/**
+ * Interest portion of installment `cuotaNumero` (1-based).
+ * French amortization: interest = balance_before × monthly rate.
+ * Rate 0 → 0.
+ */
+export function computeInteresCuota(loan, cuotaNumero) {
+  const rateAnnual = Number(loan.porcentaje_interes_anual) || 0
+  if (rateAnnual <= 0) return 0
+
+  const n = Number(cuotaNumero)
+  if (!Number.isFinite(n) || n <= 0) return null
+
+  const total = Number(loan.cuotas_totales)
+  if (Number.isFinite(total) && total > 0 && n > total) return 0
+
+  const balanceBefore = computeSaldoPendiente(loan, n - 1)
+  if (balanceBefore == null || balanceBefore <= 0) return 0
+
+  const r = rateAnnual / 100 / 12
+  let interest = roundMoney(balanceBefore * r)
+
+  const installment = Number(loan.monto) || 0
+  if (installment > 0 && interest > installment) {
+    interest = roundMoney(installment)
+  }
+
+  return Math.max(0, interest)
+}
+
 export function enrichLoan(loan, referenceDate = new Date()) {
   const cuota_numero = computeCuotaNumero(loan, referenceDate)
   const saldo_pendiente = computeSaldoPendiente(loan, cuota_numero)
+  const interes_cuota = computeInteresCuota(loan, cuota_numero)
   const fecha_fin = computeFechaFin(loan)
   const next = { ...loan }
   if (cuota_numero != null) next.cuota_numero = cuota_numero
   else delete next.cuota_numero
   if (saldo_pendiente != null) next.saldo_pendiente = saldo_pendiente
   else delete next.saldo_pendiente
+  if (interes_cuota != null) next.interes_cuota = interes_cuota
+  else delete next.interes_cuota
   if (fecha_fin != null) next.fecha_fin = fecha_fin
   else delete next.fecha_fin
   return next

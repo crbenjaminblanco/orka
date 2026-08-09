@@ -61,6 +61,10 @@ export async function fetchFinanceRevision() {
   return fetchJsonFromApi('/api/v1/finance/revision')
 }
 
+export async function fetchMe() {
+  return fetchJsonFromApi('/api/v1/me')
+}
+
 export async function fetchSalaryProfile() {
   return fetchJsonFromApi('/api/v1/salary/profile')
 }

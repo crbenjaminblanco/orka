@@ -9,14 +9,46 @@
     "no": "No",
     "none": "-",
     "back": "Back",
-    "close": "Close"
+    "close": "Close",
+    "viewMore": "Show more ({count})",
+    "viewLess": "Show less"
   },
   "nav": {
     "home": "Home",
     "expenses": "Expenses",
     "income": "Income",
     "loans": "Debts",
+    "analytics": "Analytics",
     "salary": "Salary"
+  },
+  "loans": {
+    "listLabel": "Period installments",
+    "periodScope": "Filtered by period",
+    "periodTitle": "Period activity",
+    "periodBadge": "Uses the filter",
+    "portfolioScope": "Current portfolio",
+    "portfolioTitle": "Balance & progress",
+    "portfolioBadge": "Ignores period filter",
+    "hub": {
+      "kicker": "Current debt status",
+      "hint": "{count} consumer debts",
+      "paid": "Paid",
+      "count": "Debts",
+      "credit": "Credit",
+      "remaining": "Remaining",
+      "periodInterest": "Interest",
+      "periodPrincipal": "Principal",
+      "installments": "Installments",
+      "ringAria": "Consumer debt progress: {pct}% paid",
+      "zeroKicker": "0% APR",
+      "zeroHint": "{count} zero-interest purchases",
+      "zeroCount": "Debts",
+      "zeroRingAria": "Zero-rate progress: {pct}% paid",
+      "mortgageKicker": "Mortgage",
+      "mortgageHint": "Home loan",
+      "mortgageCount": "Debts",
+      "mortgageRingAria": "Mortgage progress: {pct}% paid"
+    }
   },
   "auth": {
     "title": "Orka",
@@ -35,6 +67,8 @@
   },
   "home": {
     "title": "Orka",
+    "greeting": "Hi, {name}",
+    "greetingFallback": "Hi",
     "expenses": "Expenses",
     "income": "Income",
     "loans": "Debts",
@@ -46,10 +80,43 @@
     "outflow": "Outflows",
     "periodFlow": "Period cash flow",
     "periodFlowHint": "Income vs expenses (including debts)",
-    "fxCombined": "Total",
+    "budget": {
+      "kicker": "Your budget",
+      "netLabel": "What’s left",
+      "savingsRate": "Savings rate",
+      "targetHint": "{pct}% target",
+      "targetMark": "Classic {pct}% target",
+      "mixLabel": "Where spending went",
+      "noSavings": "0%",
+      "aria": "Budget result: {net} {direction}. Savings {rate}. Tap for analytics.",
+      "rateAria": "Savings rate {rate}, target {target}%",
+      "alloc": {
+        "must": "Must",
+        "need": "Need",
+        "want": "Want",
+        "debt": "Debts",
+        "other": "Other"
+      },
+      "status": {
+        "empty": "No data",
+        "healthy": "Healthy",
+        "thin": "Tight",
+        "flat": "Break-even",
+        "deficit": "Deficit"
+      },
+      "coach": {
+        "empty": "When this period has activity, your budget result will show up here.",
+        "healthy": "On track: you’re saving at least the 20% from the 50/30/20 rule.",
+        "thin": "You have a surplus, but under 20%. Trim wants or speed up debt payoff.",
+        "flat": "Income and spending are even. A small cut creates savings room.",
+        "deficit": "You’re spending more than you earn. Protect musts and review debts."
+      }
+    },
+    "fxCombined": "Currency",
     "currencyFilter": "Currency",
     "currencyFilterLabel": "Currency",
     "currencyTotalHint": "Everything in colones",
+    "currencyUsdAllHint": "Everything in dollars",
     "currencyCrcHint": "CRC movements only",
     "currencyUsdHint": "USD movements only",
     "currencyEmpty": "No {currency} movements this period",
@@ -90,8 +157,10 @@
     "flowDetailTitle": "Cash flow breakdown",
     "flowDetailHint": "Every movement in the balance — debt installments count as expenses",
     "flowDetailEmpty": "No movements to break down",
+    "placeEmpty": "No {place} movements",
     "placeEmptyExpandPeriod": "No {place} movements in this period. Try widening the period (quarter or year).",
     "placeEmptyGoToPeriod": "Go to period filter",
+    "currencyEmptyNoPeriod": "No {currency} movements",
     "aboutTitle": "About this app",
     "aboutText": "Orka loads your finances from the API (backend/data/*.json) and is ready for iOS and Android with Capacitor."
   },
@@ -108,6 +177,7 @@
     "quarterShort": "Q{quarter}",
     "noDataForPeriod": "No transactions in {period}",
     "pickPeriod": "Choose period",
+    "period": "Period",
     "showFilters": "Show filters",
     "filtersTitle": "Filters",
     "filtersDone": "Done",
@@ -124,6 +194,7 @@
     "zeroRate": "0% · interest-free",
     "installmentProgress": "Installment {current}/{total}",
     "balanceChip": "Remaining {amount}",
+    "installmentChip": "Payment {amount}",
     "lastInstallmentChip": "Ends {date}",
     "priority": {
       "must": "Must-have",
@@ -139,10 +210,11 @@
     "modes": {
       "priority": "Priority",
       "category": "Category",
-      "source": "Source",
+      "source": "Category",
       "account": "Account",
-      "installment": "Installments",
-      "balance": "Balance"
+      "progress": "Progress",
+      "amount": "Amount",
+      "type": "Category"
     },
     "incomeSources": {
       "salary": "Salary",
@@ -155,23 +227,29 @@
       "center": "Total",
       "modes": {
         "priority": "By must / need / want",
-        "category": "By spending area"
+        "category": "By spending area",
+        "account": "By account"
       }
     },
     "income": {
       "title": "Income",
       "center": "Total",
       "modes": {
-        "source": "By source",
+        "source": "By category",
         "account": "By account"
       }
     },
     "loan": {
       "title": "Loans",
       "center": "Total",
+      "balanceCenter": "Still owed",
+      "paidOfCredit": "{paid} paid of {credit}",
+      "progressAria": "{label}: {pct}% paid",
       "modes": {
-        "installment": "Installments this period",
-        "balance": "Outstanding balance"
+        "progress": "Credit vs remaining",
+        "amount": "Period payments by type",
+        "type": "By category",
+        "account": "By account"
       }
     }
   },
@@ -183,6 +261,7 @@
     "descending": "Descending",
     "ungrouped": "Untagged",
     "group": {
+      "none": "No grouping",
       "date": "Date",
       "account": "Account",
       "label": "Tag",
@@ -281,18 +360,26 @@
     "origin": "Origin",
     "creditAmount": "Credit amount",
     "outstandingBalance": "Outstanding balance",
+    "creditProgress": "Credit progress",
     "installmentAmount": "Period installment",
     "installmentProgress": "Installment progress",
     "totalInstallments": "Total installments"
   },
   "settings": {
     "title": "Settings",
-    "subtitle": "Theme and language",
-    "openHint": "Theme and language",
+    "subtitle": "Theme, language, and currency",
+    "openHint": "Theme, language, and currency",
     "done": "Done",
     "language": "Language",
     "theme": "Appearance",
     "appearance": "Appearance",
+    "currency": "Currency",
+    "currencyConvertCrc": "Convert to CRC",
+    "currencyConvertUsd": "Convert to USD",
+    "currencyConvertCrcShort": "→CRC",
+    "currencyConvertUsdShort": "→USD",
+    "currencyOnlyCrc": "CRC only",
+    "currencyOnlyUsd": "USD only",
     "themeLight": "Light",
     "themeDark": "Dark"
   },

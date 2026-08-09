@@ -40,14 +40,56 @@
             {{ t('detail.installmentAmount') }}:
             {{ formatAmount(item.monto, item.tipo_moneda) }}
           </p>
-          <LoanProgress
-            v-if="isLoan && item.cuotas_totales && item.cuota_numero != null"
-            class="detail-page__progress"
-            variant="hero"
-            :current="item.cuota_numero"
-            :total="item.cuotas_totales"
-            :label="t('detail.installmentProgress')"
-          />
+
+          <div v-if="loanCreditProgress" class="detail-page__credit">
+            <div
+              class="detail-page__credit-ring"
+              role="img"
+              :aria-label="t('charts.loan.progressAria', {
+                label: heroTitle,
+                pct: Math.round(loanCreditProgress.paidPct),
+              })"
+            >
+              <svg class="detail-page__credit-svg" viewBox="0 0 120 120">
+                <circle
+                  class="detail-page__credit-track-ring"
+                  cx="60"
+                  cy="60"
+                  r="46"
+                  fill="none"
+                  stroke-width="10"
+                />
+                <circle
+                  class="detail-page__credit-arc"
+                  :class="`detail-page__credit-arc--${loanCreditProgress.tone}`"
+                  cx="60"
+                  cy="60"
+                  r="46"
+                  fill="none"
+                  stroke-width="10"
+                  stroke-linecap="round"
+                  :stroke-dasharray="loanCreditDash"
+                  transform="rotate(-90 60 60)"
+                />
+              </svg>
+              <div class="detail-page__credit-ring-center">
+                <span class="detail-page__credit-ring-pct font-mono-amount">
+                  {{ Math.round(loanCreditProgress.paidPct) }}%
+                </span>
+                <span class="detail-page__credit-ring-label">{{ t('loans.hub.paid') }}</span>
+              </div>
+            </div>
+            <div class="detail-page__credit-copy">
+              <p class="detail-page__credit-label">{{ t('detail.creditProgress') }}</p>
+              <p class="detail-page__credit-meta">
+                {{ t('charts.loan.paidOfCredit', {
+                  paid: formatAmount(loanCreditProgress.paid, loanCreditProgress.currency),
+                  credit: formatAmount(loanCreditProgress.credit, loanCreditProgress.currency),
+                }) }}
+              </p>
+            </div>
+          </div>
+
           <p v-if="isLoan && item.fecha_fin" class="detail-page__hero-sub">
             {{ t('detail.lastInstallment') }}:
             {{ formatDate(item.fecha_fin) }}
@@ -101,7 +143,6 @@ import {
 import { arrowBackOutline } from 'ionicons/icons'
 import AmountDisplay from '@/components/ui/AmountDisplay.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
-import LoanProgress from '@/components/loan/LoanProgress.vue'
 import { getItemByTypeAndIndex, useFinances } from '@/composables/useFinances'
 import { formatAmount, formatDate, formatPercent, formatRecurrenceFrequency } from '@/utils/format'
 import { formatAccountName } from '@/utils/accounts'
@@ -111,6 +152,7 @@ import {
   categoryLabelKey,
   resolveCategoryMeta,
 } from '@/utils/expenseTaxonomy'
+import { loanProgressForItem } from '@/utils/tabCharts'
 
 const route = useRoute()
 const router = useRouter()
@@ -150,6 +192,19 @@ const loanRateLabel = computed(() => {
   const rate = Number(item.value.porcentaje_interes_anual)
   if (!Number.isFinite(rate) || rate <= 0) return t('transaction.zeroRate')
   return t('transaction.annualRate', { rate: formatPercent(rate) })
+})
+
+const loanCreditProgress = computed(() => {
+  if (!isLoan.value || !item.value) return null
+  const currency = item.value.tipo_moneda || 'CRC'
+  return loanProgressForItem(item.value, { currencyTab: currency })
+})
+
+const loanCreditDash = computed(() => {
+  const pct = loanCreditProgress.value?.paidPct || 0
+  const circumference = 2 * Math.PI * 46
+  const len = (pct / 100) * circumference
+  return `${len} ${circumference - len}`
 })
 
 const heroAmount = computed(() => {
@@ -413,6 +468,137 @@ onMounted(loadData)
 
 .detail-page__progress {
   margin-top: 4px;
+}
+
+.detail-page__credit {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border-subtle);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 24rem;
+  margin-inline: auto;
+  text-align: left;
+  width: 100%;
+}
+
+.detail-page__credit-ring {
+  position: relative;
+  width: 5.5rem;
+  flex-shrink: 0;
+  aspect-ratio: 1;
+}
+
+.detail-page__credit-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.detail-page__credit-track-ring {
+  stroke: var(--color-bg-inset);
+}
+
+.detail-page__credit-arc {
+  stroke: var(--color-loan);
+  transition: stroke-dasharray var(--duration-normal) var(--ease-out);
+}
+
+.detail-page__credit-arc--mortgage {
+  stroke: var(--color-primary);
+}
+
+.detail-page__credit-arc--zero {
+  stroke: var(--color-income);
+}
+
+.detail-page__credit-arc--extra {
+  stroke: var(--color-warning);
+}
+
+.detail-page__credit-ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+
+.detail-page__credit-ring-pct {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+  line-height: 1;
+}
+
+.detail-page__credit-ring-label {
+  font-size: 9px;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.detail-page__credit-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.detail-page__credit-label {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+}
+
+.detail-page__credit-track {
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-inset);
+  overflow: hidden;
+}
+
+.detail-page__credit-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    var(--color-loan),
+    color-mix(in srgb, var(--color-primary) 55%, var(--color-loan))
+  );
+  min-width: 0;
+  transition: width var(--duration-normal) var(--ease-out);
+}
+
+.detail-page__credit-fill--mortgage {
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+}
+
+.detail-page__credit-fill--zero {
+  background: linear-gradient(90deg, var(--color-income), var(--color-accent));
+}
+
+.detail-page__credit-fill--extra {
+  background: linear-gradient(90deg, var(--color-loan), var(--color-warning));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-page__credit-fill,
+  .detail-page__credit-arc {
+    transition: none;
+  }
+}
+
+.detail-page__credit-meta {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  line-height: 1.35;
 }
 
 .detail-page__grid {

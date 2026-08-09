@@ -1,19 +1,28 @@
 <template>
-  <div class="page-period">
+  <div class="page-period" :class="{ 'page-period--home': isHome }">
     <div class="page-period__inner layout-inline">
       <div v-if="title" class="page-period__heading">
         <h1 class="page-period__title">{{ title }}</h1>
       </div>
 
-      <!-- Mobile: compact summary + sheet -->
-      <div v-if="!isDesktop" class="page-period__mobile">
+      <!-- Home: FX → group / highlights / debts (no period) -->
+      <div v-if="isHome" class="page-period__fx">
+        <FxRatePair />
+      </div>
+
+      <div v-if="$slots.prefilter" class="page-period__prefilter">
+        <slot name="prefilter" />
+      </div>
+
+      <!-- Mobile: open period sheet -->
+      <div v-if="!isHome && !isDesktop" class="page-period__mobile">
         <button
           id="period-filter-tabs"
           type="button"
           class="page-period__open"
           :aria-expanded="filtersOpen"
           :aria-haspopup="true"
-          :aria-label="`${t('filter.filtersTitle')}: ${summaryLabel}`"
+          :aria-label="periodButtonAria"
           @click="filtersOpen = true"
         >
           <span class="page-period__open-icon" aria-hidden="true">
@@ -21,12 +30,11 @@
           </span>
 
           <span class="page-period__open-copy">
-            <span class="page-period__open-eyebrow">{{ t('filter.filtersTitle') }}</span>
+            <span class="page-period__open-eyebrow">{{ periodButtonEyebrow }}</span>
             <span class="page-period__open-period">{{ periodLabel }}</span>
           </span>
 
           <span class="page-period__open-meta">
-            <span class="page-period__open-currency">{{ currencyLabel }}</span>
             <ion-icon
               class="page-period__open-chevron"
               :icon="chevronForwardOutline"
@@ -37,21 +45,19 @@
       </div>
 
       <!-- Desktop: inline panel -->
-      <div v-else class="page-period__panel">
+      <div v-else-if="!isHome" class="page-period__panel">
         <div id="period-filter-tabs" tabindex="-1">
           <PeriodFilterBar />
         </div>
-        <CurrencyFilterBar />
-        <FxRatePair class="page-period__fx" />
       </div>
     </div>
 
     <IonModal
-      v-if="!isDesktop"
+      v-if="!isHome && !isDesktop"
       :is-open="filtersOpen"
       class="page-period-modal"
-      :breakpoints="[0, 0.78, 1]"
-      :initial-breakpoint="0.78"
+      :breakpoints="[0, 0.55, 0.85]"
+      :initial-breakpoint="0.55"
       :expand-to-scroll="false"
       handle
       handle-behavior="cycle"
@@ -60,8 +66,10 @@
       <div class="page-period-modal__sheet">
         <header class="page-period-modal__header">
           <div class="page-period-modal__titles">
-            <h2 class="page-period-modal__title">{{ t('filter.filtersTitle') }}</h2>
-            <p class="page-period-modal__subtitle">{{ summaryLabel }}</p>
+            <h2 class="page-period-modal__title">
+              {{ t('filter.filtersTitle') }}
+            </h2>
+            <p class="page-period-modal__subtitle">{{ periodLabel }}</p>
           </div>
           <button
             type="button"
@@ -74,8 +82,6 @@
 
         <div class="page-period-modal__body">
           <PeriodFilterBar />
-          <CurrencyFilterBar />
-          <FxRatePair class="page-period__fx" />
         </div>
       </div>
     </IonModal>
@@ -88,28 +94,32 @@ import { useI18n } from 'vue-i18n'
 import { IonModal, IonIcon } from '@ionic/vue'
 import { chevronForwardOutline, optionsOutline } from 'ionicons/icons'
 import PeriodFilterBar from '@/components/layout/PeriodFilterBar.vue'
-import CurrencyFilterBar from '@/components/layout/CurrencyFilterBar.vue'
 import FxRatePair from '@/components/home/FxRatePair.vue'
-import {
-  CURRENCY_FILTER_TOTAL,
-  useCurrencyFilter,
-} from '@/composables/useCurrencyFilter'
 import {
   periodFiltersOpen,
   usePeriodFilter,
 } from '@/composables/usePeriodFilter'
 import { formatPeriodLabel } from '@/utils/dateFilter'
 
-defineProps({
+const props = defineProps({
   /** In-content page title (mobile app shell has no sticky header). */
   title: { type: String, default: '' },
+  /**
+   * home: title → FX → (slot); no period filter
+   * default: title → period filter
+   */
+  variant: {
+    type: String,
+    default: 'default',
+    validator: (v) => ['default', 'home'].includes(v),
+  },
 })
 
 const { t, locale } = useI18n()
 const { filter } = usePeriodFilter()
-const { currencyTab } = useCurrencyFilter()
 
 const filtersOpen = periodFiltersOpen
+const isHome = computed(() => props.variant === 'home')
 const isDesktop = ref(
   typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : false,
 )
@@ -135,13 +145,10 @@ const periodLabel = computed(() =>
   formatPeriodLabel(filter, locale.value, t),
 )
 
-const currencyLabel = computed(() => {
-  if (currencyTab.value === CURRENCY_FILTER_TOTAL) return t('home.fxCombined')
-  return currencyTab.value
-})
+const periodButtonEyebrow = computed(() => t('filter.filtersTitle'))
 
-const summaryLabel = computed(
-  () => `${periodLabel.value} · ${currencyLabel.value}`,
+const periodButtonAria = computed(
+  () => `${periodButtonEyebrow.value}: ${periodLabel.value}`,
 )
 </script>
 
@@ -166,6 +173,17 @@ const summaryLabel = computed(
   letter-spacing: var(--letter-spacing-tight);
   color: var(--color-text);
   line-height: var(--line-height-tight);
+}
+
+.page-period__fx {
+  margin-bottom: 10px;
+}
+
+.page-period__prefilter {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
 }
 
 .page-period__mobile {
@@ -295,22 +313,6 @@ const summaryLabel = computed(
   flex-shrink: 0;
 }
 
-.page-period__open-currency {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 28px;
-  padding: 0 10px;
-  border-radius: var(--radius-full);
-  font-size: 11px;
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--letter-spacing-wide);
-  color: var(--color-primary);
-  background: color-mix(in srgb, var(--color-bg-elevated) 88%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-primary) 18%, var(--color-border));
-  box-shadow: var(--shadow-sm);
-}
-
 .page-period__open-chevron {
   font-size: 14px;
   color: var(--color-text-muted);
@@ -351,19 +353,6 @@ const summaryLabel = computed(
   flex: 0 0 auto;
   width: 18rem;
   min-width: 18rem;
-}
-
-.page-period__panel :deep(.currency-filter) {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--color-border-subtle);
-}
-
-.page-period__panel :deep(.page-period__fx),
-.page-period__panel .page-period__fx {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--color-border-subtle);
 }
 
 .page-period-modal__sheet {
@@ -439,16 +428,6 @@ const summaryLabel = computed(
   padding: 0;
 }
 
-.page-period-modal__body :deep(.currency-filter) {
-  padding-top: 12px;
-  border-top: 1px solid var(--color-border-subtle);
-}
-
-.page-period-modal__body :deep(.page-period__fx),
-.page-period-modal__body .page-period__fx {
-  padding-top: 4px;
-}
-
 @media (min-width: 1024px) {
   .page-period {
     padding: 28px 0 16px;
@@ -460,6 +439,15 @@ const summaryLabel = computed(
 
   .page-period__title {
     font-size: var(--font-size-3xl);
+  }
+
+  .page-period--home .page-period__fx {
+    margin-bottom: 12px;
+  }
+
+  .page-period--home .page-period__prefilter {
+    margin-bottom: 14px;
+    gap: 12px;
   }
 }
 </style>

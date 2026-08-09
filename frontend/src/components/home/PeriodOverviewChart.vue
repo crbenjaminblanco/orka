@@ -118,7 +118,11 @@ import EmptyState from '@/components/ui/EmptyState.vue'
 import PeriodFlowDetail from '@/components/home/PeriodFlowDetail.vue'
 import { formatAmountCompact } from '@/utils/format'
 import { useFxRate } from '@/composables/useFxRate'
-import { CURRENCY_FILTER_TOTAL } from '@/constants/currencyFilter'
+import {
+  CURRENCY_FILTER_TOTAL,
+  displayCurrencyForFilter,
+  isCombinedCurrencyTab,
+} from '@/constants/currencyFilter'
 import { buildHomeFlow } from '@/utils/homeCharts'
 
 const props = defineProps({
@@ -216,9 +220,7 @@ const net = computed(() => {
 const displayCurrency = computed(() =>
   useItemFlow.value
     ? itemFlow.value.displayCurrency
-    : activeTab.value === CURRENCY_FILTER_TOTAL
-      ? 'CRC'
-      : activeTab.value,
+    : displayCurrencyForFilter(activeTab.value),
 )
 
 const volume = computed(() => incomeTotal.value + expenseTotal.value)
@@ -231,7 +233,7 @@ const netDisplay = computed(() => {
 })
 
 const fxNote = computed(() => {
-  if (activeTab.value !== CURRENCY_FILTER_TOTAL) return ''
+  if (!isCombinedCurrencyTab(activeTab.value)) return ''
   const meta = props.balanceCombinedCrc?.rate || rate.value
   if (!meta?.venta) return ''
   return t('home.fxRateNote', {

@@ -1,12 +1,18 @@
 import { resolveAccountTipo } from '@/utils/accounts'
-import { CURRENCY_FILTER_TOTAL } from '@/constants/currencyFilter'
 import {
+  CURRENCY_FILTER_TOTAL,
+  CURRENCY_FILTER_USD_ALL,
+  isCombinedCurrencyTab,
+} from '@/constants/currencyFilter'
+import {
+  amountForCurrencyTab,
   amountInCrc,
+  amountInUsd,
   buildExpenseCategorySegments,
   buildLoanBalanceSegments,
   buildTabChartSegments,
 } from '@/utils/tabCharts'
-import { resolveTransactionTitle } from '@/utils/transactionTitle'
+import { isExpensePriority, resolveTransactionTitle } from '@/utils/transactionTitle'
 
 export const HOME_ACCOUNT_GROUPS = ['all', 'efectivo', 'debito', 'credito']
 
@@ -18,6 +24,7 @@ const PLACE_ALIASES = {
   fuerteventura: [
     'fuerteventura',
     'municipalidad',
+    'impuestos de vivienda',
     'áreas verdes',
     'areas verdes',
   ],
@@ -83,9 +90,9 @@ export function applyHomeFilters(items, { place = 'all' } = {}) {
   return filterItemsByPlace(items, place)
 }
 
-/** Keep native-currency rows only (Total keeps all). */
+/** Keep native-currency rows only (combined modes keep all). */
 export function filterItemsByCurrencyTab(items, currencyTab = CURRENCY_FILTER_TOTAL) {
-  if (!currencyTab || currencyTab === CURRENCY_FILTER_TOTAL) return items || []
+  if (isCombinedCurrencyTab(currencyTab)) return items || []
   return (items || []).filter((item) => item?.tipo_moneda === currencyTab)
 }
 
@@ -111,6 +118,12 @@ export function scopeHomeItems(expenses, income, loans, { place = 'all', currenc
 function sumCrc(items) {
   return Math.round(
     (items || []).reduce((sum, item) => sum + amountInCrc(item), 0) * 100,
+  ) / 100
+}
+
+function sumUsd(items) {
+  return Math.round(
+    (items || []).reduce((sum, item) => sum + amountInUsd(item), 0) * 100,
   ) / 100
 }
 
@@ -164,6 +177,22 @@ export function buildHomeFlow({
     }
   }
 
+  if (currencyTab === CURRENCY_FILTER_USD_ALL) {
+    const inc = sumUsd(income)
+    const expCore = sumUsd(expenses)
+    const loan = sumUsd(loans)
+    const expense = Math.round((expCore + loan) * 100) / 100
+    return {
+      income: inc,
+      expense,
+      expenseCore: expCore,
+      loan,
+      net: Math.round((inc - expense) * 100) / 100,
+      displayCurrency: 'USD',
+      combined: true,
+    }
+  }
+
   const inc = sumCurrency(income, currencyTab)
   const expCore = sumCurrency(expenses, currencyTab)
   const loan = sumCurrency(loans, currencyTab)
@@ -180,6 +209,77 @@ export function buildHomeFlow({
 }
 
 /**
+ * What personal-finance experts pull from a budget at a glance:
+ * net cash flow, savings rate, and must/need/want (+ debt) mix.
+ * Target savings rate mirrors the classic 20% (50/30/20).
+ */
+export function buildBudgetInsight({
+  expenses,
+  income,
+  loans,
+  currencyTab = CURRENCY_FILTER_TOTAL,
+  targetSavingsRate = 20,
+} = {}) {
+  const flow = buildHomeFlow({ expenses, income, loans, currencyTab })
+  const amountOf = (item) => amountForCurrencyTab(item, currencyTab)
+
+  const buckets = { must: 0, need: 0, want: 0, debt: 0, other: 0 }
+  for (const item of expenses || []) {
+    const value = amountOf(item)
+    if (value <= 0) continue
+    if (isExpensePriority(item?.prioridad)) buckets[item.prioridad] += value
+    else buckets.other += value
+  }
+  for (const item of loans || []) {
+    const value = amountOf(item)
+    if (value > 0) buckets.debt += value
+  }
+
+  for (const key of Object.keys(buckets)) {
+    buckets[key] = Math.round(buckets[key] * 100) / 100
+  }
+
+  const outflow = flow.expense
+  const allocationOrder = ['must', 'need', 'want', 'debt', 'other']
+  const allocation = allocationOrder
+    .map((key) => {
+      const value = buckets[key]
+      const pct = outflow > 0 ? Math.round((value / outflow) * 1000) / 10 : 0
+      return { key, value, pct }
+    })
+    .filter((row) => row.value > 0)
+
+  const savingsRate =
+    flow.income > 0 && flow.net > 0
+      ? Math.round((flow.net / flow.income) * 1000) / 10
+      : 0
+  const spendRate =
+    flow.income > 0
+      ? Math.round((Math.min(flow.expense, flow.income) / flow.income) * 1000) / 10
+      : flow.expense > 0
+        ? 100
+        : 0
+
+  let status = 'empty'
+  if (flow.income > 0 || flow.expense > 0) {
+    if (flow.net < 0) status = 'deficit'
+    else if (savingsRate >= targetSavingsRate) status = 'healthy'
+    else if (flow.net > 0) status = 'thin'
+    else status = 'flat'
+  }
+
+  return {
+    ...flow,
+    savingsRate,
+    spendRate,
+    targetSavingsRate,
+    allocation,
+    buckets,
+    status,
+  }
+}
+
+/**
  * Line-item breakdown for the period flow detail sheet.
  * Amounts follow the same currency tab rules as `buildHomeFlow`.
  * Loan installments are listed under expenses (still link to debt detail).
@@ -190,8 +290,13 @@ export function buildFlowDetailSections({
   loans,
   currencyTab = CURRENCY_FILTER_TOTAL,
 }) {
-  const combined = currencyTab === CURRENCY_FILTER_TOTAL
-  const displayCurrency = combined ? 'CRC' : currencyTab
+  const combined = isCombinedCurrencyTab(currencyTab)
+  const displayCurrency =
+    currencyTab === CURRENCY_FILTER_USD_ALL
+      ? 'USD'
+      : combined
+        ? 'CRC'
+        : currencyTab
 
   function rowsFor(items, routeType, titleType) {
     let list = items || []
@@ -201,7 +306,7 @@ export function buildFlowDetailSections({
 
     return list
       .map((item) => {
-        const amount = combined ? amountInCrc(item) : Number(item.monto) || 0
+        const amount = amountForCurrencyTab(item, currencyTab)
         return {
           key: `${routeType}-${item._originalIndex ?? item.id ?? item.fecha}-${item.cuenta}-${amount}`,
           item,

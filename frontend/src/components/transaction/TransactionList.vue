@@ -6,15 +6,15 @@
       :group-key="groupKey"
       :sort-key="sortKey"
       :sort-dir="sortDir"
-      @update:group-key="groupKey = $event"
-      @update:sort-key="sortKey = $event"
-      @update:sort-dir="sortDir = $event"
+      @update:group-key="onGroupKey"
+      @update:sort-key="onSortKey"
+      @update:sort-dir="onSortDir"
     />
 
     <EmptyState
       v-if="items.length === 0"
       :message="emptyMessage"
-      :icon="calendarOutline"
+      :icon="emptyIcon"
     />
     <template v-else>
       <section
@@ -22,11 +22,16 @@
         :key="group.key"
         class="transaction-list__group"
       >
-        <header class="transaction-list__header">{{ group.header }}</header>
+        <header
+          v-if="group.header"
+          class="transaction-list__header"
+        >
+          {{ group.header }}
+        </header>
         <div class="transaction-list__card">
           <TransactionItem
-            v-for="(item, index) in group.entries"
-            :key="`${group.key}-${index}`"
+            v-for="item in group.entries"
+            :key="rowKey(item, group.key)"
             :item="item"
             :transaction-type="transactionType"
             @select="onSelect(item)"
@@ -41,7 +46,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { calendarOutline } from 'ionicons/icons'
+import { calendarOutline, walletOutline } from 'ionicons/icons'
 import TransactionItem from './TransactionItem.vue'
 import ListOrganizeBar from './ListOrganizeBar.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
@@ -57,8 +62,12 @@ const props = defineProps({
 const router = useRouter()
 const { t, te } = useI18n()
 
-const groupKey = ref('date')
-const sortKey = ref('date')
+const emptyIcon = computed(() =>
+  props.transactionType === 'loan' ? walletOutline : calendarOutline,
+)
+
+const groupKey = ref(props.transactionType === 'loan' ? 'label' : 'date')
+const sortKey = ref(props.transactionType === 'loan' ? 'balance' : 'date')
 const sortDir = ref('desc')
 
 watch(
@@ -66,6 +75,12 @@ watch(
   (type) => {
     const groups = GROUP_KEYS[type] || GROUP_KEYS.expense
     const sorts = SORT_KEYS[type] || SORT_KEYS.expense
+    if (type === 'loan') {
+      groupKey.value = groups.includes('label') ? 'label' : groups[0]
+      sortKey.value = sorts.includes('balance') ? 'balance' : sorts[0]
+      sortDir.value = 'desc'
+      return
+    }
     if (!groups.includes(groupKey.value)) groupKey.value = 'date'
     if (!sorts.includes(sortKey.value)) sortKey.value = 'date'
   },
@@ -81,6 +96,30 @@ const groups = computed(() =>
     te,
   }),
 )
+
+function onGroupKey(value) {
+  groupKey.value = value
+}
+
+function onSortKey(value) {
+  sortKey.value = value
+  // Rate / amount / etc. need a flat list (or matching group) to be visible
+  if (value !== 'date' && groupKey.value === 'date') {
+    groupKey.value = value === 'rate' ? 'rate' : 'none'
+  }
+  if (value === 'date' && (groupKey.value === 'none' || groupKey.value === 'rate')) {
+    groupKey.value = 'date'
+  }
+}
+
+function onSortDir(value) {
+  sortDir.value = value
+}
+
+function rowKey(item, groupKeyValue) {
+  const index = item._originalIndex ?? item.id ?? item.fecha_emision
+  return `${groupKeyValue}-${index}-${item.cuenta}-${item.monto}`
+}
 
 function onSelect(item) {
   if (item._salarySource) {

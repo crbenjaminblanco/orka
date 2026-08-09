@@ -28,6 +28,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   CURRENCY_FILTER_TOTAL,
+  CURRENCY_FILTER_USD_ALL,
   useCurrencyFilter,
 } from '@/composables/useCurrencyFilter'
 
@@ -37,17 +38,22 @@ const { currencyTab, setCurrencyTab } = useCurrencyFilter()
 const options = computed(() => [
   {
     id: CURRENCY_FILTER_TOTAL,
-    label: t('home.fxCombined'),
+    label: t('settings.currencyConvertCrc'),
     hint: t('home.currencyTotalHint'),
   },
   {
+    id: CURRENCY_FILTER_USD_ALL,
+    label: t('settings.currencyConvertUsd'),
+    hint: t('home.currencyUsdAllHint'),
+  },
+  {
     id: 'CRC',
-    label: 'CRC',
+    label: t('settings.currencyOnlyCrc'),
     hint: t('home.currencyCrcHint'),
   },
   {
     id: 'USD',
-    label: 'USD',
+    label: t('settings.currencyOnlyUsd'),
     hint: t('home.currencyUsdHint'),
   },
 ])
@@ -86,11 +92,11 @@ const options = computed(() => [
   background: transparent;
   color: var(--color-text-muted);
   font: inherit;
-  font-size: var(--font-size-xs);
+  font-size: 11px;
   font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-wide);
   min-height: 34px;
-  padding: 6px 14px;
+  padding: 6px 10px;
   border-radius: var(--radius-full);
   cursor: pointer;
   transition:

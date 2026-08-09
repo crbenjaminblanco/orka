@@ -1,4 +1,4 @@
-import { getDateKey, formatDateHeader, groupByDate } from '@/utils/format'
+import { getDateKey, formatDateHeader } from '@/utils/format'
 import { resolveCategoryMeta, categoryGroupLabelKey, categoryLabelKey } from '@/utils/expenseTaxonomy'
 import { isExpensePriority, resolveTransactionTitle } from '@/utils/transactionTitle'
 import { formatAccountName } from '@/utils/accounts'
@@ -10,9 +10,9 @@ export const SORT_KEYS = {
 }
 
 export const GROUP_KEYS = {
-  expense: ['date', 'account', 'label', 'category', 'priority'],
-  income: ['date', 'account', 'label'],
-  loan: ['date', 'account', 'label', 'rate'],
+  expense: ['none', 'date', 'account', 'label', 'category', 'priority'],
+  income: ['none', 'date', 'account', 'label'],
+  loan: ['none', 'date', 'account', 'label', 'rate'],
 }
 
 const PRIORITY_ORDER = { must: 0, need: 1, want: 2 }
@@ -70,11 +70,19 @@ function compareItems(a, b, sortKey, type, dir) {
   }
 
   if (cmp !== 0) return cmp * sign
-  return itemName(a, type).localeCompare(itemName(b, type), 'es')
+  return itemName(a, type).localeCompare(itemName(b, type), 'es') * sign
 }
 
 function groupMeta(item, groupKey, type, t, te) {
   switch (groupKey) {
+    case 'none':
+      return {
+        key: 'none',
+        header: '',
+        order: 0,
+        numeric: true,
+        flat: true,
+      }
     case 'account': {
       const name = formatAccountName(item.cuenta, t)
       return { key: `account:${item.cuenta || '—'}`, header: name, order: name.toLowerCase() }
@@ -97,12 +105,13 @@ function groupMeta(item, groupKey, type, t, te) {
     }
     case 'priority': {
       if (!isExpensePriority(item.prioridad)) {
-        return { key: 'priority:none', header: t('list.ungrouped'), order: '9' }
+        return { key: 'priority:none', header: t('list.ungrouped'), order: 99, numeric: true }
       }
       return {
         key: `priority:${item.prioridad}`,
         header: t(`transaction.priority.${item.prioridad}`),
-        order: String(PRIORITY_ORDER[item.prioridad] ?? 9),
+        order: PRIORITY_ORDER[item.prioridad] ?? 9,
+        numeric: true,
       }
     }
     case 'rate': {
@@ -110,7 +119,8 @@ function groupMeta(item, groupKey, type, t, te) {
       return {
         key: bucket.key,
         header: t(`list.rateBuckets.${bucket.key.replace('rate-', '')}`),
-        order: String(bucket.order),
+        order: bucket.order,
+        numeric: true,
       }
     }
     case 'date':
@@ -120,7 +130,7 @@ function groupMeta(item, groupKey, type, t, te) {
         key: `date:${key}`,
         header: formatDateHeader(`${key}T00:00:00`),
         order: key,
-        dateDesc: true,
+        byDate: true,
       }
     }
   }
@@ -133,22 +143,37 @@ export function organizeItems(items, { type, sortKey = 'date', sortDir = 'desc',
   const list = Array.isArray(items) ? [...items] : []
   list.sort((a, b) => compareItems(a, b, sortKey, type, sortDir))
 
-  if (groupKey === 'date' && sortKey === 'date') {
-    // Preserve chronological group headers when sorting by date.
-    return groupByDate(list)
-  }
+  // Sorting by rate/amount/etc. is invisible while still bucketed by day —
+  // flatten so the chosen sort applies across the whole list.
+  const effectiveGroupKey =
+    sortKey !== 'date' && groupKey === 'date' ? 'none' : groupKey
 
   const groups = new Map()
   for (const item of list) {
-    const meta = groupMeta(item, groupKey, type, t, te)
+    const meta = groupMeta(item, effectiveGroupKey, type, t, te)
     if (!groups.has(meta.key)) {
-      groups.set(meta.key, { key: meta.key, header: meta.header, order: meta.order, dateDesc: meta.dateDesc, entries: [] })
+      groups.set(meta.key, {
+        key: meta.key,
+        header: meta.header,
+        order: meta.order,
+        byDate: Boolean(meta.byDate),
+        numeric: Boolean(meta.numeric),
+        flat: Boolean(meta.flat),
+        entries: [],
+      })
     }
     groups.get(meta.key).entries.push(item)
   }
 
+  const dirSign = sortDir === 'asc' ? 1 : -1
+
   return [...groups.values()].sort((a, b) => {
-    if (a.dateDesc || b.dateDesc) return String(b.order).localeCompare(String(a.order))
+    if (a.numeric || b.numeric) {
+      return (Number(a.order) - Number(b.order)) * dirSign
+    }
+    if (a.byDate || b.byDate) {
+      return String(a.order).localeCompare(String(b.order)) * dirSign
+    }
     return String(a.order).localeCompare(String(b.order), 'es')
   })
 }

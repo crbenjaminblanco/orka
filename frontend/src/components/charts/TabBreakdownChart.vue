@@ -26,7 +26,6 @@
       </div>
 
       <div class="tab-chart__body">
-        <!-- Donut only from sm+; bars are the mobile chart -->
         <div class="tab-chart__ring-wrap" aria-hidden="true">
           <svg class="tab-chart__ring" viewBox="0 0 120 120">
             <circle
@@ -54,35 +53,49 @@
           </svg>
         </div>
 
-        <ul class="tab-chart__legend">
-          <li v-for="item in segments" :key="item.key" class="tab-chart__legend-item">
-            <div class="tab-chart__legend-meta">
-              <span class="tab-chart__dot" :class="`tab-chart__dot--${item.tone}`" />
-              <span class="tab-chart__legend-label">{{ item.label }}</span>
-              <span class="tab-chart__legend-value font-mono-amount">
-                {{ formatAmountCompact(item.value, currency) }}
-              </span>
-            </div>
-            <div class="tab-chart__track-bar" role="presentation">
-              <div
-                class="tab-chart__fill"
-                :class="`tab-chart__fill--${item.tone}`"
-                :style="{ width: `${segPct(item.value)}%` }"
-              />
-            </div>
-            <span class="tab-chart__legend-pct">{{ item.pct }}%</span>
-          </li>
-        </ul>
+        <div class="tab-chart__legend-wrap">
+          <ul class="tab-chart__legend">
+            <li v-for="item in visibleSegments" :key="item.key" class="tab-chart__legend-item">
+              <div class="tab-chart__legend-meta">
+                <span class="tab-chart__dot" :class="`tab-chart__dot--${item.tone}`" />
+                <span class="tab-chart__legend-label">{{ item.label }}</span>
+                <span class="tab-chart__legend-value font-mono-amount">
+                  {{ formatAmountCompact(item.value, currency) }}
+                </span>
+              </div>
+              <div class="tab-chart__track-bar" role="presentation">
+                <div
+                  class="tab-chart__fill"
+                  :class="`tab-chart__fill--${item.tone}`"
+                  :style="{ width: `${segPct(item.value)}%` }"
+                />
+              </div>
+              <span class="tab-chart__legend-pct">{{ item.pct }}%</span>
+            </li>
+          </ul>
+
+          <button
+            v-if="canToggle"
+            type="button"
+            class="tab-chart__more"
+            @click="expanded = !expanded"
+          >
+            {{ expanded ? t('common.viewLess') : t('common.viewMore', { count: hidden }) }}
+          </button>
+        </div>
       </div>
     </template>
   </article>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { calendarOutline } from 'ionicons/icons'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import { formatAmountCompact } from '@/utils/format'
+
+const PREVIEW = 3
 
 const props = defineProps({
   title: { type: String, required: true },
@@ -94,11 +107,27 @@ const props = defineProps({
   currency: { type: String, default: 'CRC' },
 })
 
+const { t } = useI18n()
+const expanded = ref(false)
+
 const radius = 44
 const stroke = 14
 const circumference = 2 * Math.PI * radius
 
 const hasData = computed(() => props.total > 0 && props.segments.length > 0)
+
+const canToggle = computed(() => props.segments.length > PREVIEW)
+const hidden = computed(() => Math.max(0, props.segments.length - PREVIEW))
+const visibleSegments = computed(() =>
+  expanded.value ? props.segments : props.segments.slice(0, PREVIEW),
+)
+
+watch(
+  () => props.segments.map((s) => s.key).join('|'),
+  () => {
+    expanded.value = false
+  },
+)
 
 const ringSegments = computed(() => {
   let cursor = 0
@@ -199,11 +228,16 @@ function segPct(value) {
 .tab-chart__body {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 14px;
 }
 
 .tab-chart__ring-wrap {
-  display: none;
+  display: block;
+  width: 7.25rem;
+  flex-shrink: 0;
+  aspect-ratio: 1;
+  margin-inline: auto;
 }
 
 .tab-chart__ring {
@@ -239,6 +273,15 @@ function segPct(value) {
 .tab-chart__arc--subscriptions { stroke: var(--color-accent); }
 .tab-chart__arc--lifestyle { stroke: var(--color-income); }
 .tab-chart__arc--other { stroke: var(--color-text-muted); }
+
+.tab-chart__legend-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  width: 100%;
+  flex: 1;
+}
 
 .tab-chart__legend {
   list-style: none;
@@ -351,16 +394,40 @@ function segPct(value) {
 .tab-chart__fill--subscriptions { background: var(--color-accent); }
 .tab-chart__fill--lifestyle { background: var(--color-income); }
 
+.tab-chart__more {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 4px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 16%, var(--color-border));
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-primary-muted) 70%, var(--color-bg-elevated));
+  color: var(--color-primary);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out);
+}
+
+.tab-chart__more:active {
+  transform: scale(0.98);
+}
+
 @media (min-width: 640px) {
   .tab-chart {
     padding: 18px 18px 16px;
   }
 
   .tab-chart__ring-wrap {
-    display: block;
     width: 8.75rem;
-    flex-shrink: 0;
-    aspect-ratio: 1;
+    margin-inline: 0;
   }
 
   .tab-chart__body {
@@ -369,7 +436,7 @@ function segPct(value) {
     gap: 22px;
   }
 
-  .tab-chart__legend {
+  .tab-chart__legend-wrap {
     flex: 1;
   }
 }

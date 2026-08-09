@@ -41,8 +41,8 @@
     <IonModal
       :is-open="settingsOpen"
       class="app-settings-modal"
-      :breakpoints="[0, 0.55, 0.85]"
-      :initial-breakpoint="0.55"
+      :breakpoints="[0, 0.62, 0.9]"
+      :initial-breakpoint="0.62"
       :expand-to-scroll="false"
       handle
       handle-behavior="cycle"

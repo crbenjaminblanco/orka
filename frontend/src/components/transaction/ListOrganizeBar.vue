@@ -6,7 +6,7 @@
         <select
           class="list-organize__select"
           :value="groupKey"
-          @change="$emit('update:groupKey', $event.target.value)"
+          @change="onGroupChange"
         >
           <option v-for="key in groupOptions" :key="key" :value="key">
             {{ t(`list.group.${key}`) }}
@@ -19,7 +19,7 @@
         <select
           class="list-organize__select"
           :value="sortKey"
-          @change="$emit('update:sortKey', $event.target.value)"
+          @change="onSortChange"
         >
           <option v-for="key in sortOptions" :key="key" :value="key">
             {{ t(`list.sort.${key}`) }}
@@ -33,7 +33,7 @@
       class="list-organize__dir"
       :aria-label="sortDir === 'asc' ? t('list.ascending') : t('list.descending')"
       :title="sortDir === 'asc' ? t('list.ascending') : t('list.descending')"
-      @click="$emit('update:sortDir', sortDir === 'asc' ? 'desc' : 'asc')"
+      @click="onDirClick"
     >
       <ion-icon :icon="sortDir === 'asc' ? arrowUpOutline : arrowDownOutline" aria-hidden="true" />
     </button>
@@ -62,12 +62,24 @@ const props = defineProps({
   },
 })
 
-defineEmits(['update:groupKey', 'update:sortKey', 'update:sortDir'])
+const emit = defineEmits(['update:groupKey', 'update:sortKey', 'update:sortDir'])
 
 const { t } = useI18n()
 
 const groupOptions = computed(() => GROUP_KEYS[props.transactionType] || GROUP_KEYS.expense)
 const sortOptions = computed(() => SORT_KEYS[props.transactionType] || SORT_KEYS.expense)
+
+function onGroupChange(event) {
+  emit('update:groupKey', event.target.value)
+}
+
+function onSortChange(event) {
+  emit('update:sortKey', event.target.value)
+}
+
+function onDirClick() {
+  emit('update:sortDir', props.sortDir === 'asc' ? 'desc' : 'asc')
+}
 </script>
 
 <style scoped>

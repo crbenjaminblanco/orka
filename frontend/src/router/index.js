@@ -19,6 +19,7 @@ const routes = [
       { path: 'income', component: () => import('@/features/income/IncomePage.vue') },
       { path: 'expenses', component: () => import('@/features/expenses/ExpensesPage.vue') },
       { path: 'loans', component: () => import('@/features/loans/LoansPage.vue') },
+      { path: 'analytics', component: () => import('@/features/analytics/AnalyticsPage.vue') },
       { path: 'salary', component: () => import('@/features/salary/SalaryCalculatorPage.vue') },
     ],
   },
