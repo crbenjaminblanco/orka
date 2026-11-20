@@ -304,6 +304,13 @@ export function enrichLoan(loan, referenceDate = new Date()) {
   else delete next.interes_cuota
   if (fecha_fin != null) next.fecha_fin = fecha_fin
   else delete next.fecha_fin
+  // Pagado antes de tiempo: desde la cancelación no se debe nada.
+  if (loan.fecha_cancelacion && String(loan.fecha_cancelacion).slice(0, 10) <= toDateOnly(new Date())) {
+    next.cancelado = true
+    next.saldo_pendiente = 0
+    next.fecha_fin = String(loan.fecha_cancelacion).slice(0, 10)
+    delete next.interes_cuota
+  }
   if (auto_pago) {
     const fecha_ultima_cuota = computeFechaUltimaCuota(loan, asOf)
     const fecha_limite_ultima = computeFechaLimiteUltima(loan, asOf)

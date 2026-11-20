@@ -1,0 +1,109 @@
+export type Currency = 'CRC' | 'USD';
+export type Priority = 'must' | 'need' | 'want';
+export type MovementKind = 'expense' | 'income' | 'loan';
+
+export type Movement = {
+  cuenta: string;
+  tipo_moneda: Currency;
+  monto: number;
+  monto_crc?: number;
+  categoria: string;
+  fecha_emision?: string;
+  fecha_pago: string;
+  fecha_limite?: string;
+  label?: string;
+  propiedad?: string;
+  nota?: string;
+  es_recurrente?: boolean;
+  frecuencia_recurrencia?: string;
+  activo?: boolean;
+  prioridad?: Priority;
+  _originalIndex?: number;
+  _recurrenceInstance?: boolean;
+};
+
+export type Loan = Movement & {
+  origen?: string;
+  auto_pago?: boolean;
+  porcentaje_interes_anual?: number;
+  fecha_inicio?: string;
+  fecha_fin?: string;
+  monto_credito?: number;
+  cuotas_totales?: number;
+  cuota_numero?: number;
+  saldo_pendiente?: number;
+  interes_cuota?: number;
+  /** Pagado antes de tiempo (backend: `fecha_cancelacion` ya pasó). */
+  cancelado?: boolean;
+  fecha_cancelacion?: string;
+};
+
+export type Fx = {
+  compra: number;
+  venta: number;
+  mid: number;
+  fecha: string;
+  source: string;
+};
+
+export type Breakdown = { income: number; expense: number; loan: number };
+
+export type Property = { id: string; nombre: string; uso?: string };
+
+export type PeriodResponse = {
+  filter: { granularity: string; year: number; month: number };
+  fx: Fx | null;
+  counts: { expenses: number; income: number; loans: number };
+  balanceCombinedCrc: { total: number; breakdown: Breakdown; currency: 'CRC' };
+  balanceByCurrency: Record<Currency, { total: number; breakdown: Breakdown }>;
+  expenses: Movement[];
+  income: Movement[];
+  loans: Loan[];
+  propiedades: Property[];
+};
+
+export type SalaryInputs = {
+  annualBaseSalary: number;
+  extraAmount?: number;
+  overtime?: number;
+  bonus?: number;
+  aguinaldoMonthsWorked?: number;
+  cajaRate?: number;
+  firstFortnightRate?: number;
+  taxCredit?: number;
+  firstFortnightPayDay?: number;
+  secondFortnightPayDay?: number;
+};
+
+export type SalaryResult = {
+  monthlyBase: number;
+  grossTotal: number;
+  caja: number;
+  rent1: number;
+  rent2: number;
+  rent3: number;
+  rent4: number;
+  totalDeductions: number;
+  taxCredit: number;
+  netMonthly: number;
+  firstFortnight: number;
+  secondFortnight: number;
+  aguinaldo: number;
+  aguinaldoDetail?: {
+    periodLabel?: string;
+    paymentDeadlineLabel?: string;
+    law?: string;
+  };
+};
+
+export type Account = {
+  nombre: string;
+  tipo: 'credito' | 'debito' | 'efectivo' | string;
+  fecha_corte: number | null;
+  fecha_pago: number | null;
+  fecha_limite: number | null;
+  monedas: Currency[];
+  activo?: boolean;
+};
+
+export type ChatTurn = { role: 'user' | 'model'; text: string };

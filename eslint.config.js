@@ -9,6 +9,8 @@ export default [
       '**/dist/**',
       'frontend/dist/**',
       'backend/dist/**',
+      // ui/ (Expo) tiene su propio ESLint: npm run lint:ui
+      'ui/**',
     ],
   },
 

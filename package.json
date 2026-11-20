@@ -4,13 +4,17 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "concurrently -k -n api,web -c blue,green \"npm run dev:daemon --prefix backend\" \"npm run dev --prefix frontend\"",
+    "dev": "concurrently -k -n api,ui -c blue,green \"npm run dev:daemon --prefix backend\" \"npm run web --prefix ui\"",
     "dev:backend": "npm run dev:daemon --prefix backend",
     "dev:frontend": "npm run dev --prefix frontend",
     "tunnel": "cloudflared tunnel --url http://localhost:5173",
     "build": "npm run build --prefix frontend",
     "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "dev:ui": "npm run web --prefix ui",
+    "dev:legacy": "concurrently -k -n api,web -c blue,green \"npm run dev:daemon --prefix backend\" \"npm run dev --prefix frontend\"",
+    "lint:ui": "npm run lint --prefix ui",
+    "typecheck:ui": "npm run typecheck --prefix ui"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

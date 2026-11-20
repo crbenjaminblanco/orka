@@ -1,0 +1,188 @@
+import { View } from 'react-native';
+
+import { usePeriod } from '@/api/hooks';
+import type { PeriodResponse } from '@/api/types';
+import { Amount, useFmt } from '@/kit/Amount';
+import { Ring, StackBar } from '@/kit/Charts';
+import { MonthPill } from '@/kit/Items';
+import { Reveal } from '@/kit/Reveal';
+import { Stat } from '@/kit/Stat';
+import { Glass, Panel } from '@/kit/Surfaces';
+import { monthYear } from '@/lib/dates';
+import { debtAvalanche, movementTitle, propertiesOf, rowsOf, type LoanRow, type PropertyPnl } from '@/lib/finance';
+import { formatPercent, toCrc } from '@/lib/format';
+import { useBreakdown } from '@/state/Breakdown';
+import { useMonth } from '@/state/MonthProvider';
+import { useAppTheme } from '@/theme/ThemeProvider';
+import { radius, space } from '@/theme/tokens';
+import { Divider } from '@/ui/Data';
+import { PeriodGate } from '@/ui/PeriodGate';
+import { PropertyArt } from '@/ui/PropertyArt';
+import { Screen } from '@/ui/Screen';
+import { Empty } from '@/ui/StateView';
+import { AppText } from '@/ui/Text';
+
+export default function Properties() {
+  const { month } = useMonth();
+  const query = usePeriod(month);
+  return (
+    <Screen title="Inversiones" header={<MonthPill />} refreshing={query.refreshing} onRefresh={query.refetch}>
+      <PeriodGate query={query}>{(data) => <Body data={data} />}</PeriodGate>
+    </Screen>
+  );
+}
+
+function Body({ data }: { data: PeriodResponse }) {
+  const { colors } = useAppTheme();
+  const properties = propertiesOf(data).filter((p) => p.income.length + p.costs.length + p.loans.length > 0);
+  const net = properties.reduce((s, p) => s + p.net, 0);
+  const topRate = debtAvalanche(rowsOf(data).loans as LoanRow[], data.fx?.venta)[0]?.rate;
+
+  if (properties.length === 0) {
+    return <Empty icon="home-outline" title="Sin movimientos de propiedades" body="Este mes no hay alquileres ni costos de tus propiedades." />;
+  }
+
+  return (
+    <>
+      <Reveal index={0}>
+        <Glass>
+          <AppText variant="small" tone="muted">
+            {net >= 0 ? 'Tus propiedades te dejan este mes' : 'Pones de tu bolsillo este mes'}
+          </AppText>
+          <Amount amount={Math.abs(net)} size="display" color={net >= 0 ? colors.income : colors.text} />
+          <AppText variant="small" tone="muted">
+            {net >= 0 ? 'El alquiler cubre todo y sobra.' : 'Es lo que el alquiler no alcanza a cubrir. Ya está restado en tu disponible.'}
+          </AppText>
+        </Glass>
+      </Reveal>
+      {properties.map((p, i) => (
+        <Reveal key={p.id} index={i + 1}>
+          <PropertyCard p={p} rate={data.fx?.venta} topRate={topRate} />
+        </Reveal>
+      ))}
+    </>
+  );
+}
+
+function PropertyCard({ p, rate, topRate }: { p: PropertyPnl; rate?: number; topRate?: number }) {
+  const { colors } = useAppTheme();
+  const fmt = useFmt();
+  const show = useBreakdown();
+  const coverage = p.costTotal > 0 ? (p.incomeTotal / p.costTotal) * 100 : 0;
+  const lines = [
+    ...p.income.map((r) => ({ key: `i${r.index}`, label: 'Alquiler', value: r.crc })),
+    ...p.loans.map((r) => ({ key: `l${r.index}`, label: r.label || 'Hipoteca', value: -r.crc })),
+    ...p.costs.map((r) => ({ key: `c${r.index}`, label: movementTitle(r), value: -r.crc })),
+  ];
+  const mortgage = p.loans[0] as LoanRow | undefined;
+
+  return (
+    <Panel style={{ gap: space.lg }}>
+      <PropertyArt id={p.id} height={130} />
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: space.md }}>
+        <View style={{ flex: 1 }}>
+          <AppText variant="heading">{p.name}</AppText>
+          <AppText variant="caption" tone="muted">
+            {p.incomeTotal > 0 ? `El alquiler cubre el ${formatPercent(coverage)} de los costos` : 'Sin ingresos este mes'}
+          </AppText>
+        </View>
+        <Stat
+          label="Resultado"
+          onPress={() =>
+            show({
+              title: `Costos de ${p.name}`,
+              subtitle: p.incomeTotal > 0 ? `El alquiler entra ${fmt.compact(p.incomeTotal)}; esto es lo que cuesta tenerla.` : 'Esto es lo que cuesta tenerla este mes.',
+              rows: [...p.loans, ...p.costs],
+              groupBy: 'kind',
+              groups: ['kind', 'category', 'account'],
+            })
+          }
+          style={{ alignItems: 'flex-end' }}>
+          <Amount amount={p.net} size="md" signed color={p.net >= 0 ? colors.income : colors.expense} />
+        </Stat>
+      </View>
+
+      {p.incomeTotal > 0 && (
+        <StackBar
+          parts={[
+            { key: 'cover', value: Math.min(p.incomeTotal, p.costTotal), color: colors.text },
+            { key: 'gap', value: Math.max(0, p.costTotal - p.incomeTotal), color: colors.expense },
+          ]}
+        />
+      )}
+
+      <View>
+        {lines.map((l) => (
+          <View key={l.key} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 7 }}>
+            <AppText variant="small" tone="muted">
+              {l.label}
+            </AppText>
+            <AppText variant="small" tabular style={{ color: l.value >= 0 ? colors.income : colors.text }}>
+              {l.value >= 0 ? '+' : '−'}
+              {fmt.money(Math.abs(l.value))}
+            </AppText>
+          </View>
+        ))}
+      </View>
+
+      {mortgage && (
+        <>
+          <Divider />
+          <Mortgage loan={mortgage} rate={rate} topRate={topRate} />
+        </>
+      )}
+    </Panel>
+  );
+}
+
+function Mortgage({ loan, rate, topRate }: { loan: LoanRow; rate?: number; topRate?: number }) {
+  const { colors } = useAppTheme();
+  const fmt = useFmt();
+  const interest = toCrc(loan.interes_cuota ?? 0, loan.tipo_moneda, rate);
+  const capital = Math.max(0, loan.crc - interest);
+  const done = loan.cuota_numero ?? 0;
+  const total = loan.cuotas_totales ?? 1;
+  const annual = loan.porcentaje_interes_anual ?? 0;
+
+  return (
+    <View style={{ gap: space.lg }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg }}>
+        <Ring value={done / total} size={84} center={`${done}`} sub={`de ${total}`} />
+        <View style={{ flex: 1, gap: 4 }}>
+          <AppText variant="label">Hipoteca</AppText>
+          <AppText variant="caption" tone="muted">
+            {formatPercent(annual, 2)} anual con {loan.origen ?? loan.cuenta}
+          </AppText>
+          <AppText variant="small">Debes {fmt.compact(toCrc(loan.saldo_pendiente ?? 0, loan.tipo_moneda, rate))}</AppText>
+          <AppText variant="caption" tone="muted">
+            Termina en {monthYear(loan.fecha_fin) ?? '—'}
+          </AppText>
+        </View>
+      </View>
+      <View style={{ gap: 6 }}>
+        <StackBar
+          parts={[
+            { key: 'i', value: interest, color: colors.expense },
+            { key: 'c', value: capital, color: colors.income },
+          ]}
+          height={10}
+        />
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          <AppText variant="caption" tone="expense">
+            Interés {fmt.compact(interest)}
+          </AppText>
+          <AppText variant="caption" tone="income">
+            Baja la deuda {fmt.compact(capital)}
+          </AppText>
+        </View>
+      </View>
+      <View style={{ backgroundColor: colors.surfaceAlt, borderRadius: radius.control, padding: space.md }}>
+        <AppText variant="small" tone="muted">
+          {topRate && topRate > annual
+            ? `Es tu deuda más barata (${formatPercent(annual, 2)}). Antes de abonarle, termina las de consumo: la más cara cobra ${formatPercent(topRate, 1)}.`
+            : `El ${formatPercent(loan.crc > 0 ? (interest / loan.crc) * 100 : 0)} de la cuota es interés. Un abono extraordinario al principal acorta el plazo.`}
+        </AppText>
+      </View>
+    </View>
+  );
+}

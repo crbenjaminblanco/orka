@@ -1,0 +1,69 @@
+import { Ionicons } from '@expo/vector-icons';
+import { ActivityIndicator, Pressable, View } from 'react-native';
+
+import type { IconName } from '@/lib/categories';
+import { useAppTheme } from '@/theme/ThemeProvider';
+import { radius, space } from '@/theme/tokens';
+import { AppText } from './Text';
+
+export function Loading({ label = 'Cargando tus números…' }: { label?: string }) {
+  const { colors } = useAppTheme();
+  return (
+    <View style={{ paddingVertical: space.xxl * 2, alignItems: 'center', gap: space.md }} accessibilityLiveRegion="polite">
+      <ActivityIndicator color={colors.primary} />
+      <AppText variant="small" tone="muted">
+        {label}
+      </AppText>
+    </View>
+  );
+}
+
+export function ErrorState({ error, onRetry }: { error?: Error; onRetry?: () => void }) {
+  return (
+    <Empty
+      icon="cloud-offline-outline"
+      title="No pudimos cargar los datos"
+      body={error?.message ?? 'Intenta de nuevo en un momento.'}
+      action={onRetry ? 'Reintentar' : undefined}
+      onAction={onRetry}
+    />
+  );
+}
+
+export function Empty({ icon, title, body, action, onAction }: { icon: IconName; title: string; body?: string; action?: string; onAction?: () => void }) {
+  const { colors } = useAppTheme();
+  return (
+    <View style={{ paddingVertical: space.xxl, paddingHorizontal: space.lg, alignItems: 'center', gap: space.sm }}>
+      <View
+        style={{
+          width: 56,
+          height: 56,
+          borderRadius: 18,
+          backgroundColor: colors.surfaceAlt,
+          alignItems: 'center',
+          justifyContent: 'center',
+          marginBottom: space.xs,
+        }}>
+        <Ionicons name={icon} size={26} color={colors.muted} />
+      </View>
+      <AppText variant="label" style={{ textAlign: 'center' }}>
+        {title}
+      </AppText>
+      {body && (
+        <AppText variant="small" tone="muted" style={{ textAlign: 'center', maxWidth: 320 }}>
+          {body}
+        </AppText>
+      )}
+      {action && onAction && (
+        <Pressable
+          onPress={onAction}
+          accessibilityRole="button"
+          style={{ marginTop: space.sm, paddingHorizontal: space.lg, height: 40, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.primary }}>
+          <AppText variant="label" style={{ color: colors.onPrimary }}>
+            {action}
+          </AppText>
+        </Pressable>
+      )}
+    </View>
+  );
+}

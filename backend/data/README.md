@@ -83,6 +83,7 @@ Orden en Inicio: Tasa 0 → Estado actual (consumer) → Hipoteca.
 | `auto_pago` | `true` por defecto. Si es `true`, `fecha_ultima_cuota` se calcula con la fecha de hoy. Si es `false`, se usa el valor persistido. |
 | `fecha_ultima_cuota` | Último cargo del estado. Solo hace falta persistirlo cuando `auto_pago` es `false`. |
 | `monto_seguro` | `{ "valor": number, "es_porcentual": boolean }` o `null` |
+| `fecha_cancelacion` | `YYYY-MM-DD`. Préstamo pagado antes de tiempo (o ya terminado): no se cobra ninguna cuota con fecha de pago posterior, el saldo queda en 0 y se conserva el historial. No usar `activo: false` para esto: borra también las cuotas pasadas. |
 
 **No persistir** `cuota_numero`, `saldo_pendiente` ni `fecha_fin`: el API los calcula al servir.
 

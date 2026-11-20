@@ -265,6 +265,13 @@ function expandByDaysInPayWindows(item, anchor, filter, stepDays) {
   return dates
 }
 
+/** Préstamo o gasto cancelado antes de tiempo: no se cobra después de `fecha_cancelacion`. */
+function payDateAfterCancel(item, occ) {
+  if (!item.fecha_cancelacion) return false
+  const pay = String(occ.fecha_pago || occ.fecha_emision || '').slice(0, 10)
+  return pay > String(item.fecha_cancelacion).slice(0, 10)
+}
+
 function expandRecurringItem(item, filter, accounts) {
   const anchor = parseDateParts(getItemDate(item))
   if (!anchor) return []
@@ -313,6 +320,7 @@ function expandRecurringItem(item, filter, accounts) {
     .filter((iso) => isInstallmentDueOnDate(item, iso))
     .flatMap((iso) => occurrencesForPayDate(item, iso, accounts))
     .filter((occ) => occurrenceInPeriod(occ, filter, accounts))
+    .filter((occ) => !payDateAfterCancel(item, occ))
     .filter((occ) => Number(occ.monto) > 0)
 }
 
@@ -326,7 +334,7 @@ export function expandRecurringForPeriod(items, filter, { accounts } = {}) {
       const date = getItemDate(item)
       if (!date || !isInstallmentDueOnDate(item, date)) return
       for (const occ of occurrencesForPayDate(item, date, accounts)) {
-        if (occurrenceInPeriod(occ, filter, accounts) && Number(occ.monto) > 0) {
+        if (occurrenceInPeriod(occ, filter, accounts) && !payDateAfterCancel(item, occ) && Number(occ.monto) > 0) {
           result.push({ ...occ, _originalIndex: index })
         }
       }
