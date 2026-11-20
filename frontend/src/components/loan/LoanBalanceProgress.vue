@@ -20,7 +20,7 @@
     <div v-else class="loan-progress-panel__hero">
       <span class="loan-progress-panel__hero-label">{{ centerLabel }}</span>
       <p class="loan-progress-panel__hero-value font-mono-amount">
-        {{ formatAmount(total, currency) }}
+        {{ formatAmountCompact(total, currency) }}
       </p>
     </div>
   </article>
@@ -30,7 +30,7 @@
 import { computed } from 'vue'
 import { walletOutline } from 'ionicons/icons'
 import EmptyState from '@/components/ui/EmptyState.vue'
-import { formatAmount } from '@/utils/format'
+import { formatAmountCompact } from '@/utils/format'
 import { buildLoanProgressRows } from '@/utils/tabCharts'
 import { CURRENCY_FILTER_TOTAL } from '@/constants/currencyFilter'
 

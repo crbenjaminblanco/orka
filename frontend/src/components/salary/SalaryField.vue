@@ -81,11 +81,12 @@ function onBlur(event) {
 }
 
 .salary-field__input {
-  --background: var(--color-bg-muted);
+  --background: color-mix(in srgb, var(--color-bg-muted) 88%, var(--color-primary-muted));
   --padding-start: 12px;
   --padding-end: 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 10%, var(--color-border));
+  border-radius: var(--radius-md);
   font-size: var(--font-size-base);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 30%, transparent);
 }
 </style>

@@ -6,9 +6,11 @@
       :group-key="groupKey"
       :sort-key="sortKey"
       :sort-dir="sortDir"
+      :by-pay-date="byPayDate"
       @update:group-key="onGroupKey"
       @update:sort-key="onSortKey"
       @update:sort-dir="onSortDir"
+      @update:by-pay-date="onByPayDate"
     />
 
     <EmptyState
@@ -19,7 +21,7 @@
     <template v-else>
       <section
         v-for="group in groups"
-        :key="group.key"
+        :key="`${sortKey}-${sortDir}-${byPayDate}-${group.key}`"
         class="transaction-list__group"
       >
         <header
@@ -34,6 +36,7 @@
             :key="rowKey(item, group.key)"
             :item="item"
             :transaction-type="transactionType"
+            :by-pay-date="byPayDate && groupKey !== 'date'"
             @select="onSelect(item)"
           />
         </div>
@@ -51,6 +54,7 @@ import TransactionItem from './TransactionItem.vue'
 import ListOrganizeBar from './ListOrganizeBar.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import { GROUP_KEYS, SORT_KEYS, organizeItems } from '@/utils/listOrganize'
+import { useCurrencyFilter } from '@/composables/useCurrencyFilter'
 
 const props = defineProps({
   items: { type: Array, default: () => [] },
@@ -61,6 +65,7 @@ const props = defineProps({
 
 const router = useRouter()
 const { t, te } = useI18n()
+const { currencyTab } = useCurrencyFilter()
 
 const emptyIcon = computed(() =>
   props.transactionType === 'loan' ? walletOutline : calendarOutline,
@@ -69,12 +74,14 @@ const emptyIcon = computed(() =>
 const groupKey = ref(props.transactionType === 'loan' ? 'label' : 'date')
 const sortKey = ref(props.transactionType === 'loan' ? 'balance' : 'date')
 const sortDir = ref('desc')
+const byPayDate = ref(true)
 
 watch(
   () => props.transactionType,
   (type) => {
     const groups = GROUP_KEYS[type] || GROUP_KEYS.expense
     const sorts = SORT_KEYS[type] || SORT_KEYS.expense
+    if (type === 'income') byPayDate.value = false
     if (type === 'loan') {
       groupKey.value = groups.includes('label') ? 'label' : groups[0]
       sortKey.value = sorts.includes('balance') ? 'balance' : sorts[0]
@@ -92,6 +99,8 @@ const groups = computed(() =>
     groupKey: groupKey.value,
     sortKey: sortKey.value,
     sortDir: sortDir.value,
+    byPayDate: byPayDate.value,
+    currencyTab: currencyTab.value,
     t,
     te,
   }),
@@ -116,9 +125,17 @@ function onSortDir(value) {
   sortDir.value = value
 }
 
+function onByPayDate(value) {
+  byPayDate.value = Boolean(value)
+}
+
 function rowKey(item, groupKeyValue) {
-  const index = item._originalIndex ?? item.id ?? item.fecha_emision
-  return `${groupKeyValue}-${index}-${item.cuenta}-${item.monto}`
+  const index = item._originalIndex ?? item.id ?? 'x'
+  const date = byPayDate.value
+    ? item.fecha_pago || item.fecha_emision || ''
+    : item.fecha_emision || item.fecha_pago || ''
+  const cuota = item.cuota_numero ?? ''
+  return `${groupKeyValue}-${index}-${date}-${cuota}-${item.cuenta}-${item.monto}-${item._collapsedPay ? 'p' : 'd'}`
 }
 
 function onSelect(item) {
@@ -134,11 +151,11 @@ function onSelect(item) {
 
 <style scoped>
 .transaction-list {
-  padding-top: 4px;
+  padding-top: var(--space-1);
 }
 
 .transaction-list__group {
-  margin-bottom: 16px;
+  margin-bottom: var(--layout-stack);
 }
 
 .transaction-list__header {
@@ -147,25 +164,58 @@ function onSelect(item) {
   letter-spacing: var(--letter-spacing-wide);
   text-transform: uppercase;
   color: var(--color-text-muted);
-  padding: 0 4px 8px;
+  padding: 0 var(--space-1) var(--space-2);
   margin: 0;
 }
 
 .transaction-list__card {
-  background: color-mix(in srgb, var(--color-bg-elevated) 96%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-border) 88%, transparent);
-  border-radius: 20px;
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(
+      ellipse 90% 70% at 100% 0%,
+      color-mix(in srgb, var(--color-primary) 10%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-primary-muted) 28%, var(--color-bg-elevated)) 0%,
+      var(--color-bg-elevated) 32%
+    );
+  border: 1px solid color-mix(in srgb, var(--color-primary) 12%, var(--color-border-subtle));
+  border-radius: var(--layout-card-radius);
   box-shadow:
-    0 8px 24px color-mix(in srgb, var(--color-primary) 6%, transparent),
+    0 8px 22px color-mix(in srgb, var(--color-primary) 8%, transparent),
     var(--shadow-sm);
   overflow: hidden;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.transaction-list__card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 48%, transparent);
+  opacity: 0.45;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .transaction-list__card:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in srgb, var(--color-primary) 22%, var(--color-border));
+    box-shadow:
+      0 14px 28px color-mix(in srgb, var(--color-primary) 12%, transparent),
+      var(--shadow-md);
+  }
 }
 
 .transaction-list__card :deep(.transaction-item) {
-  /* Keep amount + chevron flush with the card’s inner edge */
-  padding-inline: 14px;
+  padding-inline: var(--layout-card-padding);
 }
 
 .transaction-list__card .transaction-item:last-child {
@@ -174,19 +224,18 @@ function onSelect(item) {
 
 @media (min-width: 1024px) {
   .transaction-list {
-    padding-top: 16px;
+    padding-top: var(--space-4);
   }
 
   .transaction-list__group {
-    margin-bottom: 20px;
+    margin-bottom: var(--space-5);
   }
 
   .transaction-list__card {
     border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-md);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    background: var(--color-bg-elevated);
+    box-shadow:
+      0 10px 26px color-mix(in srgb, var(--color-primary) 8%, transparent),
+      var(--shadow-sm);
   }
 }
 </style>

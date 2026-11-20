@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { getDefaultFilter, normalizeFilter } from './dateFilter.js'
 
-const granularitySchema = z.enum(['day', 'week', 'month', 'quarter', 'year'])
+const granularitySchema = z.enum(['day', 'week', 'month', 'quarter', 'year', 'all'])
 
 export const periodFilterQuerySchema = z.object({
   granularity: granularitySchema.optional(),
@@ -11,6 +11,7 @@ export const periodFilterQuerySchema = z.object({
   week: z.coerce.number().int().min(1).max(53).optional(),
   weekYear: z.coerce.number().int().optional(),
   quarter: z.coerce.number().int().min(1).max(4).optional(),
+  fromYear: z.coerce.number().int().optional(),
   includeSalary: z
     .union([z.literal('true'), z.literal('false'), z.literal('1'), z.literal('0')])
     .optional()

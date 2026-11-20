@@ -89,6 +89,29 @@ export function calculateSalary(rawInputs) {
   }
 }
 
+/** Snapshot persisted on `salary.json` for a readable deductions breakdown. */
+export function buildSalaryBreakdown(result) {
+  return {
+    rebajas: {
+      caja: result.caja,
+      rent1: result.rent1,
+      rent2: result.rent2,
+      rent3: result.rent3,
+      rent4: result.rent4,
+      total: result.totalDeductions,
+    },
+    desglose: {
+      monthlyBase: result.monthlyBase,
+      grossTotal: result.grossTotal,
+      taxCredit: result.taxCredit,
+      netMonthly: result.netMonthly,
+      firstFortnight: result.firstFortnight,
+      secondFortnight: result.secondFortnight,
+      aguinaldo: result.aguinaldo,
+    },
+  }
+}
+
 /** Full salary calc + live/cached MTSS docs metadata. */
 export async function calculateSalaryWithAguinaldoDocs(rawInputs) {
   const result = calculateSalary(rawInputs)

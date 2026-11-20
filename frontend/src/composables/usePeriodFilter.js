@@ -2,7 +2,6 @@ import { computed, inject, provide, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   getDefaultFilter,
-  getAnchorDate,
   toFilterFromDate,
   shiftDay,
   shiftMonth,
@@ -10,6 +9,7 @@ import {
   shiftQuarter,
   getISOWeekRange,
   formatPeriodLabel,
+  dateForGranularitySwitch,
 } from '@/utils/dateFilter'
 
 export const periodFilterKey = Symbol('orkaPeriodFilter')
@@ -38,8 +38,8 @@ function syncFromWeek(weekYear, week) {
 function createPeriodFilterApi() {
   function setGranularity(granularity) {
     if (granularity === periodFilter.granularity) return
-    const anchor = getAnchorDate(periodFilter)
-    Object.assign(periodFilter, toFilterFromDate(anchor, granularity))
+    const date = dateForGranularitySwitch(periodFilter, granularity)
+    Object.assign(periodFilter, toFilterFromDate(date, granularity))
   }
 
   function goPrev() {

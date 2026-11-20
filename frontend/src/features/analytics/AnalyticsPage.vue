@@ -13,12 +13,20 @@
         <section class="analytics-page__flow">
           <HomeFlowFilters v-model:place="flowPlace" />
 
-          <PeriodOverviewChart
+          <HomeFlowHighlights
+            :income="viewFlow.income"
+            :expense="viewFlow.expense"
+            :income-count="viewIncome.length"
+            :expense-count="viewExpenses.length + viewLoans.length"
+            :currency="displayCurrency"
+          />
+
+          <PeriodAxisChart
             :expenses="viewExpenses"
             :income="viewIncome"
             :loans="viewLoans"
             :currency-tab="currencyTab"
-            :scoped-to-items="true"
+            :filter="periodFilter"
             :empty-message="viewEmptyLabel"
             :empty-action="emptyAction"
             :empty-action-label="emptyActionLabel"
@@ -35,21 +43,32 @@
             :empty-message="viewEmptyLabel"
           />
           <TabChartPanel
-            v-if="viewExpenses.length"
+            v-if="viewOutflowItems.length"
             type="expense"
-            :items="viewExpenses"
+            :items="viewOutflowItems"
             :currency-tab="currencyTab"
             :display-currency="displayCurrency"
             :empty-message="viewEmptyLabel"
+            :title="t('charts.periodAxis.expense')"
           />
-          <TabChartPanel
-            v-if="viewLoans.length"
-            type="loan"
-            :items="viewLoans"
-            :currency-tab="currencyTab"
-            :display-currency="displayCurrency"
-            :empty-message="viewEmptyLabel"
-          />
+
+          <div v-if="viewLoans.length" class="analytics-page__loan-chart">
+            <p class="analytics-page__loan-chart-hint">{{ t('charts.loan.scopeHint') }}</p>
+            <ChartModeFilter
+              v-model="loanScope"
+              class="analytics-page__chips"
+              :modes="loanScopeModes"
+              :aria-label="t('charts.loan.scopeLabel')"
+            />
+            <TabChartPanel
+              v-if="scopedLoans.length"
+              type="loan"
+              :items="scopedLoans"
+              :currency-tab="currencyTab"
+              :display-currency="displayCurrency"
+              :empty-message="viewEmptyLabel"
+            />
+          </div>
         </section>
       </div>
 
@@ -65,14 +84,20 @@ import { IonPage, IonContent, IonButton } from '@ionic/vue'
 import PagePeriodFilter from '@/components/layout/PagePeriodFilter.vue'
 import LoadingState from '@/components/ui/LoadingState.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
-import PeriodOverviewChart from '@/components/home/PeriodOverviewChart.vue'
+import PeriodAxisChart from '@/components/charts/PeriodAxisChart.vue'
 import HomeFlowFilters from '@/components/home/HomeFlowFilters.vue'
+import HomeFlowHighlights from '@/components/home/HomeFlowHighlights.vue'
 import TabChartPanel from '@/components/charts/TabChartPanel.vue'
+import ChartModeFilter from '@/components/charts/ChartModeFilter.vue'
 import AppMobileFooter from '@/components/layout/AppMobileFooter.vue'
 import { useFinances } from '@/composables/useFinances'
-import { usePeriodEmptyLabel, focusPeriodFilterTabs } from '@/composables/usePeriodFilter'
+import { usePeriodEmptyLabel, focusPeriodFilterTabs, periodFilter } from '@/composables/usePeriodFilter'
 import { isCombinedCurrencyTab, useCurrencyFilter } from '@/composables/useCurrencyFilter'
-import { scopeHomeItems } from '@/utils/homeCharts'
+import { scopeHomeItems, buildHomeFlow } from '@/utils/homeCharts'
+import {
+  filterByLoanScope,
+  LOAN_SCOPE,
+} from '@/utils/properties'
 
 const { t } = useI18n()
 const periodEmptyLabel = usePeriodEmptyLabel()
@@ -89,6 +114,13 @@ const {
 } = useFinances()
 
 const flowPlace = ref('all')
+const loanScope = ref(LOAN_SCOPE.ALL)
+
+const loanScopeModes = computed(() => [
+  { id: LOAN_SCOPE.ALL, label: t('charts.loan.scope.all') },
+  { id: LOAN_SCOPE.MORTGAGE, label: t('charts.loan.scope.mortgage') },
+  { id: LOAN_SCOPE.OTHER, label: t('charts.loan.scope.other') },
+])
 
 const homeScope = computed(() =>
   scopeHomeItems(filteredExpenses.value, filteredIncome.value, filteredLoans.value, {
@@ -101,11 +133,27 @@ const viewExpenses = computed(() => homeScope.value.expenses)
 const viewIncome = computed(() => homeScope.value.income)
 const viewLoans = computed(() => homeScope.value.loans)
 
+/** Same Entra / Sale as Home: gastos include loan installments. */
+const viewFlow = computed(() =>
+  buildHomeFlow({
+    expenses: viewExpenses.value,
+    income: viewIncome.value,
+    loans: viewLoans.value,
+    currencyTab: currencyTab.value,
+  }),
+)
+
+const viewOutflowItems = computed(() => [...viewExpenses.value, ...viewLoans.value])
+
+const scopedLoans = computed(() =>
+  filterByLoanScope(viewLoans.value, loanScope.value),
+)
+
 const hasBreakdowns = computed(
   () =>
-    viewExpenses.value.length > 0 ||
+    viewOutflowItems.value.length > 0 ||
     viewIncome.value.length > 0 ||
-    viewLoans.value.length > 0,
+    scopedLoans.value.length > 0,
 )
 
 const periodItemCount = computed(
@@ -186,12 +234,37 @@ onMounted(loadData)
 .analytics-page__breakdowns {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-3);
   min-width: 0;
 }
 
+.analytics-page__chips {
+  margin: 0;
+}
+
+.analytics-page__loan-chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.analytics-page__loan-chart-hint {
+  margin: 0;
+  font-size: var(--font-size-meta);
+  color: var(--color-text-muted);
+  line-height: var(--line-height-normal);
+}
+
 .analytics-page__breakdowns {
-  gap: 12px;
+  gap: var(--space-3);
+}
+
+@media (min-width: 640px) {
+  .analytics-page__flow,
+  .analytics-page__breakdowns {
+    gap: var(--layout-stack);
+  }
 }
 
 @media (min-width: 1024px) {

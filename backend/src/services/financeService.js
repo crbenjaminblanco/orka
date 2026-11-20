@@ -2,6 +2,11 @@ import { readFileSync, writeFileSync, existsSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { env } from '../config/env.js'
 import { enrichLoans } from '../lib/loanCompute.js'
+import {
+  buildSalaryBreakdown,
+  calculateSalary,
+  DEFAULT_SALARY_INPUTS,
+} from '../lib/salary.js'
 
 function readJson(filename) {
   const filePath = join(env.DATA_DIR, filename)
@@ -20,30 +25,51 @@ export function getFinanceBundle() {
     expenses: readJson('gastos.json'),
     income: readJson('ingresos.json'),
     loans: enrichLoans(readJson('prestamos.json')),
+    propiedades: readPropiedades(),
   }
 }
 
-const DEFAULT_SALARY = {
-  annualBaseSalary: 28_364_479,
-  extraAmount: 42_543.97,
-  overtime: 0,
-  bonus: 0,
-  aguinaldoMonthsWorked: 12,
-  cajaRate: 0.1067,
-  firstFortnightRate: 0.4,
-  taxCredit: 4400,
-  firstFortnightPayDay: 14,
-  secondFortnightPayDay: 28,
+function readPropiedades() {
+  const filePath = join(env.DATA_DIR, 'propiedades.json')
+  if (!existsSync(filePath)) return []
+  const list = readJson('propiedades.json')
+  return Array.isArray(list) ? list : []
+}
+
+const SALARY_INPUT_KEYS = Object.keys(DEFAULT_SALARY_INPUTS)
+
+const DEFAULT_SALARY = { ...DEFAULT_SALARY_INPUTS }
+
+function pickSalaryInputs(raw = {}) {
+  const inputs = {}
+  for (const key of SALARY_INPUT_KEYS) {
+    if (raw[key] !== undefined) inputs[key] = raw[key]
+  }
+  return inputs
 }
 
 export function getSalaryProfile() {
   const filePath = join(env.DATA_DIR, 'salary.json')
-  if (!existsSync(filePath)) return DEFAULT_SALARY
-  return { ...DEFAULT_SALARY, ...readJson('salary.json') }
+  if (!existsSync(filePath)) {
+    const breakdown = buildSalaryBreakdown(calculateSalary(DEFAULT_SALARY))
+    return { ...DEFAULT_SALARY, ...breakdown }
+  }
+  const stored = readJson('salary.json')
+  const inputs = { ...DEFAULT_SALARY, ...pickSalaryInputs(stored) }
+  const breakdown = buildSalaryBreakdown(calculateSalary(inputs))
+  return {
+    ...inputs,
+    ...breakdown,
+  }
 }
 
 export function saveSalaryProfile(input) {
-  const profile = { ...DEFAULT_SALARY, ...input }
+  const inputs = { ...DEFAULT_SALARY, ...pickSalaryInputs(input) }
+  const breakdown = buildSalaryBreakdown(calculateSalary(inputs))
+  const profile = {
+    ...inputs,
+    ...breakdown,
+  }
   writeJson('salary.json', profile)
   return profile
 }
@@ -75,6 +101,7 @@ const REVISION_FILES = [
   'gastos.json',
   'ingresos.json',
   'prestamos.json',
+  'propiedades.json',
   'salary.json',
 ]
 

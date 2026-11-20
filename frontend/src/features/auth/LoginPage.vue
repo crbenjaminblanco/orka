@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <ion-page>
     <ion-content class="login-page" :fullscreen="true">
       <div class="login-page__container">
@@ -144,14 +144,45 @@ async function onSubmit() {
 }
 
 .login-page__hero {
+  position: relative;
   margin-bottom: 28px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 12px;
+  padding: var(--space-5) var(--space-4);
+  border-radius: var(--layout-card-radius);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 14%, var(--color-border-subtle));
+  background:
+    radial-gradient(
+      ellipse 90% 80% at 0% 0%,
+      color-mix(in srgb, var(--color-primary) 16%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--color-primary-muted) 50%, var(--color-bg-elevated)) 0%,
+      var(--color-bg-elevated) 60%
+    );
+  box-shadow:
+    0 12px 28px color-mix(in srgb, var(--color-primary) 10%, transparent),
+    var(--shadow-sm);
+  overflow: hidden;
+}
+
+.login-page__hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 50%, transparent);
+  opacity: 0.5;
 }
 
 .login-page__subtitle {
+  position: relative;
+  z-index: 1;
   margin: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
@@ -161,6 +192,11 @@ async function onSubmit() {
 
 .login-page__segment {
   margin-bottom: 20px;
+  padding: 3px;
+  border-radius: var(--radius-full);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 10%, var(--color-border-subtle));
+  background: color-mix(in srgb, var(--color-primary-muted) 30%, var(--color-bg-muted));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 35%, transparent);
 }
 
 .login-page__form {
@@ -170,10 +206,12 @@ async function onSubmit() {
 }
 
 .login-page__field {
-  --background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  --background: color-mix(in srgb, var(--color-bg-elevated) 92%, var(--color-primary-muted));
+  border: 1px solid color-mix(in srgb, var(--color-primary) 12%, var(--color-border));
+  border-radius: var(--layout-card-radius);
+  box-shadow:
+    0 6px 16px color-mix(in srgb, var(--color-primary) 6%, transparent),
+    var(--shadow-sm);
   overflow: hidden;
 }
 
@@ -183,6 +221,8 @@ async function onSubmit() {
   --background-hover: var(--color-primary-hover);
   margin-top: 4px;
   min-height: 48px;
+  border-radius: var(--radius-full);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--color-primary) 28%, transparent);
 }
 
 .login-page__error {

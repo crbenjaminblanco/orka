@@ -54,16 +54,22 @@ Grids: `align-items: stretch` + `height: 100%` on cards so peers match.
 
 | Name | Value | Use |
 |------|-------|-----|
-| `sm` | `640px` | Multi-column grids |
-| `lg` | `1024px` | Desktop shell + top tab bar |
-| `xl` | `1440px` | Wider shell / account grids |
+| `sm` | `640px` | Multi-column content / expand home disclosures |
+| `md` | `768px` | Denser sheets → cards |
+| `lg` | `1024px` | Desktop web shell + top tab bar (below = app bottom dock) |
+| `xl` | `1280px` | Wider content layouts |
+| `2xl` | `1536px` | Extra-wide content |
+
+JS: `frontend/src/constants/breakpoints.js` (`SM_MQ`, `DESKTOP_SHELL_MQ`, …).
+
+Always **mobile-first**: base styles for phone, then `@media (min-width: …)` only. Avoid `max-width` layout switches.
 
 ## Header sticky rules
 
-- **Mobile:** no sticky page header; titles + filters scroll in content
-- **Desktop:** only top tab bar sticks
+- **App widths (&lt;1024):** bottom dock; no sticky page header; titles + filters scroll in content
+- **Desktop (≥1024):** only top tab bar sticks
 - Period filter: `PagePeriodFilter` inside `ion-content` — never sticky
-- Appearance (Claro/Oscuro) + language on mobile live in `AppMobileFooter` settings
+- Appearance (Claro/Oscuro) + language on app widths live in `AppMobileFooter` settings
 
 ## Checklist
 

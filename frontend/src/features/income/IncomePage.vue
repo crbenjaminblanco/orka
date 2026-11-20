@@ -57,10 +57,40 @@ onMounted(loadData)
   padding-top: 4px;
 }
 
+.tab-page :deep(.list-organize) {
+  border-color: color-mix(in srgb, var(--color-income) 14%, var(--color-border));
+  background:
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--color-income-muted) 40%, var(--color-bg-muted)) 0%,
+      var(--color-bg-muted) 70%
+    );
+  box-shadow:
+    0 6px 16px color-mix(in srgb, var(--color-income) 7%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #ffffff 40%, transparent);
+}
+
+.tab-page :deep(.transaction-list__card) {
+  border-color: color-mix(in srgb, var(--color-income) 14%, var(--color-border));
+  background:
+    radial-gradient(
+      ellipse 90% 70% at 100% 0%,
+      color-mix(in srgb, var(--color-income) 10%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-income-muted) 28%, var(--color-bg-elevated)) 0%,
+      var(--color-bg-elevated) 32%
+    );
+  box-shadow:
+    0 8px 22px color-mix(in srgb, var(--color-income) 8%, transparent),
+    var(--shadow-sm);
+}
+
 @media (min-width: 1024px) {
   .tab-page {
-    padding-top: 12px;
-    gap: 8px;
+    padding-top: 8px;
   }
 }
 </style>

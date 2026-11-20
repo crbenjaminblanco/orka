@@ -10,8 +10,12 @@ Spanish field names. See `backend/data/README.md`.
 - `"Loan, interests"` → `prestamos.json`
 - Loan `label`: `Hipoteca` | `Tasa 0` | `Extrafinanciamiento` (hubs: mortgage / zero / consumer)
 - `"Realty"` → hipoteca / casa en `prestamos.json`
-- Loan extras: `origen`, `monto_credito`, `cuotas_totales`, `fecha_inicio`, `monto_seguro`
+- Loan extras: `origen`, `monto_credito`, `cuotas_totales`, `fecha_inicio` (mes del primer pago), `auto_pago` (default true → cuota/saldo por fecha de pago; `fecha_ultima_cuota` = último corte ya emitido), `monto_seguro`
+- Future periods: loan recurrences (and embedded `monto_seguro`) stop after the last installment
+- Card insurance (`Seguro tarjeta`): same as card loans — charge on cut-off, `fecha_pago` = next account pay day, `fecha_limite` = official due day
 - Expense `prioridad`: `must` | `need` | `want` (title uses `nota`/`label`; `categoria` is separate)
-- Account `tipo`: `efectivo` | `debito` | `credito` (Cash first in UI)
+- Quincena by workdays: `pago_unico: true`, `dias_pago` [14, 28], `dias_laborales` ["lun","mie","vie"], `monto_dia` (API lists each workday; the 14 includes unpaid days after the previous 28; expenses checkbox groups by payday)
+- Weekly line items: `pago_unico: false`, `frecuencia_recurrencia: "semanal"`, optional `dias_pago` [14, 28] to group sessions on those paydays
+- Account `tipo`: `efectivo` | `debito` | `credito` (Cash first in UI). Optional `color`: `rojo` (BAC debit card)
 - Montos: números ≤ 2 decimales; ver money-amounts rule / docs/money-conventions.md
 - Reload app after edits (backend reads on each request)

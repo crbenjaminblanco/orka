@@ -5,13 +5,8 @@
         <h1 class="page-period__title">{{ title }}</h1>
       </div>
 
-      <!-- Home: FX above period -->
-      <div v-if="isHome" class="page-period__fx">
-        <FxRatePair />
-      </div>
-
-      <!-- Mobile: open period sheet -->
-      <div v-if="!isDesktop" class="page-period__mobile">
+      <!-- Mobile: open period sheet (finance tabs only) -->
+      <div v-if="!isHome && !isDesktop" class="page-period__mobile">
         <button
           id="period-filter-tabs"
           type="button"
@@ -41,7 +36,7 @@
       </div>
 
       <!-- Desktop: inline panel -->
-      <div v-else class="page-period__panel">
+      <div v-else-if="!isHome" class="page-period__panel">
         <div id="period-filter-tabs" tabindex="-1">
           <PeriodFilterBar />
         </div>
@@ -53,7 +48,7 @@
     </div>
 
     <IonModal
-      v-if="!isDesktop"
+      v-if="!isHome && !isDesktop"
       :is-open="filtersOpen"
       class="page-period-modal"
       :breakpoints="[0, 0.55, 0.85]"
@@ -63,24 +58,24 @@
       handle-behavior="cycle"
       @didDismiss="filtersOpen = false"
     >
-      <div class="page-period-modal__sheet">
-        <header class="page-period-modal__header">
-          <div class="page-period-modal__titles">
-            <h2 class="page-period-modal__title">
+      <div class="sheet-modal">
+        <header class="sheet-modal__header">
+          <div class="sheet-modal__titles">
+            <h2 class="sheet-modal__title">
               {{ t('filter.filtersTitle') }}
             </h2>
-            <p class="page-period-modal__subtitle">{{ periodLabel }}</p>
+            <p class="sheet-modal__subtitle">{{ periodLabel }}</p>
           </div>
           <button
             type="button"
-            class="page-period-modal__done"
+            class="sheet-modal__done"
             @click="filtersOpen = false"
           >
             {{ t('filter.filtersDone') }}
           </button>
         </header>
 
-        <div class="page-period-modal__body">
+        <div class="sheet-modal__body">
           <PeriodFilterBar />
         </div>
       </div>
@@ -94,18 +89,18 @@ import { useI18n } from 'vue-i18n'
 import { IonModal, IonIcon } from '@ionic/vue'
 import { chevronForwardOutline, optionsOutline } from 'ionicons/icons'
 import PeriodFilterBar from '@/components/layout/PeriodFilterBar.vue'
-import FxRatePair from '@/components/home/FxRatePair.vue'
 import {
   periodFiltersOpen,
   usePeriodFilter,
 } from '@/composables/usePeriodFilter'
 import { formatPeriodLabel } from '@/utils/dateFilter'
+import { DESKTOP_SHELL_MQ } from '@/constants/breakpoints'
 
 const props = defineProps({
   /** In-content page title (mobile app shell has no sticky header). */
   title: { type: String, default: '' },
   /**
-   * home: title → FX → period → (slot)
+   * home: title → (slot); no period (portfolio hubs ignore it)
    * default: title → period
    */
   variant: {
@@ -121,7 +116,7 @@ const { filter } = usePeriodFilter()
 const filtersOpen = periodFiltersOpen
 const isHome = computed(() => props.variant === 'home')
 const isDesktop = ref(
-  typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : false,
+  typeof window !== 'undefined' ? window.matchMedia(DESKTOP_SHELL_MQ).matches : false,
 )
 
 let mediaQuery = null
@@ -132,7 +127,7 @@ function syncDesktop(event) {
 }
 
 onMounted(() => {
-  mediaQuery = window.matchMedia('(min-width: 1024px)')
+  mediaQuery = window.matchMedia(DESKTOP_SHELL_MQ)
   isDesktop.value = mediaQuery.matches
   mediaQuery.addEventListener('change', syncDesktop)
 })
@@ -156,34 +151,30 @@ const periodButtonAria = computed(
 .page-period {
   position: static;
   z-index: auto;
-  padding: 12px 0 14px;
+  padding: var(--space-3) 0 var(--space-3);
   margin: 0;
   background: transparent;
 }
 
 .page-period__heading {
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
   padding-inline: 2px;
 }
 
 .page-period__title {
   margin: 0;
-  font-size: clamp(1.65rem, 6.2vw, 2rem);
+  font-size: var(--font-size-page-title);
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--letter-spacing-tight);
   color: var(--color-text);
   line-height: var(--line-height-tight);
 }
 
-.page-period__fx {
-  margin-bottom: 10px;
-}
-
 .page-period__prefilter {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-top: 12px;
+  gap: var(--layout-stack);
+  margin-top: var(--layout-stack);
 }
 
 .page-period__mobile {
@@ -193,26 +184,32 @@ const periodButtonAria = computed(
 .page-period__open {
   appearance: none;
   position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-2);
   width: 100%;
   box-sizing: border-box;
-  min-height: 56px;
-  padding: 10px 12px 10px 10px;
-  border: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
-  border-radius: 999px;
+  min-height: var(--layout-touch-target);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 14%, var(--color-border-subtle));
+  border-radius: var(--layout-card-radius);
   background:
+    radial-gradient(
+      ellipse 90% 80% at 100% 0%,
+      color-mix(in srgb, var(--color-primary) 12%, transparent),
+      transparent 55%
+    ),
     linear-gradient(
-      120deg,
-      color-mix(in srgb, var(--color-bg-elevated) 92%, transparent),
-      color-mix(in srgb, var(--color-primary-muted) 28%, var(--color-bg-elevated)) 100%
+      155deg,
+      color-mix(in srgb, var(--color-primary-muted) 50%, var(--color-bg-elevated)) 0%,
+      var(--color-bg-elevated) 55%
     );
   box-shadow:
-    0 10px 28px color-mix(in srgb, var(--color-primary) 8%, transparent),
-    inset 0 1px 0 color-mix(in srgb, var(--color-bg-elevated) 70%, transparent);
-  backdrop-filter: blur(18px) saturate(1.35);
-  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+    0 8px 20px color-mix(in srgb, var(--color-primary) 8%, transparent),
+    var(--shadow-sm);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   color: var(--color-text);
   font: inherit;
   text-align: left;
@@ -220,25 +217,32 @@ const periodButtonAria = computed(
   overflow: hidden;
   transition:
     transform var(--duration-fast) var(--ease-out),
-    box-shadow var(--duration-fast) var(--ease-out),
-    border-color var(--duration-fast) var(--ease-out);
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
 }
 
 .page-period__open::before {
   content: '';
   position: absolute;
-  inset: 0 auto 0 0;
-  width: 42%;
-  background: radial-gradient(
-    circle at 20% 50%,
-    color-mix(in srgb, var(--color-accent) 18%, transparent),
-    transparent 70%
-  );
+  inset: 0;
+  border-radius: inherit;
   pointer-events: none;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 50%, transparent);
+  opacity: 0.5;
 }
 
 .page-period__open:active {
   transform: scale(0.985);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .page-period__open:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in srgb, var(--color-primary) 28%, var(--color-border));
+    box-shadow:
+      0 14px 28px color-mix(in srgb, var(--color-primary) 12%, transparent),
+      var(--shadow-md);
+  }
 }
 
 .page-period__open:focus-visible {
@@ -258,21 +262,14 @@ const periodButtonAria = computed(
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: var(--layout-icon-size);
+  height: var(--layout-icon-size);
   flex-shrink: 0;
-  border-radius: 50%;
-  font-size: 1.05rem;
-  color: var(--color-text-inverse);
-  background:
-    linear-gradient(
-      145deg,
-      color-mix(in srgb, var(--color-primary) 82%, var(--color-accent)),
-      var(--color-primary)
-    );
-  box-shadow:
-    0 6px 14px color-mix(in srgb, var(--color-primary) 28%, transparent),
-    inset 0 1px 0 color-mix(in srgb, var(--color-bg-elevated) 35%, transparent);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-base);
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary-muted) 80%, var(--color-bg-elevated));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 40%, transparent);
 }
 
 .page-period__open-copy {
@@ -280,17 +277,13 @@ const periodButtonAria = computed(
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: var(--space-1);
   min-width: 0;
   flex: 1 1 auto;
 }
 
 .page-period__open-eyebrow {
-  font-size: var(--font-size-kicker);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--letter-spacing-wide);
-  text-transform: uppercase;
-  color: var(--color-text-muted);
+  display: none;
 }
 
 .page-period__open-period {
@@ -309,7 +302,7 @@ const periodButtonAria = computed(
   z-index: 1;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   flex-shrink: 0;
 }
 
@@ -321,12 +314,19 @@ const periodButtonAria = computed(
 
 .page-period__panel {
   box-sizing: border-box;
-  padding: 12px var(--layout-card-padding) 14px;
+  padding: var(--space-3) var(--layout-card-padding);
   margin: 0;
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-sm);
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--color-primary-muted) 40%, var(--color-bg-elevated)) 0%,
+      var(--color-bg-elevated) 52%
+    );
+  border: 1px solid color-mix(in srgb, var(--color-primary) 12%, var(--color-border-subtle));
+  border-radius: var(--layout-card-radius);
+  box-shadow:
+    0 10px 24px color-mix(in srgb, var(--color-primary) 8%, transparent),
+    var(--shadow-sm);
 }
 
 .page-period__panel :deep(.period-filter) {
@@ -355,111 +355,26 @@ const periodButtonAria = computed(
   min-width: 18rem;
 }
 
-.page-period-modal__sheet {
-  box-sizing: border-box;
-  height: 100%;
-  padding: 8px 18px calc(24px + env(safe-area-inset-bottom, 0px));
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--color-primary-muted) 40%, transparent),
-      transparent 32%
-    ),
-    var(--color-bg-elevated);
-  color: var(--color-text);
-  overflow: auto;
-}
-
-.page-period-modal__header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.page-period-modal__title {
-  margin: 0;
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--letter-spacing-tight);
-}
-
-.page-period-modal__subtitle {
-  margin: 4px 0 0;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-  text-transform: capitalize;
-}
-
-.page-period-modal__done {
-  appearance: none;
-  flex-shrink: 0;
-  border: none;
-  background:
-    linear-gradient(
-      145deg,
-      color-mix(in srgb, var(--color-primary) 82%, var(--color-accent)),
-      var(--color-primary)
-    );
-  color: var(--color-text-inverse);
-  font: inherit;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  min-height: var(--layout-control-height);
-  padding: 8px 16px;
-  border-radius: var(--radius-full);
-  cursor: pointer;
-  box-shadow: 0 6px 14px color-mix(in srgb, var(--color-primary) 24%, transparent);
-}
-
-.page-period-modal__body {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 14px;
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 22px;
-  background: color-mix(in srgb, var(--color-bg-muted) 40%, var(--color-bg-elevated));
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-bg-elevated) 55%, transparent);
-}
-
-.page-period-modal__body :deep(.period-filter) {
+.sheet-modal__body :deep(.period-filter) {
   padding: 0;
 }
 
 @media (min-width: 1024px) {
   .page-period {
-    padding: 28px 0 16px;
+    padding: var(--space-6) 0 var(--space-4);
   }
 
   .page-period__heading {
-    margin-bottom: 16px;
+    margin-bottom: var(--space-4);
   }
 
   .page-period__title {
     font-size: var(--font-size-3xl);
   }
 
-  .page-period--home .page-period__fx {
-    margin-bottom: 12px;
-  }
-
   .page-period__prefilter {
-    margin-top: 14px;
-    gap: 12px;
+    margin-top: var(--space-4);
+    gap: var(--layout-stack);
   }
-}
-</style>
-
-<style>
-ion-modal.page-period-modal {
-  --background: var(--color-bg-elevated);
-  --backdrop-opacity: 0.48;
-}
-
-ion-modal.page-period-modal::part(content) {
-  border-radius: 24px 24px 0 0;
-  box-shadow: 0 -12px 40px color-mix(in srgb, var(--color-primary) 14%, transparent);
 }
 </style>

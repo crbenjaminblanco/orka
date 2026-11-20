@@ -14,7 +14,7 @@ function isShortNote(nota) {
 
 /**
  * Human title for an expense row.
- * Prefer a short note (iCloud, Luz); label is the grouping tag (Apple Store, Avalon).
+ * Prefer a short note (iCloud, Luz); label is the grouping tag (Apple Store, Ella).
  */
 export function resolveExpenseTitle(item) {
   const nota = String(item?.nota || '').trim()

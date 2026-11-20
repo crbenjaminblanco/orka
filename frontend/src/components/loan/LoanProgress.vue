@@ -1,7 +1,11 @@
 <template>
   <div v-if="hasProgress" class="loan-progress" :class="[`loan-progress--${variant}`]">
-    <div class="loan-progress__meta">
-      <span class="loan-progress__label">{{ label }}</span>
+    <div
+      v-if="showMeta"
+      class="loan-progress__meta"
+      :class="{ 'loan-progress__meta--end': !label }"
+    >
+      <span v-if="label" class="loan-progress__label">{{ label }}</span>
       <span class="loan-progress__count font-mono-amount">
         {{ currentLabel }}
         <span v-if="showPercent" class="loan-progress__pct">{{ percentRounded }}%</span>
@@ -31,7 +35,7 @@ const props = defineProps({
   variant: {
     type: String,
     default: 'default',
-    validator: (v) => ['default', 'hero'].includes(v),
+    validator: (v) => ['default', 'hero', 'compact'].includes(v),
   },
 })
 
@@ -56,6 +60,11 @@ const percentRounded = computed(() => Math.round(percent.value))
 
 const currentLabel = computed(() => `${currentSafe.value} / ${totalSafe.value}`)
 
+const showMeta = computed(() => {
+  if (props.variant !== 'compact') return true
+  return Boolean(props.label) || props.showPercent
+})
+
 const ariaLabel = computed(
   () => `${props.label || 'Progress'}: ${currentLabel.value} (${percentRounded.value}%)`,
 )
@@ -77,7 +86,41 @@ const ariaLabel = computed(
   max-width: 22rem;
   padding-top: 16px;
   border-top: 1px solid var(--color-border-subtle);
-  text-align: left;
+  text-align: center;
+}
+
+.loan-progress--hero .loan-progress__meta {
+  justify-content: center;
+}
+
+.loan-progress--hero .loan-progress__track {
+  height: 12px;
+}
+
+.loan-progress--compact {
+  gap: 4px;
+}
+
+.loan-progress--compact .loan-progress__meta {
+  gap: 8px;
+}
+
+.loan-progress--compact .loan-progress__label {
+  font-size: var(--font-size-xs);
+}
+
+.loan-progress--compact .loan-progress__count {
+  font-size: var(--font-size-xs);
+}
+
+.loan-progress--compact .loan-progress__track {
+  height: 4px;
+  border-color: transparent;
+  background: var(--color-bg-inset);
+}
+
+.loan-progress--compact .loan-progress__fill {
+  background: var(--color-loan);
 }
 
 .loan-progress__meta {
@@ -86,6 +129,10 @@ const ariaLabel = computed(
   align-items: baseline;
   gap: 12px;
   min-width: 0;
+}
+
+.loan-progress__meta--end {
+  justify-content: flex-end;
 }
 
 .loan-progress__label {

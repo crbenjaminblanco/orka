@@ -35,7 +35,7 @@ defineEmits(['update:place'])
 
 const { t } = useI18n()
 
-/** Always show known groups in fixed order (Ella → Avalon → …), even if empty this period. */
+/** Always show known groups in fixed order (Ella → Fuerteventura → …), even if empty this period. */
 const placeTabs = computed(() => [
   { id: 'all', label: t('home.places.all') },
   ...HOME_PLACE_KEYS.map((id) => ({
@@ -66,12 +66,13 @@ const placeTabs = computed(() => [
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   max-width: 100%;
   overflow-x: auto;
-  padding: 2px 2px 6px;
+  padding: 2px;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
 }
 
 .home-flow-filters__chips::-webkit-scrollbar {
@@ -81,18 +82,19 @@ const placeTabs = computed(() => [
 .home-flow-filters__chip {
   appearance: none;
   flex: 0 0 auto;
-  border: 1px solid color-mix(in srgb, var(--color-border) 88%, transparent);
-  background: color-mix(in srgb, var(--color-bg-elevated) 92%, transparent);
-  color: var(--color-text-muted);
+  border: 1px solid var(--color-border-subtle);
+  background: color-mix(in srgb, var(--color-bg-muted) 55%, var(--color-bg-elevated));
+  color: var(--color-text-secondary);
   font: inherit;
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-tight);
-  min-height: 34px;
-  padding: 6px 14px;
+  min-height: var(--layout-touch-target);
+  padding: 0 14px;
   border-radius: var(--radius-full);
-  box-shadow: var(--shadow-sm);
+  white-space: nowrap;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   transition:
     background var(--duration-fast) var(--ease-out),
     color var(--duration-fast) var(--ease-out),
@@ -107,10 +109,10 @@ const placeTabs = computed(() => [
 
 .home-flow-filters__chip--active {
   background: color-mix(in srgb, var(--color-primary-muted) 88%, var(--color-bg-elevated));
-  border-color: color-mix(in srgb, var(--color-primary) 28%, var(--color-border));
+  border-color: color-mix(in srgb, var(--color-primary) 30%, var(--color-border));
   color: var(--color-primary);
   box-shadow:
-    0 6px 14px color-mix(in srgb, var(--color-primary) 12%, transparent),
+    0 6px 14px color-mix(in srgb, var(--color-primary) 14%, transparent),
     var(--shadow-sm);
 }
 </style>

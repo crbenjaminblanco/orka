@@ -133,9 +133,11 @@ function onGranularityChange(event) {
 .period-filter__segment {
   margin-bottom: 10px;
   min-height: var(--layout-control-height);
-  --background: var(--color-bg-muted);
+  --background: color-mix(in srgb, var(--color-primary-muted) 28%, var(--color-bg-muted));
+  border: 1px solid color-mix(in srgb, var(--color-primary) 8%, var(--color-border-subtle));
   border-radius: var(--radius-full);
   padding: 3px;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 35%, transparent);
 }
 
 .period-filter__segment ion-segment-button {
@@ -153,9 +155,15 @@ function onGranularityChange(event) {
   gap: 4px;
   min-height: var(--layout-control-height);
   padding: 3px;
-  background: var(--color-bg-muted);
-  border: 1px solid var(--color-border);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-primary-muted) 32%, var(--color-bg-muted)) 0%,
+      var(--color-bg-muted) 100%
+    );
+  border: 1px solid color-mix(in srgb, var(--color-primary) 10%, var(--color-border));
   border-radius: var(--radius-full);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 35%, transparent);
 }
 
 .period-filter__nav-btn {

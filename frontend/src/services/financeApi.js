@@ -83,6 +83,52 @@ export async function calculateSalaryViaApi(inputs) {
   })
 }
 
+export async function fetchAiStatus() {
+  return fetchJsonFromApi('/api/v1/ai/status')
+}
+
+export async function postAiChat({ message, history = [], filter = {}, locale = 'es' }) {
+  const url = `${API_BASE}/api/v1/ai/chat`
+  const body = JSON.stringify({ message, history, filter, locale })
+
+  async function once() {
+    let response
+    try {
+      response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body,
+      })
+    } catch (error) {
+      const err = new Error(
+        `Network error calling ${url}. Is the backend running? (npm run dev)`,
+        { cause: error },
+      )
+      err.code = 'network_error'
+      throw err
+    }
+
+    const payload = await response.json().catch(() => ({}))
+    if (!response.ok) {
+      const err = new Error(payload?.error || `API /api/v1/ai/chat failed: ${response.status}`)
+      err.code = payload?.code
+      throw err
+    }
+    return payload
+  }
+
+  try {
+    return await once()
+  } catch (error) {
+    // One retry helps when Cloudflare Tunnel briefly drops mid-request.
+    if (error?.code === 'network_error' || /network|failed to fetch/i.test(error?.message || '')) {
+      await new Promise((r) => setTimeout(r, 600))
+      return once()
+    }
+    throw error
+  }
+}
+
 let accessTokenProvider = null
 
 export function setAccessTokenProvider(provider) {

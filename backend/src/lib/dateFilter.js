@@ -67,6 +67,8 @@ export function matchesPeriod(isoString, filter) {
   if (!parts) return false
 
   switch (filter.granularity) {
+    case 'all':
+      return true
     case 'day':
       return parts.year === filter.year && parts.month === filter.month && parts.day === filter.day
     case 'week':
@@ -127,6 +129,22 @@ export function normalizeFilter(raw) {
     }
   }
 
+  if (granularity === 'all') {
+    const today = startOfDay(new Date())
+    const month = today.getMonth() + 1
+    return {
+      granularity: 'all',
+      year: today.getFullYear(),
+      month,
+      day: today.getDate(),
+      week: getISOWeek(today),
+      weekYear: getISOWeekYear(today),
+      quarter: getQuarter(month),
+      /** Inclusive floor year for recurring expansion / salary months. */
+      fromYear: Number.isFinite(Number(raw.fromYear)) ? Number(raw.fromYear) : 2020,
+    }
+  }
+
   const anchor = startOfDay(new Date(safeYear, safeMonth - 1, safeDay))
 
   return {
@@ -142,6 +160,8 @@ export function normalizeFilter(raw) {
 
 export function getAnchorDate(filter) {
   switch (filter.granularity) {
+    case 'all':
+      return startOfDay(new Date())
     case 'day':
       return startOfDay(new Date(filter.year, filter.month - 1, filter.day))
     case 'week': {
@@ -185,6 +205,20 @@ export function toFilterFromDate(date, granularity) {
 
 export function getMonthsMatchingFilter(filter) {
   switch (filter.granularity) {
+    case 'all': {
+      const fromYear = Number.isFinite(Number(filter.fromYear)) ? Number(filter.fromYear) : 2020
+      const today = startOfDay(new Date())
+      const endYear = today.getFullYear()
+      const endMonth = today.getMonth() + 1
+      const months = []
+      for (let year = fromYear; year <= endYear; year += 1) {
+        const lastMonth = year === endYear ? endMonth : 12
+        for (let month = 1; month <= lastMonth; month += 1) {
+          months.push({ year, month })
+        }
+      }
+      return months
+    }
     case 'day':
     case 'month':
       return [{ year: filter.year, month: filter.month }]
@@ -205,5 +239,69 @@ export function getMonthsMatchingFilter(filter) {
     }
     default:
       return []
+  }
+}
+
+const MONTH_LABELS_ES = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+]
+
+/** Human-readable period for AI context / UI copy (Spanish, title case). */
+export function describePeriodFilter(filter, locale = 'es') {
+  if (!filter?.granularity) return 'Periodo'
+  const year = filter.year
+  const monthName = MONTH_LABELS_ES[(Number(filter.month) || 1) - 1] || ''
+  const monthLabel = monthName ? monthName.charAt(0).toUpperCase() + monthName.slice(1) : ''
+
+  if (locale === 'en') {
+    const enMonths = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December',
+    ]
+    const m = enMonths[(Number(filter.month) || 1) - 1] || ''
+    switch (filter.granularity) {
+      case 'all':
+        return 'All history'
+      case 'year':
+        return String(year)
+      case 'quarter':
+        return `Q${filter.quarter} ${year}`
+      case 'month':
+        return `${m} ${year}`
+      case 'week':
+        return `Week ${filter.week}, ${filter.weekYear}`
+      case 'day':
+        return `${m} ${filter.day}, ${year}`
+      default:
+        return 'Period'
+    }
+  }
+
+  switch (filter.granularity) {
+    case 'all':
+      return 'Todo el historial'
+    case 'year':
+      return String(year)
+    case 'quarter':
+      return `T${filter.quarter} ${year}`
+    case 'month':
+      return `${monthLabel} ${year}`
+    case 'week':
+      return `Semana ${filter.week}, ${filter.weekYear}`
+    case 'day':
+      return `${filter.day} ${monthLabel} ${year}`
+    default:
+      return 'Periodo'
   }
 }

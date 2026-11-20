@@ -4,7 +4,7 @@
     :class="[`amount-display--${type}`, { 'amount-display--large': large }]"
   >
     <span class="amount-display__primary font-mono-amount">
-      {{ prefix }}{{ formatAmount(amount, currency) }}
+      {{ prefix }}{{ formatAmountCompact(amount, currency) }}
     </span>
     <span
       v-if="showCrc"
@@ -12,12 +12,18 @@
     >
       ≈ {{ formatAmountCompact(resolvedCrc, 'CRC') }}
     </span>
+    <span
+      v-if="showNative"
+      class="amount-display__native font-mono-amount"
+    >
+      {{ formatAmountCompact(nativeAmount, nativeCurrency) }}
+    </span>
   </span>
 </template>
 
 <script setup>
 import { computed } from 'vue'
-import { formatAmount, formatAmountCompact } from '@/utils/format'
+import { formatAmountCompact } from '@/utils/format'
 import { useFxRate, toCrc } from '@/composables/useFxRate'
 
 const props = defineProps({
@@ -33,6 +39,9 @@ const props = defineProps({
   crcAmount: { type: Number, default: null },
   /** Show CRC equivalent under foreign currency when available */
   showCrcEquivalent: { type: Boolean, default: true },
+  /** Original amount when primary is a converted total. */
+  nativeAmount: { type: Number, default: null },
+  nativeCurrency: { type: String, default: '' },
 })
 
 const { rate } = useFxRate()
@@ -50,6 +59,12 @@ const showCrc = computed(
     props.currency !== 'CRC' &&
     resolvedCrc.value != null,
 )
+
+const showNative = computed(() => {
+  const native = String(props.nativeCurrency || '').trim()
+  if (!native || native === props.currency) return false
+  return Number(props.nativeAmount) > 0
+})
 </script>
 
 <style scoped>
@@ -71,7 +86,8 @@ const showCrc = computed(
   max-width: 100%;
 }
 
-.amount-display__crc {
+.amount-display__crc,
+.amount-display__native {
   font-size: var(--font-size-kicker);
   font-weight: var(--font-weight-medium);
   color: var(--color-text-muted);
@@ -88,7 +104,8 @@ const showCrc = computed(
   letter-spacing: var(--letter-spacing-tight);
 }
 
-.amount-display--large .amount-display__crc {
+.amount-display--large .amount-display__crc,
+.amount-display--large .amount-display__native {
   font-size: var(--font-size-xs);
 }
 
@@ -98,7 +115,10 @@ const showCrc = computed(
 
 .amount-display--expense .amount-display__crc,
 .amount-display--loan .amount-display__crc,
-.amount-display--income .amount-display__crc {
+.amount-display--income .amount-display__crc,
+.amount-display--expense .amount-display__native,
+.amount-display--loan .amount-display__native,
+.amount-display--income .amount-display__native {
   color: var(--color-text-muted);
 }
 </style>

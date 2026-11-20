@@ -15,6 +15,9 @@ const envSchema = z.object({
     .transform((value) => value !== 'false'),
   /** Cache TTL for BCCR/Hacienda FX (ms). Default 1 hour. */
   FX_CACHE_TTL_MS: z.coerce.number().default(60 * 60 * 1000),
+  /** Google AI Studio / Gemini API key (optional â€” AI chat disabled if empty). */
+  GEMINI_API_KEY: z.string().optional().default(''),
+  GEMINI_MODEL: z.string().optional().default('gemini-flash-lite-latest'),
 })
 
 export const env = envSchema.parse(process.env)

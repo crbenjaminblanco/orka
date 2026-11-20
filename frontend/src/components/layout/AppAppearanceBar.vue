@@ -38,6 +38,25 @@
       </div>
     </div>
 
+    <div class="app-appearance__group">
+      <span class="app-appearance__label">{{ t('settings.amountFormat') }}</span>
+      <div class="app-appearance__chips" role="tablist" :aria-label="t('settings.amountFormat')">
+        <button
+          v-for="opt in amountFormatOptions"
+          :key="opt.value"
+          type="button"
+          role="tab"
+          class="app-appearance__chip"
+          :class="{ 'app-appearance__chip--active': amountFormat === opt.value }"
+          :aria-selected="amountFormat === opt.value"
+          @click="selectAmountFormat(opt.value)"
+        >
+          {{ t(opt.labelKey) }}
+        </button>
+      </div>
+      <p class="app-appearance__hint">{{ t('settings.amountFormatHint') }}</p>
+    </div>
+
     <CurrencyFilterBar class="app-appearance__currency" />
 
     <button
@@ -60,6 +79,7 @@ import { moonOutline, sunnyOutline } from 'ionicons/icons'
 import FlagIcon from '@/components/ui/FlagIcon.vue'
 import CurrencyFilterBar from '@/components/layout/CurrencyFilterBar.vue'
 import { useAuth } from '@/composables/useAuth'
+import { useAmountFormat } from '@/composables/useAmountFormat'
 import { useLocale } from '@/composables/useLocale'
 import { useTheme } from '@/composables/useTheme'
 import { isAuthConfigured } from '@/config/amplify'
@@ -68,6 +88,7 @@ const { t } = useI18n()
 const router = useRouter()
 const { setTheme, getTheme } = useTheme()
 const { locale, options } = useLocale()
+const { mode: amountFormat, setMode: setAmountFormatMode } = useAmountFormat()
 const { logout } = useAuth()
 
 const theme = ref('light')
@@ -76,6 +97,11 @@ const showLogout = computed(() => isAuthConfigured())
 const themeOptions = [
   { value: 'light', labelKey: 'settings.themeLight', icon: sunnyOutline },
   { value: 'dark', labelKey: 'settings.themeDark', icon: moonOutline },
+]
+
+const amountFormatOptions = [
+  { value: 'compact', labelKey: 'settings.amountFormatCompact' },
+  { value: 'full', labelKey: 'settings.amountFormatFull' },
 ]
 
 const localeOptions = computed(() =>
@@ -98,6 +124,10 @@ function selectLocale(value) {
   locale.value = value
 }
 
+function selectAmountFormat(value) {
+  setAmountFormatMode(value)
+}
+
 async function onLogout() {
   await logout()
   router.replace('/login')
@@ -118,6 +148,15 @@ async function onLogout() {
   gap: 8px 12px;
 }
 
+.app-appearance__hint {
+  flex: 1 1 100%;
+  margin: 0;
+  padding-inline-start: calc(4.5rem + 12px);
+  font-size: var(--font-size-meta);
+  color: var(--color-text-muted);
+  line-height: var(--line-height-normal);
+}
+
 .app-appearance__label {
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
@@ -134,8 +173,14 @@ async function onLogout() {
   gap: 2px;
   padding: 3px;
   border-radius: var(--radius-full);
-  background: var(--color-bg-muted);
-  border: 1px solid var(--color-border-subtle);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-primary-muted) 32%, var(--color-bg-muted)) 0%,
+      var(--color-bg-muted) 100%
+    );
+  border: 1px solid color-mix(in srgb, var(--color-primary) 10%, var(--color-border-subtle));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 35%, transparent);
 }
 
 .app-appearance__chip {
@@ -172,7 +217,9 @@ async function onLogout() {
 .app-appearance__chip--active {
   background: var(--color-bg-elevated);
   color: var(--color-primary);
-  box-shadow: var(--shadow-sm);
+  box-shadow:
+    0 4px 12px color-mix(in srgb, var(--color-primary) 10%, transparent),
+    var(--shadow-sm);
 }
 
 .app-appearance__currency {
@@ -187,15 +234,28 @@ async function onLogout() {
   appearance: none;
   align-self: flex-start;
   margin-top: 2px;
-  border: 1px solid var(--color-border);
-  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--color-expense) 22%, var(--color-border));
+  background:
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--color-expense-muted) 35%, var(--color-bg-elevated)) 0%,
+      var(--color-bg-elevated) 70%
+    );
   color: var(--color-text-secondary);
   font: inherit;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   padding: 8px 12px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
   cursor: pointer;
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.app-appearance__logout:active {
+  transform: scale(0.97);
 }
 
 .app-appearance__logout:hover {

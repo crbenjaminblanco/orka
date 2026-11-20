@@ -20,7 +20,7 @@ const props = defineProps({
     default: 'expense',
     validator: (v) => ['expense', 'income', 'loan'].includes(v),
   },
-  /** Expense category — drives a more specific icon when type is expense */
+  /** Expense category ï¿½ drives a more specific icon when type is expense */
   category: {
     type: String,
     default: null,
@@ -53,6 +53,9 @@ const badgeClass = computed(() => {
   justify-content: center;
   font-size: var(--font-size-base);
   flex-shrink: 0;
+  box-shadow:
+    0 4px 12px color-mix(in srgb, currentColor 12%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #ffffff 45%, transparent);
 }
 
 @media (min-width: 640px) {
@@ -66,16 +69,34 @@ const badgeClass = computed(() => {
 
 .icon-badge--expense {
   color: var(--color-expense);
-  background: var(--color-expense-muted);
+  background:
+    radial-gradient(
+      circle at 30% 25%,
+      color-mix(in srgb, var(--color-expense-muted) 95%, transparent),
+      var(--color-expense-muted)
+    );
+  border: 1px solid color-mix(in srgb, var(--color-expense) 14%, transparent);
 }
 
 .icon-badge--income {
   color: var(--color-income);
-  background: var(--color-income-muted);
+  background:
+    radial-gradient(
+      circle at 30% 25%,
+      color-mix(in srgb, var(--color-income-muted) 95%, transparent),
+      var(--color-income-muted)
+    );
+  border: 1px solid color-mix(in srgb, var(--color-income) 14%, transparent);
 }
 
 .icon-badge--loan {
   color: var(--color-loan);
-  background: var(--color-loan-muted);
+  background:
+    radial-gradient(
+      circle at 30% 25%,
+      color-mix(in srgb, var(--color-loan-muted) 95%, transparent),
+      var(--color-loan-muted)
+    );
+  border: 1px solid color-mix(in srgb, var(--color-loan) 14%, transparent);
 }
 </style>

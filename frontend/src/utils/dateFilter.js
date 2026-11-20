@@ -1,5 +1,8 @@
-export function getItemDate(item) {
-  return item.fecha_emision || item.fecha_pago || item.fecha_hora || null
+export function getItemDate(item, { byPayDate = false } = {}) {
+  if (byPayDate) {
+    return item?.fecha_pago || item?.fecha_emision || item?.fecha_hora || null
+  }
+  return item?.fecha_emision || item?.fecha_pago || item?.fecha_hora || null
 }
 
 export function getQuarter(month) {
@@ -187,6 +190,22 @@ export function getAnchorDate(filter) {
   }
 }
 
+/** Date to keep when switching Día/Semana/Mes/… Prefer today if it still falls in the period. */
+export function dateForGranularitySwitch(filter, nextGranularity, now = new Date()) {
+  const today = startOfDay(now)
+  const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}T00:00:00`
+  if (matchesPeriod(iso, filter)) return today
+
+  if (filter.granularity === 'week') {
+    const { start } = getISOWeekRange(filter.weekYear, filter.week)
+    const aligned = startOfDay(start)
+    aligned.setDate(aligned.getDate() + ((today.getDay() + 6) % 7))
+    return aligned
+  }
+
+  return getAnchorDate(filter)
+}
+
 export function toFilterFromDate(date, granularity) {
   const d = startOfDay(date)
   const month = d.getMonth() + 1
@@ -343,4 +362,97 @@ export function getFilterSnapshot(filter) {
     weekYear: filter.weekYear,
     quarter: filter.quarter,
   }
+}
+
+function pad2(n) {
+  return String(n).padStart(2, '0')
+}
+
+function toDayKey(date) {
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`
+}
+
+function toMonthKey(date) {
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}`
+}
+
+function eachDay(start, end) {
+  const days = []
+  const cursor = startOfDay(start)
+  const last = startOfDay(end)
+  while (cursor.getTime() <= last.getTime()) {
+    days.push(startOfDay(cursor))
+    cursor.setDate(cursor.getDate() + 1)
+  }
+  return days
+}
+
+/**
+ * X-axis buckets for a period cartesian chart.
+ * Day/week/month → one point per calendar day.
+ * Quarter/year → one point per month.
+ */
+export function getPeriodAxisBuckets(filter, locale = 'es-CR') {
+  const granularity = filter?.granularity || 'month'
+  const dayFmt = new Intl.DateTimeFormat(locale, { day: 'numeric' })
+  const weekdayFmt = new Intl.DateTimeFormat(locale, { weekday: 'short' })
+  const monthFmt = new Intl.DateTimeFormat(locale, { month: 'short' })
+
+  if (granularity === 'year') {
+    return Array.from({ length: 12 }, (_, index) => {
+      const date = startOfDay(new Date(filter.year, index, 1))
+      return { key: toMonthKey(date), label: monthFmt.format(date), date }
+    })
+  }
+
+  if (granularity === 'quarter') {
+    const startMonth = (Number(filter.quarter) - 1) * 3
+    return [0, 1, 2].map((offset) => {
+      const date = startOfDay(new Date(filter.year, startMonth + offset, 1))
+      return { key: toMonthKey(date), label: monthFmt.format(date), date }
+    })
+  }
+
+  let start
+  let end
+  if (granularity === 'week') {
+    const range = getISOWeekRange(filter.weekYear, filter.week)
+    start = range.start
+    end = range.end
+  } else if (granularity === 'day') {
+    start = startOfDay(new Date(filter.year, filter.month - 1, filter.day))
+    end = start
+  } else {
+    start = startOfDay(new Date(filter.year, filter.month - 1, 1))
+    end = startOfDay(new Date(filter.year, filter.month, 0))
+  }
+
+  return eachDay(start, end).map((date) => {
+    const weekday = weekdayFmt.format(date).replace(/\.$/, '')
+    const label =
+      granularity === 'week' || granularity === 'day'
+        ? weekday
+        : dayFmt.format(date)
+    return { key: toDayKey(date), label, date }
+  })
+}
+
+/** Map an item to the axis bucket key for the current period granularity. */
+export function itemPeriodAxisKey(item, granularity = 'month', { byPayDate = false } = {}) {
+  const date = parseLocalDate(getItemDate(item, { byPayDate }))
+  if (!date) return null
+  if (granularity === 'year' || granularity === 'quarter') return toMonthKey(date)
+  return toDayKey(date)
+}
+
+export function filterItemsByAxisKey(
+  items,
+  key,
+  granularity = 'month',
+  { byPayDate = false } = {},
+) {
+  if (!key) return items || []
+  return (items || []).filter(
+    (item) => itemPeriodAxisKey(item, granularity, { byPayDate }) === key,
+  )
 }

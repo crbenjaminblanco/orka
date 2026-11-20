@@ -1,7 +1,7 @@
 <template>
   <ion-button
     :id="triggerId"
-    :fill="showLabel ? 'outline' : 'clear'"
+    fill="clear"
     class="locale-toggle"
     :class="{ 'locale-toggle--labeled': showLabel }"
     :aria-label="t('settings.language')"
@@ -20,9 +20,11 @@
     class="toolbar-menu-popover"
     :trigger="triggerId"
     :show-backdrop="false"
+    :arrow="false"
     dismiss-on-select="true"
     side="bottom"
     alignment="end"
+    @willPresent="dismissSiblingToolbarMenus"
   >
     <ion-list lines="none" class="locale-toggle__list">
       <ion-item
@@ -64,6 +66,7 @@ import {
 import { checkmarkOutline, chevronDownOutline } from 'ionicons/icons'
 import FlagIcon from '@/components/ui/FlagIcon.vue'
 import { useLocale } from '@/composables/useLocale'
+import { dismissSiblingToolbarMenus } from '@/utils/toolbarMenuPopover'
 
 const props = defineProps({
   showLabel: { type: Boolean, default: false },
@@ -89,16 +92,16 @@ function selectLocale(value) {
 }
 
 .locale-toggle--labeled {
-  --background: var(--color-bg-elevated);
-  --background-hover: var(--color-primary-muted);
-  --background-activated: var(--color-primary-muted);
+  --background: transparent;
+  --background-hover: color-mix(in srgb, var(--color-bg-elevated) 90%, transparent);
+  --background-activated: color-mix(in srgb, var(--color-bg-elevated) 90%, transparent);
   --color: var(--color-text);
-  --border-color: var(--color-border);
-  --border-width: 1px;
+  --border-width: 0;
+  --border-color: transparent;
   --border-radius: var(--radius-full);
   --padding-start: 12px;
   --padding-end: 10px;
-  --box-shadow: var(--shadow-sm);
+  --box-shadow: none;
   min-height: var(--layout-control-height);
   height: var(--layout-control-height);
   font-weight: var(--font-weight-semibold);

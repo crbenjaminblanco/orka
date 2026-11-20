@@ -4,10 +4,8 @@
     class="loan-hub"
     :class="`loan-hub--${variant}`"
     :aria-labelledby="titleId"
-    @click="goToLoans"
+    @click="emit('open')"
   >
-    <div class="loan-hub__glow" aria-hidden="true" />
-
     <div class="loan-hub__main">
       <div class="loan-hub__copy">
         <p :id="titleId" class="loan-hub__kicker">
@@ -18,44 +16,20 @@
           />
           {{ kicker }}
         </p>
-        <p class="loan-hub__label">{{ t('charts.loan.balanceCenter') }}</p>
         <p class="loan-hub__value font-mono-amount">
-          {{ formatAmount(totalBalance, currency) }}
+          {{ formatAmountCompact(totalBalance, currency) }}
         </p>
-        <p class="loan-hub__hint">{{ hint }}</p>
       </div>
 
-      <div
-        class="loan-hub__ring"
-        role="img"
-        :aria-label="ringAria"
-      >
-        <svg class="loan-hub__svg" viewBox="0 0 120 120">
-          <circle
-            class="loan-hub__track"
-            cx="60"
-            cy="60"
-            :r="radius"
-            fill="none"
-            :stroke-width="stroke"
-          />
-          <circle
-            class="loan-hub__arc"
-            cx="60"
-            cy="60"
-            :r="radius"
-            fill="none"
-            :stroke-width="stroke"
-            stroke-linecap="round"
-            :stroke-dasharray="dash"
-            :stroke-dashoffset="0"
-            transform="rotate(-90 60 60)"
-          />
-        </svg>
-        <div class="loan-hub__ring-center">
-          <span class="loan-hub__ring-pct font-mono-amount">{{ Math.round(paidPct) }}%</span>
-          <span class="loan-hub__ring-label">{{ t('loans.hub.paid') }}</span>
-        </div>
+      <div class="loan-hub__ring">
+        <OrkaDoughnut
+          :segments="ringSegments"
+          :center-text="`${Math.round(paidPct)}%`"
+          :aria-label="ringAria"
+          :currency="currency"
+          :interactive="false"
+          cutout="74%"
+        />
       </div>
     </div>
 
@@ -102,12 +76,13 @@
 <script setup>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
 import { IonIcon } from '@ionic/vue'
 import { homeOutline, pricetagOutline, walletOutline } from 'ionicons/icons'
-import { formatAmount, formatAmountCompact } from '@/utils/format'
+import { formatAmountCompact } from '@/utils/format'
 import { buildLoanProgressChartSegments } from '@/utils/tabCharts'
 import { CURRENCY_FILTER_TOTAL } from '@/constants/currencyFilter'
+import OrkaDoughnut from '@/components/charts/OrkaDoughnut.vue'
+import { useChartPalette, withAlpha } from '@/composables/useChartPalette'
 
 const props = defineProps({
   items: { type: Array, default: () => [] },
@@ -125,16 +100,9 @@ const props = defineProps({
   },
 })
 
+const emit = defineEmits(['open'])
 const { t } = useI18n()
-const router = useRouter()
-
-function goToLoans() {
-  router.push('/tabs/loans')
-}
-
-const radius = 44
-const stroke = 8
-const circumference = 2 * Math.PI * radius
+const palette = useChartPalette()
 
 const isMortgage = computed(() => props.variant === 'mortgage')
 const isZero = computed(() => props.variant === 'zero')
@@ -155,12 +123,6 @@ const kickerIcon = computed(() => {
   if (isMortgage.value) return homeOutline
   if (isZero.value) return pricetagOutline
   return walletOutline
-})
-
-const hint = computed(() => {
-  if (isMortgage.value) return t('loans.hub.mortgageHint', { count: count.value })
-  if (isZero.value) return t('loans.hub.zeroHint', { count: count.value })
-  return t('loans.hub.hint', { count: count.value })
 })
 
 const countLabel = computed(() => {
@@ -214,9 +176,34 @@ const paidPct = computed(() => {
   return Math.min(100, (totalPaid.value / totalCredit.value) * 100)
 })
 
-const dash = computed(() => {
-  const len = (paidPct.value / 100) * circumference
-  return `${len} ${circumference - len}`
+const accentColor = computed(() => {
+  const colors = palette.value
+  if (isMortgage.value) return colors.primary
+  if (isZero.value) return colors.accent
+  return colors.loan
+})
+
+const ringSegments = computed(() => {
+  const accent = accentColor.value
+  const paid = Math.max(0, totalPaid.value)
+  const rest = Math.max(0, totalCredit.value - paid)
+  const segs = []
+  if (paid > 0) segs.push({ label: t('loans.hub.paid'), value: paid, color: accent })
+  if (rest > 0) {
+    segs.push({
+      label: t('loans.hub.remaining'),
+      value: rest,
+      color: withAlpha(accent, 0.2),
+    })
+  }
+  if (!segs.length) {
+    segs.push({
+      label: t('loans.hub.remaining'),
+      value: 1,
+      color: withAlpha(accent, 0.2),
+    })
+  }
+  return segs
 })
 </script>
 
@@ -236,27 +223,51 @@ const dash = computed(() => {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  border-radius: 18px;
-  padding: 14px 14px 12px;
+  border-radius: var(--layout-card-radius);
+  padding: var(--layout-card-padding);
   background:
+    radial-gradient(
+      ellipse 70% 65% at 100% 0%,
+      color-mix(in srgb, var(--loan-hub-accent) 20%, transparent),
+      transparent 55%
+    ),
     linear-gradient(
-      145deg,
-      color-mix(in srgb, var(--loan-hub-accent) 12%, var(--color-bg-elevated)),
-      var(--color-bg-elevated) 48%,
-      color-mix(in srgb, var(--color-accent) 6%, var(--color-bg-elevated))
+      155deg,
+      color-mix(in srgb, var(--loan-hub-accent-muted) 70%, var(--color-bg-elevated)) 0%,
+      var(--color-bg-elevated) 52%
     );
-  border: 1px solid color-mix(in srgb, var(--loan-hub-accent) 16%, var(--color-border));
+  border: 1px solid color-mix(in srgb, var(--loan-hub-accent) 18%, var(--color-border-subtle));
   box-shadow:
-    var(--shadow-sm),
-    inset 0 1px 0 color-mix(in srgb, var(--color-bg-elevated) 65%, transparent);
-  backdrop-filter: blur(12px) saturate(1.2);
-  -webkit-backdrop-filter: blur(12px) saturate(1.2);
-  animation: loan-hub-rise var(--duration-normal) var(--ease-out);
-  transition: transform var(--duration-fast) var(--ease-out);
+    0 10px 26px color-mix(in srgb, var(--loan-hub-accent) 10%, transparent),
+    var(--shadow-sm);
+  transition:
+    transform var(--duration-normal) var(--ease-out),
+    box-shadow var(--duration-normal) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.loan-hub::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 50%, transparent);
+  opacity: 0.45;
 }
 
 .loan-hub:active {
   transform: scale(0.985);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .loan-hub:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--loan-hub-accent) 30%, var(--color-border));
+    box-shadow:
+      0 16px 32px color-mix(in srgb, var(--loan-hub-accent) 14%, transparent),
+      var(--shadow-md);
+  }
 }
 
 .loan-hub--mortgage {
@@ -269,35 +280,8 @@ const dash = computed(() => {
   --loan-hub-accent-muted: var(--color-accent-muted, var(--color-primary-muted));
 }
 
-.loan-hub__glow {
-  position: absolute;
-  inset: -45% -25% auto auto;
-  width: min(55%, 12rem);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--color-accent) 22%, transparent),
-    transparent 70%
-  );
-  pointer-events: none;
-  z-index: 0;
-}
-
-.loan-hub--mortgage .loan-hub__glow {
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--color-primary) 20%, transparent),
-    transparent 70%
-  );
-}
-
-.loan-hub--zero .loan-hub__glow {
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--color-accent) 22%, transparent),
-    transparent 70%
-  );
+.loan-hub--debts {
+  --loan-hub-accent: var(--color-loan);
 }
 
 .loan-hub__main {
@@ -306,8 +290,8 @@ const dash = computed(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 10px;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
 }
 
 .loan-hub__copy {
@@ -318,8 +302,8 @@ const dash = computed(() => {
 .loan-hub__kicker {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  margin: 0 0 4px;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-1);
   font-size: var(--font-size-kicker);
   font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-wide);
@@ -339,18 +323,12 @@ const dash = computed(() => {
 }
 
 .loan-hub__value {
-  margin: 2px 0 0;
+  margin: var(--space-2) 0 0;
   font-size: var(--font-size-amount-tile);
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--letter-spacing-tight);
   color: var(--loan-hub-accent);
-  line-height: 1.05;
-}
-
-.loan-hub__hint {
-  margin: 4px 0 0;
-  font-size: var(--font-size-meta);
-  color: var(--color-text-secondary);
+  line-height: var(--line-height-tight);
 }
 
 .loan-hub__ring {
@@ -358,54 +336,7 @@ const dash = computed(() => {
   width: 4.75rem;
   flex-shrink: 0;
   aspect-ratio: 1;
-}
-
-.loan-hub__svg {
-  width: 100%;
-  height: 100%;
-}
-
-.loan-hub__track {
-  stroke: color-mix(in srgb, var(--loan-hub-accent) 12%, var(--color-bg-inset));
-}
-
-.loan-hub__arc {
-  stroke: var(--loan-hub-accent);
-  transition: stroke-dasharray var(--duration-normal) var(--ease-out);
-}
-
-.loan-hub__ring-center {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  padding: 18%;
-  box-sizing: border-box;
-  text-align: center;
-  overflow: hidden;
-}
-
-.loan-hub__ring-pct {
-  font-size: 0.6875rem;
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text);
-  line-height: 1;
-}
-
-.loan-hub__ring-label {
-  font-size: 0.5625rem;
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-  line-height: 1.05;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--loan-hub-accent) 22%, transparent));
 }
 
 .loan-hub__stats {
@@ -413,13 +344,14 @@ const dash = computed(() => {
   z-index: 1;
   list-style: none;
   margin: 0;
-  padding: 3px;
+  padding: var(--space-2);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--color-bg-muted) 55%, transparent);
-  border: 1px solid var(--color-border-subtle);
+  gap: var(--space-1);
+  border: 1px solid color-mix(in srgb, var(--loan-hub-accent) 10%, var(--color-border-subtle));
+  border-radius: calc(var(--layout-card-radius) - 6px);
+  background: color-mix(in srgb, var(--color-bg-inset) 72%, var(--color-bg-elevated));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 35%, transparent);
 }
 
 .loan-hub__stats--two {
@@ -429,16 +361,16 @@ const dash = computed(() => {
 .loan-hub__stat {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
   min-width: 0;
-  padding: 7px 8px;
-  border-radius: 10px;
-  background: transparent;
+  padding: var(--space-2) var(--space-2);
+  border-radius: var(--radius-md, 10px);
+  background: color-mix(in srgb, var(--color-bg-elevated) 78%, transparent);
   border: none;
 }
 
 .loan-hub__stat:not(:last-child) {
-  box-shadow: 1px 0 0 var(--color-border-subtle);
+  box-shadow: none;
 }
 
 .loan-hub__stat-label {
@@ -462,36 +394,21 @@ const dash = computed(() => {
   text-overflow: ellipsis;
 }
 
-@keyframes loan-hub-rise {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @media (min-width: 640px) {
   .loan-hub {
-    padding: 14px 16px 12px;
+    padding: calc(var(--layout-card-padding) + 2px) var(--layout-card-padding);
   }
 
   .loan-hub__value {
-    font-size: var(--font-size-xl);
+    font-size: var(--font-size-amount-card);
   }
 
   .loan-hub__ring {
-    width: 5.25rem;
+    width: 5.5rem;
   }
 
-  .loan-hub__ring-pct {
-    font-size: var(--font-size-xs);
-  }
-
-  .loan-hub__ring-label {
-    font-size: 0.625rem;
+  .loan-hub__ring :deep(.orka-doughnut__value) {
+    font-size: var(--font-size-body);
   }
 
   .loan-hub__stat-value {
@@ -500,10 +417,14 @@ const dash = computed(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .loan-hub,
-  .loan-hub__arc {
+  .loan-hub {
     animation: none;
     transition: none;
+  }
+
+  .loan-hub:active,
+  .loan-hub:hover {
+    transform: none;
   }
 }
 </style>

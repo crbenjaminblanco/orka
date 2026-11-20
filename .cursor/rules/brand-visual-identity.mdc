@@ -22,17 +22,20 @@ Edit `frontend/src/styles/tokens/colors.css`. Never hardcode hex in components.
 
 | Token | Role |
 |-------|------|
-| `--color-primary` | Deep ocean `#0B4F6C` |
-| `--color-accent` | Teal `#14B8A6` |
-| `--color-loan` | Ocean blue `#0369A1` (not purple) |
-| `--color-income` / `--color-expense` | Semantic money |
+| `--color-primary` | Deep ocean ink `#0A3D52` |
+| `--color-accent` | Restrained teal `#0F766E` |
+| `--color-loan` | Ocean `#0C5A7A` (not purple) |
+| `--color-income` / `--color-expense` | Muted bank-grade semantic |
+
+Surfaces: cool mist `#F4F6F7`, white elevated, hairline borders. Avoid candy teals / hot coral.
 
 Avoid: purple-on-white themes, cream+terracotta defaults, heavy glow stacks, emoji decoration.
 
 ## Typography
 
-- UI: `Sora` via `--font-family-ui`
-- Amounts: `IBM Plex Mono` + `.font-mono-amount`
+- **UI + amounts:** `Sora` via `--font-family-ui`
+- **Amounts:** same family + `.font-mono-amount` (tabular nums) — do **not** use mono for ₡
+- Kickers: uppercase + `--letter-spacing-wide`; display: `--letter-spacing-tight`
 
 ## Motion
 

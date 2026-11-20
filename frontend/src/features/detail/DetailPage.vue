@@ -36,64 +36,41 @@
           >
             {{ loanRateLabel }}
           </p>
-          <p v-if="isLoan && item.saldo_pendiente != null" class="detail-page__hero-sub">
-            {{ t('detail.installmentAmount') }}:
-            {{ formatAmount(item.monto, item.tipo_moneda) }}
+          <p v-if="isLoan && item.saldo_pendiente != null && Number(item.monto) > 0" class="detail-page__hero-sub font-mono-amount">
+            {{ formatAmountCompact(item.monto, item.tipo_moneda) }}
           </p>
 
           <div v-if="loanCreditProgress" class="detail-page__credit">
-            <div
-              class="detail-page__credit-ring"
-              role="img"
-              :aria-label="t('charts.loan.progressAria', {
-                label: heroTitle,
-                pct: Math.round(loanCreditProgress.paidPct),
-              })"
-            >
-              <svg class="detail-page__credit-svg" viewBox="0 0 120 120">
-                <circle
-                  class="detail-page__credit-track-ring"
-                  cx="60"
-                  cy="60"
-                  r="46"
-                  fill="none"
-                  stroke-width="10"
-                />
-                <circle
-                  class="detail-page__credit-arc"
-                  :class="`detail-page__credit-arc--${loanCreditProgress.tone}`"
-                  cx="60"
-                  cy="60"
-                  r="46"
-                  fill="none"
-                  stroke-width="10"
-                  stroke-linecap="round"
-                  :stroke-dasharray="loanCreditDash"
-                  transform="rotate(-90 60 60)"
-                />
-              </svg>
-              <div class="detail-page__credit-ring-center">
-                <span class="detail-page__credit-ring-pct font-mono-amount">
-                  {{ Math.round(loanCreditProgress.paidPct) }}%
-                </span>
-                <span class="detail-page__credit-ring-label">{{ t('loans.hub.paid') }}</span>
-              </div>
+            <div class="detail-page__credit-ring">
+              <OrkaDoughnut
+                :segments="loanCreditSegments"
+                :center-text="`${Math.round(loanCreditProgress.paidPct)}%`"
+                :aria-label="t('charts.loan.progressAria', {
+                  label: heroTitle,
+                  pct: Math.round(loanCreditProgress.paidPct),
+                })"
+                :currency="loanCreditProgress.currency"
+                cutout="72%"
+              />
             </div>
             <div class="detail-page__credit-copy">
               <p class="detail-page__credit-label">{{ t('detail.creditProgress') }}</p>
-              <p class="detail-page__credit-meta">
-                {{ t('charts.loan.paidOfCredit', {
-                  paid: formatAmount(loanCreditProgress.paid, loanCreditProgress.currency),
-                  credit: formatAmount(loanCreditProgress.credit, loanCreditProgress.currency),
-                }) }}
+              <p class="detail-page__credit-meta font-mono-amount">
+                {{ formatAmountCompact(loanCreditProgress.balance, loanCreditProgress.currency) }}
+                <span class="detail-page__credit-of">/</span>
+                {{ formatAmountCompact(loanCreditProgress.credit, loanCreditProgress.currency) }}
               </p>
             </div>
           </div>
 
-          <p v-if="isLoan && item.fecha_fin" class="detail-page__hero-sub">
-            {{ t('detail.lastInstallment') }}:
-            {{ formatDate(item.fecha_fin) }}
-          </p>
+          <LoanProgress
+            v-if="hasLoanInstallmentProgress"
+            class="detail-page__loan-progress"
+            variant="hero"
+            :current="item.cuota_numero"
+            :total="item.cuotas_totales"
+            :show-percent="true"
+          />
         </article>
 
         <div class="detail-page__grid">
@@ -143,8 +120,11 @@ import {
 import { arrowBackOutline } from 'ionicons/icons'
 import AmountDisplay from '@/components/ui/AmountDisplay.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
+import LoanProgress from '@/components/loan/LoanProgress.vue'
+import OrkaDoughnut from '@/components/charts/OrkaDoughnut.vue'
 import { getItemByTypeAndIndex, useFinances } from '@/composables/useFinances'
-import { formatAmount, formatDate, formatPercent, formatRecurrenceFrequency } from '@/utils/format'
+import { useChartPalette, toneColor, withAlpha } from '@/composables/useChartPalette'
+import { formatAmountCompact, formatDate, formatPercent, formatRecurrenceFrequency } from '@/utils/format'
 import { formatAccountName } from '@/utils/accounts'
 import { isExpensePriority, resolveExpenseTitle, resolveLoanTitle } from '@/utils/transactionTitle'
 import {
@@ -158,6 +138,7 @@ const route = useRoute()
 const router = useRouter()
 const { t, te } = useI18n()
 const { loadData } = useFinances()
+const palette = useChartPalette()
 
 const type = computed(() => route.params.type)
 const item = computed(() => getItemByTypeAndIndex(type.value, route.params.index))
@@ -200,11 +181,38 @@ const loanCreditProgress = computed(() => {
   return loanProgressForItem(item.value, { currencyTab: currency })
 })
 
-const loanCreditDash = computed(() => {
-  const pct = loanCreditProgress.value?.paidPct || 0
-  const circumference = 2 * Math.PI * 46
-  const len = (pct / 100) * circumference
-  return `${len} ${circumference - len}`
+const hasLoanInstallmentProgress = computed(
+  () =>
+    isLoan.value &&
+    item.value &&
+    Number.isFinite(Number(item.value.cuota_numero)) &&
+    Number.isFinite(Number(item.value.cuotas_totales)) &&
+    Number(item.value.cuotas_totales) > 0,
+)
+
+const loanCreditSegments = computed(() => {
+  const progress = loanCreditProgress.value
+  if (!progress) return []
+  const accent = toneColor(progress.tone, palette.value)
+  const segs = []
+  if (progress.paid > 0) {
+    segs.push({ label: t('loans.hub.paid'), value: progress.paid, color: accent })
+  }
+  if (progress.balance > 0) {
+    segs.push({
+      label: t('loans.hub.remaining'),
+      value: progress.balance,
+      color: withAlpha(accent, 0.2),
+    })
+  }
+  if (!segs.length) {
+    segs.push({
+      label: t('loans.hub.remaining'),
+      value: 1,
+      color: withAlpha(accent, 0.2),
+    })
+  }
+  return segs
 })
 
 const heroAmount = computed(() => {
@@ -283,6 +291,25 @@ const baseFields = computed(() => {
     })
   }
 
+  if (i.pago_unico != null) {
+    fields.push({
+      key: 'singlePay',
+      label: t('detail.singlePay'),
+      value: i.pago_unico ? t('common.yes') : t('common.no'),
+    })
+  }
+
+  if (i.dias_laborales_count != null && i.monto_dia != null) {
+    fields.push({
+      key: 'workdays',
+      label: t('detail.workdays'),
+      value: t('detail.workdaysValue', {
+        days: i.dias_laborales_count,
+        amount: formatAmountCompact(i.monto_dia, i.tipo_moneda),
+      }),
+    })
+  }
+
   fields.push({
     key: 'active',
     label: t('detail.active'),
@@ -304,20 +331,20 @@ const loanFields = computed(() => {
     fields.push({
       key: 'credit',
       label: t('detail.creditAmount'),
-      value: formatAmount(i.monto_credito, i.tipo_moneda),
+      value: formatAmountCompact(i.monto_credito, i.tipo_moneda),
     })
   }
   if (i.saldo_pendiente != null) {
     fields.push({
       key: 'balance',
       label: t('detail.outstandingBalance'),
-      value: formatAmount(i.saldo_pendiente, i.tipo_moneda),
+      value: formatAmountCompact(i.saldo_pendiente, i.tipo_moneda),
     })
   }
   fields.push({
     key: 'installment',
     label: t('detail.installmentAmount'),
-    value: formatAmount(i.monto, i.tipo_moneda),
+    value: formatAmountCompact(i.monto, i.tipo_moneda),
   })
   if (i.cuotas_totales != null) {
     fields.push({
@@ -352,6 +379,13 @@ const loanFields = computed(() => {
       key: 'lastCharge',
       label: t('detail.lastCharge'),
       value: formatDate(i.fecha_ultima_cuota),
+    })
+  }
+  if (i.fecha_limite_ultima) {
+    fields.push({
+      key: 'lastChargeDue',
+      label: t('detail.lastChargeDue'),
+      value: formatDate(i.fecha_limite_ultima),
     })
   }
   fields.push(
@@ -419,16 +453,43 @@ onMounted(loadData)
 }
 
 .detail-page__hero {
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse 90% 70% at 50% 0%,
+      color-mix(in srgb, var(--color-primary) 14%, transparent),
+      transparent 58%
+    ),
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--color-primary-muted) 45%, var(--color-bg-elevated)) 0%,
+      var(--color-bg-elevated) 55%
+    );
+  border: 1px solid color-mix(in srgb, var(--color-primary) 14%, var(--color-border));
+  border-radius: var(--layout-card-radius);
+  box-shadow:
+    0 12px 28px color-mix(in srgb, var(--color-primary) 10%, transparent),
+    var(--shadow-md);
   padding: 24px;
   margin-bottom: 16px;
   text-align: center;
 }
 
+.detail-page__hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 50%, transparent);
+  opacity: 0.5;
+}
+
 .detail-page__type {
+  position: relative;
+  z-index: 1;
   display: inline-block;
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
@@ -436,9 +497,15 @@ onMounted(loadData)
   text-transform: uppercase;
   color: var(--color-primary);
   margin-bottom: 8px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-primary-muted) 75%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 16%, transparent);
 }
 
 .detail-page__category {
+  position: relative;
+  z-index: 1;
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text);
@@ -490,57 +557,6 @@ onMounted(loadData)
   aspect-ratio: 1;
 }
 
-.detail-page__credit-svg {
-  width: 100%;
-  height: 100%;
-}
-
-.detail-page__credit-track-ring {
-  stroke: var(--color-bg-inset);
-}
-
-.detail-page__credit-arc {
-  stroke: var(--color-loan);
-  transition: stroke-dasharray var(--duration-normal) var(--ease-out);
-}
-
-.detail-page__credit-arc--mortgage {
-  stroke: var(--color-primary);
-}
-
-.detail-page__credit-arc--zero {
-  stroke: var(--color-income);
-}
-
-.detail-page__credit-arc--extra {
-  stroke: var(--color-warning);
-}
-
-.detail-page__credit-ring-center {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-}
-
-.detail-page__credit-ring-pct {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text);
-  line-height: 1;
-}
-
-.detail-page__credit-ring-label {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-}
-
 .detail-page__credit-copy {
   flex: 1;
   min-width: 0;
@@ -556,49 +572,21 @@ onMounted(loadData)
   color: var(--color-text);
 }
 
-.detail-page__credit-track {
-  height: 8px;
-  border-radius: var(--radius-full);
-  background: var(--color-bg-inset);
-  overflow: hidden;
-}
-
-.detail-page__credit-fill {
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(
-    90deg,
-    var(--color-loan),
-    color-mix(in srgb, var(--color-primary) 55%, var(--color-loan))
-  );
-  min-width: 0;
-  transition: width var(--duration-normal) var(--ease-out);
-}
-
-.detail-page__credit-fill--mortgage {
-  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
-}
-
-.detail-page__credit-fill--zero {
-  background: linear-gradient(90deg, var(--color-income), var(--color-accent));
-}
-
-.detail-page__credit-fill--extra {
-  background: linear-gradient(90deg, var(--color-loan), var(--color-warning));
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .detail-page__credit-fill,
-  .detail-page__credit-arc {
-    transition: none;
-  }
-}
-
 .detail-page__credit-meta {
   margin: 0;
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
   line-height: 1.35;
+}
+
+.detail-page__credit-of {
+  margin-inline: var(--space-1);
+  color: var(--color-text-muted);
+}
+
+.detail-page__loan-progress {
+  width: 100%;
+  margin-top: 4px;
 }
 
 .detail-page__grid {
@@ -608,15 +596,37 @@ onMounted(loadData)
 }
 
 .detail-page__section {
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--color-primary-muted) 32%, var(--color-bg-elevated)) 0%,
+      var(--color-bg-elevated) 48%
+    );
+  border: 1px solid color-mix(in srgb, var(--color-primary) 12%, var(--color-border));
+  border-radius: var(--layout-card-radius);
+  box-shadow:
+    0 8px 20px color-mix(in srgb, var(--color-primary) 7%, transparent),
+    var(--shadow-sm);
   padding: 4px 0;
   min-width: 0;
 }
 
+.detail-page__section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 45%, transparent);
+  opacity: 0.4;
+}
+
 .detail-page__section-title {
+  position: relative;
+  z-index: 1;
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-wide);
@@ -627,6 +637,8 @@ onMounted(loadData)
 }
 
 .detail-page__fields {
+  position: relative;
+  z-index: 1;
   margin: 0;
 }
 
@@ -683,18 +695,36 @@ onMounted(loadData)
     align-items: center;
     gap: 6px;
     margin: 0;
-    padding: 0;
-    border: none;
-    background: transparent;
+    padding: 8px 14px;
+    border: 1px solid color-mix(in srgb, var(--color-primary) 16%, var(--color-border-subtle));
+    border-radius: var(--radius-full);
+    background:
+      linear-gradient(
+        155deg,
+        color-mix(in srgb, var(--color-primary-muted) 55%, var(--color-bg-elevated)) 0%,
+        var(--color-bg-elevated) 70%
+      );
+    box-shadow:
+      0 6px 14px color-mix(in srgb, var(--color-primary) 8%, transparent),
+      var(--shadow-sm);
     color: var(--color-primary);
     font: inherit;
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-semibold);
     cursor: pointer;
+    transition:
+      transform var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
   }
 
   .detail-page__back:hover {
     color: var(--color-primary-hover);
+    transform: translateY(-1px);
+    border-color: color-mix(in srgb, var(--color-primary) 28%, var(--color-border));
+    box-shadow:
+      0 10px 20px color-mix(in srgb, var(--color-primary) 12%, transparent),
+      var(--shadow-md);
   }
 
   .detail-page__desktop-kicker {
@@ -715,11 +745,14 @@ onMounted(loadData)
   .detail-page__category {
     font-size: var(--font-size-xl);
   }
+}
 
+/* Two-column fields only when there is real width (mobile-first) */
+@media (min-width: 1280px) {
   .detail-page__grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
+    gap: var(--space-5);
     align-items: start;
   }
 
@@ -733,13 +766,7 @@ onMounted(loadData)
 
   .detail-page__field {
     grid-template-columns: minmax(8rem, 38%) minmax(0, 1fr);
-    padding: 14px 20px;
-  }
-}
-
-@media (min-width: 1024px) and (max-width: 1100px) {
-  .detail-page__grid {
-    grid-template-columns: 1fr;
+    padding: var(--space-3) var(--space-5);
   }
 }
 </style>

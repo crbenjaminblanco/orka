@@ -1,7 +1,7 @@
 <template>
   <ion-button
     :id="triggerId"
-    :fill="showLabel ? 'outline' : 'clear'"
+    fill="clear"
     class="currency-toggle"
     :class="{ 'currency-toggle--labeled': showLabel }"
     :aria-label="t('home.currencyFilter')"
@@ -19,9 +19,11 @@
     class="toolbar-menu-popover"
     :trigger="triggerId"
     :show-backdrop="false"
+    :arrow="false"
     dismiss-on-select="true"
     side="bottom"
     alignment="end"
+    @willPresent="dismissSiblingToolbarMenus"
   >
     <ion-list lines="none" class="currency-toggle__list">
       <ion-item
@@ -66,6 +68,7 @@ import {
   CURRENCY_FILTER_USD_ALL,
   useCurrencyFilter,
 } from '@/composables/useCurrencyFilter'
+import { dismissSiblingToolbarMenus } from '@/utils/toolbarMenuPopover'
 
 const props = defineProps({
   showLabel: { type: Boolean, default: false },
@@ -119,16 +122,16 @@ const currentLabel = computed(() => {
 }
 
 .currency-toggle--labeled {
-  --background: var(--color-bg-elevated);
-  --background-hover: var(--color-primary-muted);
-  --background-activated: var(--color-primary-muted);
+  --background: transparent;
+  --background-hover: color-mix(in srgb, var(--color-bg-elevated) 90%, transparent);
+  --background-activated: color-mix(in srgb, var(--color-bg-elevated) 90%, transparent);
   --color: var(--color-text);
-  --border-color: var(--color-border);
-  --border-width: 1px;
+  --border-width: 0;
+  --border-color: transparent;
   --border-radius: var(--radius-full);
   --padding-start: 12px;
   --padding-end: 10px;
-  --box-shadow: var(--shadow-sm);
+  --box-shadow: none;
   min-height: var(--layout-control-height);
   height: var(--layout-control-height);
   font-weight: var(--font-weight-semibold);

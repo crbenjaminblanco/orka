@@ -1,4 +1,4 @@
-﻿import { createRouter, createWebHistory } from '@ionic/vue-router'
+import { createRouter, createWebHistory } from '@ionic/vue-router'
 import TabsLayout from '@/layouts/TabsLayout.vue'
 import { isAuthConfigured } from '@/config/amplify'
 import { useAuth } from '@/composables/useAuth'
@@ -15,6 +15,13 @@ const routes = [
     component: TabsLayout,
     children: [
       { path: '', redirect: '/tabs/home' },
+      {
+        path: 'assistant',
+        redirect: (to) => ({
+          path: '/tabs/home',
+          query: { ...to.query, chat: '1' },
+        }),
+      },
       { path: 'home', component: () => import('@/features/home/HomePage.vue') },
       { path: 'income', component: () => import('@/features/income/IncomePage.vue') },
       { path: 'expenses', component: () => import('@/features/expenses/ExpensesPage.vue') },

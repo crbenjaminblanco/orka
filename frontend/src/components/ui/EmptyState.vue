@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <component
     :is="clickable ? 'button' : 'div'"
     class="empty-state"
@@ -36,6 +36,9 @@ function onClick() {
 
 <style scoped>
 .empty-state {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -44,9 +47,20 @@ function onClick() {
   padding: 40px 18px;
   margin: 4px 0 12px;
   text-align: center;
-  border: 1px dashed color-mix(in srgb, var(--color-border) 90%, transparent);
-  border-radius: 20px;
-  background: color-mix(in srgb, var(--color-bg-muted) 55%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--color-primary) 18%, var(--color-border));
+  border-radius: var(--layout-card-radius);
+  background:
+    radial-gradient(
+      ellipse 70% 60% at 50% 0%,
+      color-mix(in srgb, var(--color-primary) 10%, transparent),
+      transparent 65%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-primary-muted) 30%, var(--color-bg-muted)) 0%,
+      color-mix(in srgb, var(--color-bg-muted) 70%, transparent) 100%
+    );
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 40%, transparent);
   animation: empty-fade var(--duration-normal) var(--ease-out);
 }
 
@@ -54,12 +68,34 @@ function onClick() {
   appearance: none;
   width: 100%;
   margin: 4px 0 12px;
-  border: 1px dashed color-mix(in srgb, var(--color-primary) 28%, var(--color-border));
-  background: color-mix(in srgb, var(--color-primary-muted) 35%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--color-primary) 32%, var(--color-border));
+  background:
+    radial-gradient(
+      ellipse 70% 60% at 50% 0%,
+      color-mix(in srgb, var(--color-primary) 14%, transparent),
+      transparent 65%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-primary-muted) 45%, var(--color-bg-elevated)) 0%,
+      color-mix(in srgb, var(--color-bg-muted) 55%, transparent) 100%
+    );
   color: inherit;
   font: inherit;
   cursor: pointer;
-  border-radius: 20px;
+  border-radius: var(--layout-card-radius);
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.empty-state--clickable:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--color-primary) 42%, var(--color-border));
+  box-shadow:
+    0 10px 22px color-mix(in srgb, var(--color-primary) 10%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #ffffff 40%, transparent);
 }
 
 .empty-state--clickable:hover .empty-state__text,
@@ -73,14 +109,23 @@ function onClick() {
 }
 
 .empty-state__icon-wrap {
+  position: relative;
+  z-index: 1;
   width: 68px;
   height: 68px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--color-primary-muted);
+  background:
+    radial-gradient(
+      circle at 30% 25%,
+      color-mix(in srgb, var(--color-primary-muted) 90%, transparent),
+      color-mix(in srgb, var(--color-primary-muted) 55%, var(--color-bg-elevated))
+    );
   color: var(--color-primary);
-  box-shadow: var(--shadow-sm);
+  box-shadow:
+    0 8px 18px color-mix(in srgb, var(--color-primary) 12%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #ffffff 45%, transparent);
 }
 
 .empty-state__icon {

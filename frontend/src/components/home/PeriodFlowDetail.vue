@@ -18,8 +18,8 @@
       <div class="period-flow-detail__sheet">
         <header class="period-flow-detail__header">
           <div class="period-flow-detail__titles">
-            <h2 class="period-flow-detail__title">{{ t('home.flowDetailTitle') }}</h2>
-            <p class="period-flow-detail__subtitle">{{ t('home.flowDetailHint') }}</p>
+            <h2 class="period-flow-detail__title">{{ titleText }}</h2>
+            <p class="period-flow-detail__subtitle">{{ subtitleText }}</p>
           </div>
           <button
             type="button"
@@ -32,35 +32,61 @@
         </header>
 
         <div class="period-flow-detail__summary">
-          <span class="period-flow-detail__summary-label">{{ t('home.balance') }}</span>
-          <span
-            class="period-flow-detail__summary-value font-mono-amount"
-            :class="
-              detail.net >= 0
-                ? 'period-flow-detail__summary-value--pos'
-                : 'period-flow-detail__summary-value--neg'
-            "
-          >
-            {{ netDisplay }}
-          </span>
-          <ul class="period-flow-detail__totals">
-            <li>
-              <span class="period-flow-detail__dot period-flow-detail__dot--income" />
-              {{ t('home.income') }}
-              <span class="font-mono-amount">{{ formatAmount(detail.income, detail.displayCurrency) }}</span>
-            </li>
-            <li>
-              <span class="period-flow-detail__dot period-flow-detail__dot--expense" />
-              {{ t('home.expenses') }}
-              <span class="font-mono-amount">{{ formatAmount(detail.expense, detail.displayCurrency) }}</span>
-            </li>
-          </ul>
+          <template v-if="isLoanHub">
+            <span class="period-flow-detail__summary-label">{{ t('loans.hub.remaining') }}</span>
+            <span
+              class="period-flow-detail__summary-value period-flow-detail__summary-value--loan font-mono-amount"
+            >
+              {{ remainingDisplay }}
+            </span>
+            <ul class="period-flow-detail__totals">
+              <li>
+                <span class="period-flow-detail__dot period-flow-detail__dot--loan" />
+                {{ t('nav.loans') }}
+                <span class="font-mono-amount">{{ detail.count }}</span>
+              </li>
+            </ul>
+          </template>
+          <template v-else>
+            <span class="period-flow-detail__summary-label">{{ t('home.balance') }}</span>
+            <span
+              class="period-flow-detail__summary-value font-mono-amount"
+              :class="
+                detail.net >= 0
+                  ? 'period-flow-detail__summary-value--pos'
+                  : 'period-flow-detail__summary-value--neg'
+              "
+            >
+              {{ netDisplay }}
+            </span>
+            <ul class="period-flow-detail__totals">
+              <li>
+                <span class="period-flow-detail__dot period-flow-detail__dot--income" />
+                {{ t('home.income') }}
+                <span class="font-mono-amount">{{ formatAmountCompact(detail.income, detail.displayCurrency) }}</span>
+              </li>
+              <li>
+                <span class="period-flow-detail__dot period-flow-detail__dot--expense" />
+                {{ t('home.expenses') }}
+                <span class="font-mono-amount">{{ formatAmountCompact(detail.expense, detail.displayCurrency) }}</span>
+              </li>
+            </ul>
+          </template>
         </div>
+
+        <label v-if="showGroupToggle" class="period-flow-detail__check">
+          <input
+            v-model="groupByPayDate"
+            type="checkbox"
+            class="period-flow-detail__checkbox"
+          />
+          <span>{{ t('list.byPayDate') }}</span>
+        </label>
 
         <EmptyState
           v-if="!detail.sections.length"
           class="period-flow-detail__empty"
-          :message="emptyMessage || t('home.flowDetailEmpty')"
+          :message="emptyText"
           :icon="listOutline"
         />
 
@@ -79,7 +105,7 @@
                 class="period-flow-detail__section-total font-mono-amount"
                 :class="`period-flow-detail__section-total--${section.key}`"
               >
-                {{ formatAmount(section.total, detail.displayCurrency) }}
+                {{ formatAmountCompact(section.total, detail.displayCurrency) }}
               </span>
             </header>
 
@@ -88,17 +114,23 @@
                 <button
                   type="button"
                   class="period-flow-detail__row"
+                  :class="{ 'period-flow-detail__row--static': row.synthetic }"
+                  :disabled="row.synthetic"
                   @click.stop.prevent="openRow(row)"
                 >
                   <div class="period-flow-detail__row-main">
                     <span class="period-flow-detail__row-title">{{ row.title }}</span>
-                    <span class="period-flow-detail__row-meta">{{ accountLabel(row.account) }}</span>
                     <span
-                      v-if="showNative(row)"
-                      class="period-flow-detail__row-native font-mono-amount"
+                      v-if="row.synthetic"
+                      class="period-flow-detail__row-meta"
                     >
-                      {{ formatAmount(row.nativeAmount, row.nativeCurrency) }}
+                      {{
+                        row.syntheticKind === 'family'
+                          ? t('home.flowDetailFamilyMeta')
+                          : t('home.flowDetailTopUpMeta')
+                      }}
                     </span>
+                    <span v-else class="period-flow-detail__row-meta">{{ accountLabel(row.account) }}</span>
                   </div>
                   <div class="period-flow-detail__row-end">
                     <AmountDisplay
@@ -107,8 +139,11 @@
                       :type="amountType(row)"
                       :crc-amount="row.crcAmount"
                       :show-crc-equivalent="false"
+                      :native-amount="showNative(row) ? row.nativeAmount : null"
+                      :native-currency="showNative(row) ? row.nativeCurrency : ''"
                     />
                     <ion-icon
+                      v-if="!row.synthetic"
                       class="period-flow-detail__row-chevron"
                       :icon="chevronForwardOutline"
                       aria-hidden="true"
@@ -125,7 +160,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { IonContent, IonIcon, IonModal } from '@ionic/vue'
@@ -134,10 +169,12 @@ import AmountDisplay from '@/components/ui/AmountDisplay.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import { formatAccountName } from '@/utils/accounts'
 import { CURRENCY_FILTER_TOTAL } from '@/constants/currencyFilter'
-import { formatAmount, formatAmountCompact } from '@/utils/format'
-import { buildFlowDetailSections } from '@/utils/homeCharts'
+import { MD_MQ } from '@/constants/breakpoints'
+import { formatAmountCompact } from '@/utils/format'
+import { buildFlowDetailSections, buildLoanHubDetail } from '@/utils/homeCharts'
+import { collapseScheduledPayItems } from '@/utils/listOrganize'
 
-const DESKTOP_MQ = '(min-width: 768px)'
+const DESKTOP_MQ = MD_MQ
 
 const props = defineProps({
   isOpen: { type: Boolean, default: false },
@@ -146,12 +183,29 @@ const props = defineProps({
   loans: { type: Array, default: () => [] },
   currencyTab: { type: String, default: CURRENCY_FILTER_TOTAL },
   emptyMessage: { type: String, default: '' },
+  title: { type: String, default: '' },
+  subtitle: { type: String, default: '' },
+  /** Lifestyle netting: shortfall from rental cash flow (matches BudgetPulse). */
+  propertyDeficit: { type: Number, default: 0 },
+  propertyDeficitTitle: { type: String, default: '' },
+  /** Lifestyle netting: daughter / family group pulled out of must/need/want. */
+  familyOutflow: { type: Number, default: 0 },
+  familyOutflowTitle: { type: String, default: '' },
+  /** flow = entra/sale · loans = remaining balances for a hub card */
+  layout: {
+    type: String,
+    default: 'flow',
+    validator: (v) => ['flow', 'loans'].includes(v),
+  },
 })
 
 const emit = defineEmits(['update:isOpen'])
 
 const { t } = useI18n()
 const router = useRouter()
+
+const titleText = computed(() => props.title || t('home.flowDetailTitle'))
+const subtitleText = computed(() => props.subtitle || t('home.flowDetailHint'))
 
 /** Navigate after the sheet finishes dismissing (Ionic otherwise drops the route). */
 const pendingPath = ref(null)
@@ -172,7 +226,7 @@ onMounted(() => {
   mediaQuery.addEventListener('change', syncDesktop)
 })
 
-onUnmounted(() => {
+onBeforeUnmount(() => {
   mediaQuery?.removeEventListener('change', syncDesktop)
 })
 
@@ -181,13 +235,39 @@ const isSheet = computed(() => !isDesktop.value)
 const sheetBreakpoints = computed(() => (isSheet.value ? [0, 0.55, 0.92, 1] : undefined))
 const sheetInitial = computed(() => (isSheet.value ? 0.92 : undefined))
 
+const isLoanHub = computed(() => props.layout === 'loans')
+const emptyText = computed(
+  () => props.emptyMessage || (isLoanHub.value ? t('home.flowDetailEmptyLoans') : t('home.flowDetailEmpty')),
+)
+
+const groupByPayDate = ref(true)
+const showGroupToggle = computed(
+  () => !isLoanHub.value && (props.expenses?.length > 0 || props.loans?.length > 0),
+)
+const groupedExpenses = computed(() =>
+  groupByPayDate.value ? collapseScheduledPayItems(props.expenses) : props.expenses,
+)
+
 const detail = computed(() =>
-  buildFlowDetailSections({
-    expenses: props.expenses,
-    income: props.income,
-    loans: props.loans,
-    currencyTab: props.currencyTab,
-  }),
+  isLoanHub.value
+    ? buildLoanHubDetail({
+        loans: props.loans,
+        currencyTab: props.currencyTab,
+      })
+    : buildFlowDetailSections({
+        expenses: groupedExpenses.value,
+        income: props.income,
+        loans: props.loans,
+        currencyTab: props.currencyTab,
+        propertyDeficit: props.propertyDeficit,
+        propertyDeficitTitle: props.propertyDeficitTitle,
+        familyOutflow: props.familyOutflow,
+        familyOutflowTitle: props.familyOutflowTitle,
+      }),
+)
+
+const remainingDisplay = computed(() =>
+  formatAmountCompact(detail.value.remaining ?? 0, detail.value.displayCurrency),
 )
 
 const netDisplay = computed(() => {
@@ -197,12 +277,13 @@ const netDisplay = computed(() => {
 
 function sectionLabel(key) {
   if (key === 'income') return t('home.income')
+  if (key === 'loan') return t('nav.loans')
   return t('home.expenses')
 }
 
 function amountType(row) {
   if (row?.titleType === 'income' || row?.routeType === 'income') return 'income'
-  // Debt installments stay visually as expenses in the movements list
+  if (isLoanHub.value) return 'loan'
   return 'expense'
 }
 
@@ -214,7 +295,7 @@ function showNative(row) {
   return (
     detail.value.combined &&
     row.nativeCurrency &&
-    row.nativeCurrency !== 'CRC' &&
+    row.nativeCurrency !== detail.value.displayCurrency &&
     row.nativeAmount > 0
   )
 }
@@ -328,8 +409,8 @@ function onDidDismiss() {
   color: var(--color-income);
 }
 
-.period-flow-detail__summary-value--neg {
-  color: var(--color-expense);
+.period-flow-detail__summary-value--loan {
+  color: var(--color-loan);
 }
 
 .period-flow-detail__totals {
@@ -444,6 +525,14 @@ function onDidDismiss() {
   background: color-mix(in srgb, var(--color-primary-muted) 45%, var(--color-bg-muted));
 }
 
+.period-flow-detail__row--static {
+  cursor: default;
+}
+
+.period-flow-detail__row--static:active {
+  background: transparent;
+}
+
 .period-flow-detail__row-end {
   display: flex;
   align-items: center;
@@ -474,10 +563,33 @@ function onDidDismiss() {
   white-space: nowrap;
 }
 
-.period-flow-detail__row-meta,
-.period-flow-detail__row-native {
+.period-flow-detail__row-meta {
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
+}
+
+.period-flow-detail__check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--layout-touch-target);
+  padding: 0 12px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-elevated);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.period-flow-detail__checkbox {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex-shrink: 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
 }
 
 .period-flow-detail__empty {

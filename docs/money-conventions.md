@@ -21,11 +21,12 @@ Montos grandes (CRC hipoteca ~₡87M, saldos de préstamo, etc.) se manejan igua
 
 | Contexto | Helper | Ejemplo |
 |----------|--------|---------|
-| Montos en UI (listas, detalle, balances, chips) | `formatAmount(amount, currency)` | `₡ 87 000 000,00` |
-| Alias histórico (mismo resultado) | `formatAmountCompact` | igual que `formatAmount` |
-| Cálculos en UI (raro) | `roundMoney(n)` | igual que backend |
+| Montos completos (detalle, formularios) | `formatAmount(amount, currency)` | `₡ 87 000 000,00` |
+| Montos en UI densa (respeta preferencia) | `formatAmountCompact(amount, currency)` | completo **o** `₡ 87M` / `₡ 12.5K` |
+| Forzar abreviado | `formatAmountAbbreviated(amount, currency)` | `₡ 87M` |
 
-- UI principal: componente `AmountDisplay` (usa `formatAmount` + `font-mono-amount`).
+Preferencia en **Configuración → Montos** (`full` \| `compact`), guardada en `localStorage` (`amountFormat`). `AmountDisplay` y los gráficos usan `formatAmountCompact`.
+
 - Montos en **USD**: el API calcula `monto_crc` / `total_crc` / `balanceCombinedCrc` con la tasa **venta** BCCR (`backend/src/lib/fxConvert.js`, fuente Hacienda). El frontend solo muestra esos campos.
 - Gráfico de flujo: pestaña **Total CRC** usa `balanceCombinedCrc` del periodo.
 - Endpoint opcional: `GET /api/v1/fx/usd-crc`.

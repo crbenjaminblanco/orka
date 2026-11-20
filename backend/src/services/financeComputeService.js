@@ -2,8 +2,8 @@ import { getFinanceBundle, getSalaryProfile } from './financeService.js'
 import { parsePeriodFilterQuery } from '../lib/parseFilterQuery.js'
 import { expandRecurringForPeriod, buildBalanceByCurrency } from '../lib/recurring.js'
 import { calculateSalary, buildSalaryIncomeForFilter } from '../lib/salary.js'
-import { enrichLoans } from '../lib/loanCompute.js'
-import { getAnchorDate } from '../lib/dateFilter.js'
+import { enrichLoan } from '../lib/loanCompute.js'
+import { getAnchorDate, getItemDate, parseLocalDate } from '../lib/dateFilter.js'
 import { getUsdCrcRate } from './fxService.js'
 import {
   buildCombinedCrcBalance,
@@ -40,12 +40,14 @@ export async function getFinancePeriod(query) {
   const fx = await resolveFx()
 
   const expenses = enrichItemsWithCrc(
-    expandRecurringForPeriod(bundle.expenses, filter),
+    expandRecurringForPeriod(bundle.expenses, filter, { accounts: bundle.accounts }),
     fx,
   )
-  const rawLoans = expandRecurringForPeriod(bundle.loans, filter)
+  const rawLoans = expandRecurringForPeriod(bundle.loans, filter, {
+    accounts: bundle.accounts,
+  })
   let income = enrichItemsWithCrc(
-    expandRecurringForPeriod(bundle.income, filter),
+    expandRecurringForPeriod(bundle.income, filter, { accounts: bundle.accounts }),
     fx,
   )
 
@@ -56,8 +58,15 @@ export async function getFinancePeriod(query) {
     income = [...income, ...enrichItemsWithCrc(salaryIncome, fx)]
   }
 
-  // Cuota/saldo as of the period being viewed (not always "today")
-  const loans = enrichItemsWithCrc(enrichLoans(rawLoans, getAnchorDate(filter)), fx)
+  // Manual loans: cuota/saldo as of the occurrence. auto_pago uses today.
+  const periodAnchor = getAnchorDate(filter)
+  const loans = enrichItemsWithCrc(
+    rawLoans.map((loan) => {
+      const occDate = parseLocalDate(getItemDate(loan)) || periodAnchor
+      return enrichLoan(loan, occDate)
+    }),
+    fx,
+  )
 
   const balanceByCurrency = attachCrcToBalances(
     buildBalanceByCurrency(expenses, income, loans),
@@ -77,5 +86,6 @@ export async function getFinancePeriod(query) {
     expenses,
     income,
     loans,
+    propiedades: bundle.propiedades,
   }
 }

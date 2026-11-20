@@ -10,6 +10,7 @@ const server = app.listen(env.PORT, () => {
   console.log(`  GET /api/v1/finance`)
   console.log(`  GET /api/v1/fx/usd-crc`)
   console.log(`  GET /api/v1/salary/aguinaldo/docs`)
+  console.log(`  POST /api/v1/ai/chat`)
 })
 
 function shutdown(signal) {

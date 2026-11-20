@@ -33,12 +33,12 @@ const CATEGORY_MAP = {
   'Wellness, beauty': { group: 'wellness', key: 'wellness', icon: sparklesOutline },
   'Active sport, fitness': { group: 'wellness', key: 'fitness', icon: barbellOutline },
   Insurances: { group: 'protection', key: 'insurance', icon: shieldOutline },
-  'Child Support': { group: 'protection', key: 'childSupport', icon: peopleOutline },
+  'Child Support': { group: 'family', key: 'childSupport', icon: peopleOutline },
   'Books, audio, subscriptions': { group: 'subscriptions', key: 'audio', icon: musicalNotesOutline },
   'TV, Streaming': { group: 'subscriptions', key: 'streaming', icon: tvOutline },
   'Software, apps, games': { group: 'subscriptions', key: 'software', icon: phonePortraitOutline },
   Servicios: { group: 'lifestyle', key: 'services', icon: constructOutline },
-  Family: { group: 'lifestyle', key: 'family', icon: heartOutline },
+  Family: { group: 'family', key: 'family', icon: heartOutline },
 }
 
 const PRIORITY_META = {

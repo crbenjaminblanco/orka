@@ -24,6 +24,11 @@ ion-content {
   --background: transparent;
 }
 
+/* Mobile: keep scroll clear of the absolute bottom tab dock */
+ion-tabs.tabs-shell ion-content {
+  --padding-bottom: var(--layout-tab-dock-clearance);
+}
+
 ion-content::part(scroll) {
   width: 100%;
 }
@@ -42,12 +47,7 @@ ion-content::part(scroll) {
 }
 
 .page-container {
-  padding-bottom: 8px;
-}
-
-/* Detail / error / pages without footer — clear the floating dock */
-ion-content > .page-container:last-child {
-  padding-bottom: var(--layout-tab-dock-clearance);
+  padding-bottom: var(--space-4);
 }
 
 .page-container--narrow {
@@ -63,13 +63,11 @@ ion-content > .page-container:last-child {
 }
 
 @media (min-width: 1024px) {
-  .page-container {
-    padding-bottom: calc(
-      var(--layout-page-padding-bottom) + env(safe-area-inset-bottom, 0px)
-    );
+  ion-tabs.tabs-shell ion-content {
+    --padding-bottom: 0;
   }
 
-  ion-content > .page-container:last-child {
+  .page-container {
     padding-bottom: calc(
       var(--layout-page-padding-bottom) + env(safe-area-inset-bottom, 0px)
     );
@@ -102,7 +100,7 @@ ion-content > .page-container:last-child {
   }
 }
 
-/* ── Desktop: top app bar only sticky; period scrolls with page ── */
+/* ── Desktop web shell (≥1024): top nav; period scrolls with page ── */
 @media (min-width: 1024px) {
   ion-tabs.tabs-shell {
     display: flex;
@@ -118,6 +116,7 @@ ion-content > .page-container:last-child {
 
   ion-tabs.tabs-shell ion-tab-bar.tab-bar {
     order: -1;
+    position: -webkit-sticky;
     position: sticky;
     top: 0;
     z-index: 100;
@@ -125,17 +124,23 @@ ion-content > .page-container:last-child {
     justify-content: center;
     align-items: center;
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     height: var(--layout-header-height);
     min-height: var(--layout-header-height);
     max-height: var(--layout-header-height);
     padding: 0;
     --padding-start: 0;
     --padding-end: 0;
+    --background: var(--color-bg-elevated);
     border-top: none;
-    border-bottom: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border-subtle);
     box-sizing: border-box;
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    background: var(--color-bg-elevated) !important;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--color-bg-elevated) 80%, transparent);
+    overflow: visible;
   }
 
   ion-tabs.tabs-shell ion-tab-button {
@@ -145,18 +150,33 @@ ion-content > .page-container:last-child {
     height: var(--layout-control-height);
     min-height: var(--layout-control-height);
     max-height: var(--layout-control-height);
-    padding-inline: 14px;
-    margin: 0;
+    padding-inline: var(--space-4);
+    margin: 0 2px;
     border-radius: var(--radius-full);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-medium);
+    letter-spacing: var(--letter-spacing-tight);
     transition:
       background var(--duration-fast) var(--ease-out),
-      color var(--duration-fast) var(--ease-out);
+      color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
+  }
+
+  ion-tabs.tabs-shell ion-tab-button:hover {
+    --color: var(--color-text);
+    background: color-mix(in srgb, var(--color-bg-muted) 80%, transparent);
+    color: var(--color-text);
   }
 
   ion-tabs.tabs-shell ion-tab-button.tab-selected {
-    background: var(--color-primary-muted);
+    background: color-mix(in srgb, var(--color-primary-muted) 88%, var(--color-bg-elevated));
+    color: var(--color-primary);
+    font-weight: var(--font-weight-semibold);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 18%, transparent);
+  }
+
+  ion-tabs.tabs-shell ion-tab-button.tab-selected:hover {
+    background: color-mix(in srgb, var(--color-primary-muted) 95%, var(--color-bg-elevated));
     color: var(--color-primary);
   }
 

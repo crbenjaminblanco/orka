@@ -4,6 +4,7 @@
     :class="{
       'account-card--inactive': !account.activo,
       [`account-card--${tipo}`]: true,
+      [`account-card--color-${cardColor}`]: Boolean(cardColor),
     }"
   >
     <div class="account-card__face">
@@ -31,6 +32,12 @@
               {{ formatBillingDayValue(account.fecha_pago) }}
             </span>
           </div>
+          <div class="account-card__stat">
+            <span class="account-card__label">{{ t('accounts.dueShort') }}</span>
+            <span class="account-card__value font-mono-amount">
+              {{ formatBillingDayValue(account.fecha_limite) }}
+            </span>
+          </div>
         </template>
         <p v-else class="account-card__cash-note">{{ t('accounts.noBillingCycle') }}</p>
       </footer>
@@ -53,7 +60,14 @@ const props = defineProps({
 
 const { t } = useI18n()
 
+const CARD_COLORS = new Set(['rojo'])
+
 const tipo = computed(() => resolveAccountTipo(props.account))
+
+const cardColor = computed(() => {
+  const raw = String(props.account?.color || '').trim().toLowerCase()
+  return CARD_COLORS.has(raw) ? raw : ''
+})
 
 const displayName = computed(() => formatAccountName(props.account.nombre, t))
 
@@ -69,7 +83,7 @@ const kindLabel = computed(() => {
   box-sizing: border-box;
   width: 100%;
   min-height: 5.25rem;
-  border-radius: 18px;
+  border-radius: var(--layout-card-radius);
   overflow: hidden;
   border: 1px solid transparent;
   box-shadow:
@@ -95,7 +109,7 @@ const kindLabel = computed(() => {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-2);
   box-sizing: border-box;
   min-height: 5.25rem;
   padding: 12px 14px;
@@ -121,6 +135,18 @@ const kindLabel = computed(() => {
   background: linear-gradient(145deg, #cbd5e1 0%, #94a3b8 55%, #64748b 100%);
 }
 
+/* BAC debit — red card */
+.account-card--color-rojo .account-card__face {
+  background:
+    radial-gradient(ellipse 80% 70% at 100% 0%, rgb(252 165 165 / 0.28), transparent 55%),
+    linear-gradient(135deg, #c81e1e 0%, #9f1239 48%, #7f1d1d 100%);
+  border: 1px solid color-mix(in srgb, #fecaca 22%, transparent);
+}
+
+.account-card--color-rojo .account-card__chip {
+  background: linear-gradient(145deg, #f0d78c 0%, #c9a227 55%, #a68516 100%);
+}
+
 /* Cash / wallet — light surface */
 .account-card--efectivo .account-card__face {
   color: var(--color-text);
@@ -137,7 +163,7 @@ const kindLabel = computed(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-2);
   min-height: 0;
 }
 
@@ -186,7 +212,7 @@ const kindLabel = computed(() => {
   display: flex;
   align-items: flex-end;
   justify-content: flex-start;
-  gap: 20px;
+  gap: 12px;
   min-height: 0;
 }
 
@@ -206,7 +232,7 @@ const kindLabel = computed(() => {
 }
 
 .account-card__value {
-  font-size: var(--font-size-title);
+  font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--letter-spacing-tight);
   line-height: 1;
@@ -228,7 +254,7 @@ const kindLabel = computed(() => {
     flex-direction: row;
     flex-wrap: nowrap;
     align-items: center;
-    column-gap: 16px;
+    column-gap: var(--space-4);
     row-gap: 0;
     padding: 12px 16px;
   }

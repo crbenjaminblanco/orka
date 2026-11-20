@@ -22,7 +22,7 @@
 
 <script setup>
 import { computed } from 'vue'
-import { formatAmount } from '@/utils/format'
+import { formatAmountCompact } from '@/utils/format'
 
 const props = defineProps({
   label: { type: String, required: true },
@@ -35,7 +35,7 @@ const props = defineProps({
 })
 
 const formatted = computed(() => {
-  const amount = formatAmount(Math.abs(props.value), 'CRC')
+  const amount = formatAmountCompact(Math.abs(props.value), 'CRC')
   if (props.deduction && props.value > 0) return `-${amount}`
   if (props.credit && props.value > 0) return `+${amount}`
   return amount
@@ -57,10 +57,17 @@ const formatted = computed(() => {
 }
 
 .salary-result-row--highlight {
-  background: var(--color-primary-muted);
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-primary-muted) 75%, transparent),
+      color-mix(in srgb, var(--color-primary-muted) 35%, transparent)
+    );
   margin-inline: -16px;
   padding-inline: 16px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 12%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 35%, transparent);
 }
 
 .salary-result-row__label {

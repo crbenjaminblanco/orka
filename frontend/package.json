@@ -19,12 +19,15 @@
     "@ionic/vue": "^8.8.17",
     "@ionic/vue-router": "^8.8.17",
     "@tailwindcss/vite": "^4.3.3",
+    "aws-amplify": "^6.15.5",
+    "chart.js": "^4.5.1",
     "ionicons": "^8.1.0",
+    "pinia": "^4.0.2",
     "tailwindcss": "^4.3.3",
     "vue": "^3.5.40",
+    "vue-chartjs": "^5.3.4",
     "vue-i18n": "^11.4.8",
-    "vue-router": "^4.6.4",
-    "aws-amplify": "^6.15.5"
+    "vue-router": "^4.6.4"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.8",

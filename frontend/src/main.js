@@ -1,8 +1,10 @@
-﻿import { createApp } from 'vue'
+import { createApp } from 'vue'
+import { createPinia } from 'pinia'
 import App from './App.vue'
 import router from './router'
 import { i18n } from './i18n'
 import { useTheme } from './composables/useTheme'
+import { initAmountFormat } from './composables/useAmountFormat'
 import { configureAmplify } from './config/amplify'
 import { setAccessTokenProvider } from './services/financeApi'
 import { useAuth } from './composables/useAuth'
@@ -27,12 +29,17 @@ configureAmplify()
 
 const { initTheme } = useTheme()
 initTheme()
+initAmountFormat()
 
 const { getAccessToken, initAuth } = useAuth()
 setAccessTokenProvider(() => getAccessToken())
 
 const app = createApp(App)
-  .use(IonicVue)
+  .use(createPinia())
+  .use(IonicVue, {
+    animated: true,
+    rippleEffect: false,
+  })
   .use(router)
   .use(i18n)
 

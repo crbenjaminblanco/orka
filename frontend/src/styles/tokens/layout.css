@@ -1,59 +1,90 @@
 :root {
   /* Page layout — mobile first; shared shell on desktop */
-  --layout-page-padding-x: 16px;
-  --layout-page-padding-bottom: 28px;
+
+  /* 4px rhythm */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+
+  --layout-page-padding-x: var(--space-4);
+  --layout-page-padding-bottom: var(--space-6);
   --layout-content-max: 100%;
   --layout-content-narrow: 28rem;
   --layout-content-medium: 40rem;
   /* Desktop content + header align to this max width */
   --layout-shell-max: 72rem;
   --layout-content-rail: var(--layout-shell-max);
-  --layout-gap: 12px;
-  --layout-section-gap: 24px;
+
+  /* Stacks: within a card / between sibling blocks / between sections */
+  --layout-gap: var(--space-2);
+  --layout-stack: var(--space-3);
+  --layout-section-gap: var(--space-4);
+  --layout-card-padding: var(--space-3);
+  --layout-card-radius: 16px;
 
   /* Shared heights / sizes (align rows & controls) */
   --layout-touch-target: 44px;
   --layout-header-height: 56px;
-  --layout-tab-dock-height: 62px;
-  --layout-tab-dock-inset: 12px;
-  /* Floating dock clearance: bar + gap above + offset from screen edge + safe area */
-  --layout-tab-dock-offset: 10px;
-  --layout-tab-dock-gap: 14px;
+  --layout-tab-dock-height: 56px;
+  --layout-tab-dock-inset: 0px;
+  --layout-tab-dock-radius: 0px;
+  --layout-tab-pill-radius: 12px;
+  /* Full-bleed dock: bar height + safe area (Safari-reliable) */
+  --layout-tab-dock-offset: 0px;
+  --layout-tab-dock-gap: var(--space-5);
   --layout-tab-dock-clearance: calc(
     var(--layout-tab-dock-height) +
-      var(--layout-tab-dock-offset) +
       var(--layout-tab-dock-gap) +
       env(safe-area-inset-bottom, 0px)
   );
   --layout-control-height: 40px;
-  --layout-row-height: 68px;
-  --layout-card-padding: 16px;
-  --layout-icon-size: 44px;
-  --layout-meta-min-height: 58px;
+  --layout-row-height: 64px;
+  --layout-icon-size: 40px;
+  --layout-meta-min-height: 52px;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --layout-gap: var(--space-3);
+    --layout-stack: var(--space-4);
+    --layout-section-gap: var(--space-5);
+    --layout-card-padding: var(--space-4);
+    --layout-card-radius: 18px;
+    --layout-tab-dock-height: 58px;
+    --layout-row-height: 68px;
+    --layout-icon-size: 44px;
+  }
 }
 
 @media (min-width: 768px) {
   :root {
-    --layout-page-padding-x: 24px;
-    --layout-gap: 14px;
+    --layout-page-padding-x: var(--space-6);
+    --layout-gap: var(--space-3);
   }
 }
 
 @media (min-width: 1024px) {
   :root {
-    --layout-page-padding-x: 32px;
+    --layout-page-padding-x: var(--space-7);
     --layout-page-padding-bottom: 56px;
-    --layout-section-gap: 32px;
-    --layout-gap: 16px;
+    --layout-section-gap: var(--space-7);
+    --layout-gap: var(--space-4);
+    --layout-stack: var(--space-5);
+    --layout-card-padding: var(--space-4);
+    --layout-card-radius: 20px;
     --layout-header-height: 72px;
     --layout-row-height: 68px;
-    --layout-card-padding: 16px;
   }
 }
 
 @media (min-width: 1440px) {
   :root {
-    --layout-page-padding-x: 40px;
+    --layout-page-padding-x: var(--space-8);
     --layout-shell-max: 80rem;
   }
 }

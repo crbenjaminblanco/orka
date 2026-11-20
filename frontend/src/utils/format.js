@@ -1,3 +1,5 @@
+import { amountFormatMode } from './amountFormatStore.js'
+
 const currencyFormatters = {
   USD: new Intl.NumberFormat('es-CR', {
     style: 'currency',
@@ -38,6 +40,45 @@ function spaceColonSign(value) {
   return String(value).replace(/₡(?!\s)/g, '₡ ')
 }
 
+function currencyPrefix(currency) {
+  if (currency === 'CRC') return '₡ '
+  if (currency === 'USD') return '$'
+  if (currency === 'EUR') return '€'
+  return `${currency} `
+}
+
+function trimCompactDigits(value, maxFractionDigits) {
+  const digits = Math.max(0, Number(maxFractionDigits) || 0)
+  if (digits === 0) return String(Math.round(value))
+  return value.toFixed(digits).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '')
+}
+
+/**
+ * Abbreviated money for dense UI: K (≥1 000) / M (≥1 000 000).
+ * Small amounts stay full precision.
+ */
+export function formatAmountAbbreviated(amount, currency) {
+  const n = Number(amount)
+  const value = Number.isFinite(n) ? n : 0
+  const abs = Math.abs(value)
+  const sign = value < 0 ? '-' : ''
+  const prefix = currencyPrefix(currency)
+
+  if (abs >= 1_000_000) {
+    const scaled = abs / 1_000_000
+    const digits = scaled >= 100 ? 0 : scaled >= 10 ? 1 : 2
+    return `${sign}${prefix}${trimCompactDigits(scaled, digits)}M`
+  }
+
+  if (abs >= 1_000) {
+    const scaled = abs / 1_000
+    const digits = scaled >= 100 ? 0 : scaled >= 10 ? 1 : 2
+    return `${sign}${prefix}${trimCompactDigits(scaled, digits)}K`
+  }
+
+  return formatAmount(value, currency)
+}
+
 /** Full money display. Always 2 fraction digits. */
 export function formatAmount(amount, currency) {
   const formatter = currencyFormatters[currency]
@@ -53,10 +94,13 @@ export function formatAmount(amount, currency) {
 }
 
 /**
- * Same as formatAmount — full values only (no k / M / mil).
- * Kept as a named export so existing call sites stay stable.
+ * Preferencia de UI (`amountFormatMode`): `full` | `compact` (K / M).
+ * Lee el ref en render para que los templates reaccionen al cambio.
  */
 export function formatAmountCompact(amount, currency) {
+  if (amountFormatMode.value === 'compact') {
+    return formatAmountAbbreviated(amount, currency)
+  }
   return formatAmount(amount, currency)
 }
 
@@ -140,9 +184,7 @@ export function formatRecurrenceFrequency(frequency, t, interval = 1) {
 
 export function resolveChipVariant(label = '') {
   const value = label.toLowerCase()
-  if (value.includes('fuerteventura')) return 'property'
-  if (value.includes('avalon')) return 'account'
-  if (value.includes('zarcero')) return 'location'
+  if (value.includes('fuerteventura') || value.includes('zarcero')) return 'property'
   if (value.includes('ella')) return 'account'
   if (value.includes('hipoteca')) return 'property'
   if (value.includes('extrafinanciamiento')) return 'credit'

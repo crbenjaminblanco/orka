@@ -80,25 +80,41 @@ const accountGroups = computed(() => {
 .accounts-panel {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--layout-stack);
   width: 100%;
 }
 
 .accounts-panel__group {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-2);
   min-width: 0;
 }
 
 .accounts-panel__heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   margin: 0;
-  padding-inline: 2px;
-  font-size: var(--font-size-xs);
+  padding-inline: var(--space-1);
+  font-size: var(--font-size-kicker);
   font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-wide);
   text-transform: uppercase;
   color: var(--color-text-muted);
+}
+
+.accounts-panel__heading::before {
+  content: '';
+  width: 10px;
+  height: 2px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(
+    90deg,
+    var(--color-primary),
+    color-mix(in srgb, var(--color-accent) 70%, transparent)
+  );
+  flex-shrink: 0;
 }
 
 .accounts-panel__grid {
@@ -110,7 +126,7 @@ const accountGroups = computed(() => {
 
 @media (min-width: 1024px) {
   .accounts-panel {
-    gap: 22px;
+    gap: var(--layout-section-gap);
   }
 
   .accounts-panel__grid {

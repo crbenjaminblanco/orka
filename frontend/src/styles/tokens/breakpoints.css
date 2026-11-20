@@ -1,0 +1,17 @@
+/**
+ * Breakpoints (mobile-first)
+ *
+ * sm   640px  — multi-column content
+ * md   768px  — denser content / some sheets → cards
+ * lg  1024px  — desktop web shell → top nav (below = app bottom dock)
+ * xl  1280px  — wider content layouts
+ * 2xl 1536px  — extra-wide content
+ */
+
+:root {
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+}

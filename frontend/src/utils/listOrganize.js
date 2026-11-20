@@ -1,7 +1,9 @@
-import { getDateKey, formatDateHeader } from '@/utils/format'
+import { getDateKey, formatDateHeader, roundMoney } from '@/utils/format'
 import { resolveCategoryMeta, categoryGroupLabelKey, categoryLabelKey } from '@/utils/expenseTaxonomy'
 import { isExpensePriority, resolveTransactionTitle } from '@/utils/transactionTitle'
 import { formatAccountName } from '@/utils/accounts'
+import { CURRENCY_FILTER_TOTAL } from '@/constants/currencyFilter'
+import { amountForCurrencyTab } from '@/utils/tabCharts'
 
 export const SORT_KEYS = {
   expense: ['date', 'amount', 'name', 'priority'],
@@ -29,16 +31,80 @@ function itemName(item, type) {
   return String(resolveTransactionTitle(item, type) || '').toLowerCase()
 }
 
-function compareItems(a, b, sortKey, type, dir) {
+function listDate(item, byPayDate) {
+  if (byPayDate) return item?.fecha_pago || item?.fecha_emision || ''
+  return item?.fecha_emision || item?.fecha_pago || ''
+}
+
+export function isScheduledPayItem(item) {
+  return Array.isArray(item?.dias_pago) && item.dias_pago.length >= 2
+}
+
+function mergeScheduledPayGroup(group) {
+  const first = group[0]
+  const pay = first.fecha_pago || first.fecha_emision
+  const merged = {
+    ...first,
+    fecha_emision: pay,
+    fecha_pago: pay,
+    monto: roundMoney(group.reduce((sum, item) => sum + (Number(item.monto) || 0), 0)),
+    monto_dia: first.monto_dia != null ? first.monto_dia : first.monto,
+    dias_laborales_count: group.length,
+    _collapsedPay: true,
+  }
+  const crc = group.map((item) => item.monto_crc)
+  if (crc.every((value) => value != null)) {
+    merged.monto_crc = roundMoney(crc.reduce((sum, value) => sum + Number(value), 0))
+  }
+  return merged
+}
+
+/** Group workday lines (Erika) into one cargo per scheduled payday. */
+export function collapseScheduledPayItems(items) {
+  const buckets = new Map()
+  const sequence = []
+
+  for (const item of items) {
+    if (!isScheduledPayItem(item)) {
+      sequence.push(item)
+      continue
+    }
+    const payKey = getDateKey(item.fecha_pago || item.fecha_emision)
+    const key = `${item._originalIndex ?? item.nota ?? 'x'}:${payKey}`
+    if (!buckets.has(key)) {
+      buckets.set(key, [])
+      sequence.push({ __bucket: key })
+    }
+    buckets.get(key).push(item)
+  }
+
+  return sequence.flatMap((entry) => {
+    if (!entry?.__bucket) return [entry]
+    const group = buckets.get(entry.__bucket) || []
+    if (group.length <= 1) return group
+    return [mergeScheduledPayGroup(group)]
+  })
+}
+
+function compareItems(a, b, sortKey, type, dir, currencyTab, byPayDate) {
   const sign = dir === 'asc' ? 1 : -1
   let cmp = 0
 
   switch (sortKey) {
     case 'amount':
-      cmp = (Number(a.monto) || 0) - (Number(b.monto) || 0)
+      cmp =
+        amountForCurrencyTab(a, currencyTab) - amountForCurrencyTab(b, currencyTab)
       break
     case 'balance':
-      cmp = (Number(a.saldo_pendiente) || 0) - (Number(b.saldo_pendiente) || 0)
+      cmp =
+        amountForCurrencyTab(a, currencyTab, {
+          field: 'saldo_pendiente',
+          crcField: 'saldo_pendiente_crc',
+        }) -
+        amountForCurrencyTab(b, currencyTab, {
+          field: 'saldo_pendiente',
+          crcField: 'saldo_pendiente_crc',
+        })
       break
     case 'rate':
       cmp = (Number(a.porcentaje_interes_anual) || 0) - (Number(b.porcentaje_interes_anual) || 0)
@@ -62,8 +128,8 @@ function compareItems(a, b, sortKey, type, dir) {
       break
     case 'date':
     default: {
-      const da = getDateKey(a.fecha_emision) || ''
-      const db = getDateKey(b.fecha_emision) || ''
+      const da = getDateKey(listDate(a, byPayDate)) || ''
+      const db = getDateKey(listDate(b, byPayDate)) || ''
       cmp = da.localeCompare(db)
       break
     }
@@ -73,7 +139,7 @@ function compareItems(a, b, sortKey, type, dir) {
   return itemName(a, type).localeCompare(itemName(b, type), 'es') * sign
 }
 
-function groupMeta(item, groupKey, type, t, te) {
+function groupMeta(item, groupKey, type, t, te, byPayDate) {
   switch (groupKey) {
     case 'none':
       return {
@@ -125,7 +191,7 @@ function groupMeta(item, groupKey, type, t, te) {
     }
     case 'date':
     default: {
-      const key = getDateKey(item.fecha_emision) || 'unknown'
+      const key = getDateKey(listDate(item, byPayDate)) || 'unknown'
       return {
         key: `date:${key}`,
         header: formatDateHeader(`${key}T00:00:00`),
@@ -139,9 +205,22 @@ function groupMeta(item, groupKey, type, t, te) {
 /**
  * Sort + group list items for expense / income / loan tabs.
  */
-export function organizeItems(items, { type, sortKey = 'date', sortDir = 'desc', groupKey = 'date', t, te }) {
-  const list = Array.isArray(items) ? [...items] : []
-  list.sort((a, b) => compareItems(a, b, sortKey, type, sortDir))
+export function organizeItems(
+  items,
+  {
+    type,
+    sortKey = 'date',
+    sortDir = 'desc',
+    groupKey = 'date',
+    currencyTab = CURRENCY_FILTER_TOTAL,
+    byPayDate = false,
+    t,
+    te,
+  },
+) {
+  const source = Array.isArray(items) ? items : []
+  const list = byPayDate ? collapseScheduledPayItems(source) : [...source]
+  list.sort((a, b) => compareItems(a, b, sortKey, type, sortDir, currencyTab, byPayDate))
 
   // Sorting by rate/amount/etc. is invisible while still bucketed by day —
   // flatten so the chosen sort applies across the whole list.
@@ -150,7 +229,7 @@ export function organizeItems(items, { type, sortKey = 'date', sortDir = 'desc',
 
   const groups = new Map()
   for (const item of list) {
-    const meta = groupMeta(item, effectiveGroupKey, type, t, te)
+    const meta = groupMeta(item, effectiveGroupKey, type, t, te, byPayDate)
     if (!groups.has(meta.key)) {
       groups.set(meta.key, {
         key: meta.key,

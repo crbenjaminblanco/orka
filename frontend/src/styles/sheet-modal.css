@@ -1,0 +1,278 @@
+/*
+ * Shared bottom-sheet chrome — Más / Settings / Period.
+ * Add class `sheet-modal` on the sheet root; optional `sheet-modal__*` parts.
+ */
+
+ion-modal.tab-more-modal,
+ion-modal.app-settings-modal,
+ion-modal.page-period-modal,
+ion-modal.budget-pulse-modal,
+ion-modal.assistant-chats-modal,
+ion-modal.assistant-chat-modal {
+  --background: var(--color-bg-elevated);
+  --backdrop-opacity: 0.4;
+}
+
+ion-modal.tab-more-modal::part(content),
+ion-modal.app-settings-modal.app-settings-modal--sheet::part(content),
+ion-modal.page-period-modal::part(content),
+ion-modal.budget-pulse-modal::part(content),
+ion-modal.assistant-chats-modal::part(content),
+ion-modal.assistant-chat-modal::part(content) {
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  box-shadow: 0 -8px 28px color-mix(in srgb, var(--color-primary) 10%, transparent);
+}
+
+ion-modal.assistant-chat-modal::part(content) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+ion-modal.app-settings-modal:not(.app-settings-modal--sheet)::part(content) {
+  border-radius: var(--layout-card-radius);
+  box-shadow:
+    0 16px 40px color-mix(in srgb, var(--color-primary) 12%, transparent),
+    var(--shadow-md);
+  max-width: 28rem;
+  margin: auto;
+}
+
+@media (min-width: 1024px) {
+  ion-modal.tab-more-modal::part(content),
+  ion-modal.assistant-chats-modal.assistant-chats-modal--card::part(content) {
+    border-radius: var(--layout-card-radius);
+    box-shadow:
+      0 16px 40px color-mix(in srgb, var(--color-primary) 12%, transparent),
+      var(--shadow-md);
+    max-width: 28rem;
+    height: auto;
+    margin: auto;
+  }
+
+  ion-modal.tab-more-modal::part(content) {
+    max-width: 24rem;
+  }
+
+  ion-modal.assistant-chat-modal.assistant-chat-modal--widget {
+    --width: min(26.5rem, calc(100vw - 2.5rem));
+    --height: min(42rem, calc(100dvh - 6.5rem));
+    --border-radius: 1.35rem;
+    --box-shadow:
+      0 22px 50px color-mix(in srgb, var(--color-primary) 18%, transparent),
+      var(--shadow-md);
+    --backdrop-opacity: 0.28;
+    align-items: flex-end;
+    justify-content: flex-end;
+  }
+
+  ion-modal.assistant-chat-modal.assistant-chat-modal--widget::part(content) {
+    margin: 0 1.5rem 1.5rem 0;
+    border-radius: 1.35rem;
+    overflow: hidden;
+    max-width: none;
+    height: var(--height);
+  }
+}
+
+.sheet-modal--card {
+  height: auto;
+  max-height: min(70vh, 32rem);
+  padding-block: var(--space-5);
+}
+
+.sheet-modal {
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--space-3) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  background:
+    radial-gradient(
+      ellipse 80% 40% at 50% 0%,
+      color-mix(in srgb, var(--color-primary) 10%, transparent),
+      transparent 60%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-primary-muted) 35%, var(--color-bg-elevated)) 0%,
+      var(--color-bg-elevated) 28%
+    );
+  color: var(--color-text);
+  overflow: auto;
+}
+
+.sheet-modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.sheet-modal__titles {
+  min-width: 0;
+}
+
+.sheet-modal__title {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-tight);
+  line-height: var(--line-height-tight);
+}
+
+.sheet-modal__subtitle {
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-meta);
+  color: var(--color-text-muted);
+}
+
+.sheet-modal__done {
+  appearance: none;
+  flex-shrink: 0;
+  border: none;
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  min-height: var(--layout-control-height);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--color-primary) 28%, transparent);
+  cursor: pointer;
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out);
+}
+
+.sheet-modal__done:active {
+  opacity: 0.92;
+  transform: scale(0.97);
+}
+
+.sheet-modal__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-stack);
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.sheet-modal__nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sheet-modal__row {
+  appearance: none;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  box-sizing: border-box;
+  min-height: var(--layout-touch-target);
+  padding: var(--space-3) var(--layout-card-padding);
+  border-radius: var(--layout-card-radius);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 10%, var(--color-border-subtle));
+  background:
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--color-primary-muted) 28%, var(--color-bg-elevated)) 0%,
+      var(--color-bg-elevated) 60%
+    );
+  box-shadow:
+    0 6px 16px color-mix(in srgb, var(--color-primary) 6%, transparent),
+    var(--shadow-sm);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.sheet-modal__row::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 45%, transparent);
+  opacity: 0.4;
+}
+
+.sheet-modal__row:active {
+  transform: scale(0.985);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sheet-modal__row:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in srgb, var(--color-primary) 24%, var(--color-border));
+    box-shadow:
+      0 12px 24px color-mix(in srgb, var(--color-primary) 10%, transparent),
+      var(--shadow-md);
+  }
+}
+
+.sheet-modal__row--active {
+  border-color: color-mix(in srgb, var(--color-primary) 32%, var(--color-border));
+  background:
+    radial-gradient(
+      ellipse 90% 80% at 100% 0%,
+      color-mix(in srgb, var(--color-primary) 14%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--color-primary-muted) 70%, var(--color-bg-elevated)) 0%,
+      var(--color-bg-elevated) 60%
+    );
+  box-shadow:
+    0 10px 22px color-mix(in srgb, var(--color-primary) 12%, transparent),
+    var(--shadow-sm);
+}
+
+.sheet-modal__row-icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--layout-icon-size);
+  height: var(--layout-icon-size);
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-lg);
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary-muted) 85%, var(--color-bg-elevated));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 40%, transparent);
+}
+
+.sheet-modal__row-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.sheet-modal__row-label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+.sheet-modal__row-hint {
+  font-size: var(--font-size-meta);
+  color: var(--color-text-muted);
+}

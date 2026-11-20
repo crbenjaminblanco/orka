@@ -10,6 +10,7 @@ const accounts = ref([])
 const filteredExpenses = ref([])
 const filteredIncome = ref([])
 const filteredLoans = ref([])
+const propiedades = ref([])
 const balanceByCurrency = ref({})
 const balanceCombinedCrc = ref(null)
 const totalExpenses = ref(0)
@@ -36,6 +37,9 @@ async function loadPeriod() {
     filteredExpenses.value = data.expenses
     filteredIncome.value = data.income
     filteredLoans.value = data.loans
+    if (Array.isArray(data.propiedades)) {
+      propiedades.value = data.propiedades
+    }
     balanceByCurrency.value = data.balanceByCurrency
     balanceCombinedCrc.value = data.balanceCombinedCrc || null
     setFxRate(data.fx)
@@ -70,6 +74,7 @@ async function loadData({ force = false, silent = false } = {}) {
     income.value = data.income
     loans.value = data.loans
     accounts.value = data.accounts
+    propiedades.value = Array.isArray(data.propiedades) ? data.propiedades : []
     loaded.value = true
     await loadPeriod()
   } catch (e) {
@@ -94,6 +99,7 @@ export function useFinances() {
     filteredExpenses,
     filteredIncome,
     filteredLoans,
+    propiedades,
     balanceByCurrency,
     balanceCombinedCrc,
     loans,

@@ -12,22 +12,30 @@
             </div>
           </header>
 
-          <TabChartPanel
+          <ChartModeFilter
             v-if="viewItems.length"
+            v-model="loanScope"
+            class="loans-page__chips"
+            :modes="loanScopeModes"
+            :aria-label="t('charts.loan.scopeLabel')"
+          />
+
+          <TabChartPanel
+            v-if="scopedItems.length"
             type="loan"
-            :items="viewItems"
+            :items="scopedItems"
             :currency-tab="currencyTab"
             :display-currency="displayCurrency"
             :empty-message="viewEmptyLabel"
           />
 
           <div class="loans-page__list">
-            <header v-if="viewItems.length" class="loans-page__list-head">
+            <header v-if="scopedItems.length" class="loans-page__list-head">
               <h3 class="loans-page__list-title">{{ t('loans.listLabel') }}</h3>
-              <span class="loans-page__list-count font-mono-amount">{{ viewItems.length }}</span>
+              <span class="loans-page__list-count font-mono-amount">{{ scopedItems.length }}</span>
             </header>
             <TransactionList
-              :items="viewItems"
+              :items="scopedItems"
               :empty-message="viewEmptyLabel"
               transaction-type="loan"
               route-type="loans"
@@ -41,25 +49,45 @@
 </template>
 
 <script setup>
-import { onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import { IonPage, IonContent } from '@ionic/vue'
 import PagePeriodFilter from '@/components/layout/PagePeriodFilter.vue'
 import AppMobileFooter from '@/components/layout/AppMobileFooter.vue'
 import LoadingState from '@/components/ui/LoadingState.vue'
 import TransactionList from '@/components/transaction/TransactionList.vue'
 import TabChartPanel from '@/components/charts/TabChartPanel.vue'
+import ChartModeFilter from '@/components/charts/ChartModeFilter.vue'
 import { useFinances } from '@/composables/useFinances'
 import {
   useCurrencyFilter,
   useCurrencyScopedItems,
 } from '@/composables/useCurrencyFilter'
+import { filterByLoanScope, LOAN_SCOPE } from '@/utils/properties'
 
 const { t } = useI18n()
+const route = useRoute()
 const { filteredLoans, loading, periodLoading, loadData } = useFinances()
 const { displayCurrency, currencyTab } = useCurrencyFilter()
 const { viewItems, viewEmptyLabel } = useCurrencyScopedItems(
   () => filteredLoans.value,
+)
+
+function scopeFromQuery(value) {
+  if (value === LOAN_SCOPE.MORTGAGE || value === LOAN_SCOPE.OTHER) return value
+  return LOAN_SCOPE.ALL
+}
+
+const loanScope = ref(scopeFromQuery(route.query.scope))
+const loanScopeModes = computed(() => [
+  { id: LOAN_SCOPE.ALL, label: t('charts.loan.scope.all') },
+  { id: LOAN_SCOPE.MORTGAGE, label: t('charts.loan.scope.mortgage') },
+  { id: LOAN_SCOPE.OTHER, label: t('charts.loan.scope.other') },
+])
+
+const scopedItems = computed(() =>
+  filterByLoanScope(viewItems.value, loanScope.value),
 )
 
 onMounted(loadData)
@@ -102,6 +130,10 @@ onMounted(loadData)
   color: var(--color-text);
 }
 
+.loans-page__chips {
+  margin: 0 2px;
+}
+
 .loans-page__list-head {
   display: flex;
   align-items: baseline;
@@ -129,12 +161,34 @@ onMounted(loadData)
 
 .loans-page__list :deep(.list-organize) {
   margin-bottom: 12px;
-  border-color: color-mix(in srgb, var(--color-loan) 12%, var(--color-border));
-  background: color-mix(in srgb, var(--color-loan-muted) 35%, var(--color-bg-elevated));
+  border-color: color-mix(in srgb, var(--color-loan) 14%, var(--color-border));
+  background:
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--color-loan-muted) 45%, var(--color-bg-muted)) 0%,
+      var(--color-bg-muted) 70%
+    );
+  box-shadow:
+    0 6px 16px color-mix(in srgb, var(--color-loan) 8%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #ffffff 40%, transparent);
 }
 
 .loans-page__list :deep(.transaction-list__card) {
-  border-color: color-mix(in srgb, var(--color-loan) 12%, var(--color-border));
+  border-color: color-mix(in srgb, var(--color-loan) 14%, var(--color-border));
+  background:
+    radial-gradient(
+      ellipse 90% 70% at 100% 0%,
+      color-mix(in srgb, var(--color-loan) 12%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-loan-muted) 32%, var(--color-bg-elevated)) 0%,
+      var(--color-bg-elevated) 32%
+    );
+  box-shadow:
+    0 8px 22px color-mix(in srgb, var(--color-loan) 10%, transparent),
+    var(--shadow-sm);
 }
 
 @media (min-width: 1024px) {

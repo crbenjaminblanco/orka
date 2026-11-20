@@ -232,8 +232,15 @@ const aguinaldoDocsOffline = computed(() => {
   font-size: var(--font-size-2xl);
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--letter-spacing-tight);
-  color: var(--color-text);
   margin: 0;
+  background: linear-gradient(
+    120deg,
+    var(--color-text) 0%,
+    color-mix(in srgb, var(--color-primary) 55%, var(--color-text)) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .salary-page__tagline {
@@ -256,11 +263,41 @@ const aguinaldoDocsOffline = computed(() => {
 }
 
 .salary-card {
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse 90% 70% at 100% 0%,
+      color-mix(in srgb, var(--color-primary) 10%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--color-primary-muted) 40%, var(--color-bg-elevated)) 0%,
+      var(--color-bg-elevated) 52%
+    );
+  border: 1px solid color-mix(in srgb, var(--color-primary) 12%, var(--color-border));
+  border-radius: var(--layout-card-radius);
+  box-shadow:
+    0 10px 24px color-mix(in srgb, var(--color-primary) 8%, transparent),
+    var(--shadow-sm);
   padding: 16px;
+}
+
+.salary-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 48%, transparent);
+  opacity: 0.45;
+}
+
+.salary-card > * {
+  position: relative;
+  z-index: 1;
 }
 
 .salary-card--results {

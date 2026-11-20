@@ -17,19 +17,23 @@ The SVG mark has **no background tile** — it is a mobile-style transparent gly
 
 ## Desktop shell (`≥1024px`)
 
-- Top sticky nav with brand + pill tab buttons
-- **Same content width** as pages: `--layout-shell-max` + `--layout-page-padding-x` (header padding matches `.page-container`)
-- Home uses a two-column dashboard (summary | balance panel)
-- Period filter is a horizontal strip in scroll content (not sticky)
+- Below **1024px** the UI stays **app-like**: bottom tab dock, sheets for filters/settings, Más menu
+- From **1024px**: sticky top nav with brand + pill tabs on elevated solid surface
+- Active tab: soft primary pill + hairline ring; hover wash on inactive
+- Toolbar actions grouped in a muted segmented rail (locale / currency / theme)
+- **Same content width** as pages: `--layout-shell-max` + `--layout-page-padding-x`
+- Home uses a two-column dashboard (summary | balance panel) from `640px+` content breakpoints
+- Period filter is a horizontal strip in scroll content on desktop (sheet on app widths)
 - Shared heights: `--layout-header-height`, `--layout-control-height`, `--layout-row-height`, `--layout-card-padding`
 
 ## Layout
 
-Mobile-first, then adapt:
+Mobile-first, then enhance with `min-width` only (no `max-width` layout forks):
 
-1. Single column on phone
-2. Multi-column from `640px`
-3. Full-width web shell + **sticky top nav only** from `1024px`
+1. Single column + bottom dock on phone
+2. Multi-column / open disclosures from `640px`
+3. Wider content rail + **desktop web shell** (top nav) from `1024px`
+4. Extra-wide content from `1280px` / `1536px`
 
 ### Alignment convention
 
@@ -40,10 +44,10 @@ Mobile-first, then adapt:
 ### Header / period sticky rules
 
 - **Mobile:** no sticky page header (native app shell); titles live in scroll content with the period filter
-- **Mobile tab bar:** floating glass dock (`--layout-tab-dock-height`), inset from edges — not a full-bleed bar. Five primary tabs (Home / Income / Expenses / Loans / Más); Análisis and Salario live under Más. Desktop keeps the full top nav.
-- **Mobile filters:** compact filter button opens a bottom sheet (period) on Home and finance tabs; desktop keeps the inline panel
+- **Mobile tab bar:** full-bleed solid dock (Safari-safe; no floating `position: fixed` inset). Height `--layout-tab-dock-height` + safe-area. Five primary tabs (Home / Income / Expenses / Loans / Más); Análisis and Salario live under Más. Desktop keeps the full top nav.
+- **Mobile filters:** compact filter button opens a bottom sheet (period) on finance tabs (not Home — hubs are portfolio); desktop keeps the inline panel
 - **Currency:** mobile Settings sheet; desktop toolbar toggle
-- **Home first viewport:** income/expense + budget pulse first; debt hubs and accounts collapse behind disclosures on phone (expanded from `640px`)
+- **Home first viewport:** income/expense + budget pulse first; no period control; debt hubs and accounts collapse behind disclosures on phone (expanded from `640px`)
 - Appearance (Claro/Oscuro) + language: mobile opens Settings from a footer row → bottom sheet modal; desktop uses toolbar toggles
 - Do not put `PeriodFilterBar` inside `ion-header`
 - Chips (currency, place, theme/locale): prefer segmented track (muted rail + elevated active pill); currency chips use short labels (`→CRC` / `→USD`) and ≥40px height
@@ -52,10 +56,10 @@ Mobile-first, then adapt:
 
 Source of truth: `frontend/src/styles/tokens/colors.css`.
 
-- **Primary** — deep ocean `#0B4F6C`
-- **Accent** — teal `#14B8A6`
-- **Background** — mist teal `#F3F8F7` with soft radial washes
-- **Income** — seafoam teal; **Expense** — coral rose; **Loan** — ocean blue (not purple)
+- **Primary** — deep ocean ink `#0A3D52`
+- **Accent** — restrained teal `#0F766E`
+- **Background** — cool mist `#F4F6F7` (desktop glow only ≥1024)
+- **Income / expense / loan** — muted bank-grade semantics (no candy / hot coral)
 
 Light mode is the default product look. Dark tokens exist for preference / `.dark`.
 
@@ -63,26 +67,30 @@ Light mode is the default product look. Dark tokens exist for preference / `.dar
 
 - Purple / indigo “AI default” themes
 - Cream + terracotta editorial look
+- Bright mint / neon accents
 - Heavy multi-layer neon glows
 - Hardcoded hex in Vue components
 
 ## Typography
 
-- **UI:** Sora (`--font-family-ui`)
-- **Money:** Sora tabular + class `.font-mono-amount` (IBM Plex Mono available via `--font-family-mono`)
-- **Scale:** `xs` 12 · `sm` 14 · `base` 16 · `lg` 20 · `xl` 24 · `2xl` 32 · `3xl` 40 (`frontend/src/styles/tokens/typography.css`)
-- **Roles:** prefer `--font-size-kicker` (eyebrows), `--font-size-meta` (labels/secondary), `--font-size-body`, `--font-size-amount-tile|card|hero` for money
-- Do not hardcode `px` font sizes in components — use tokens
-
+- **UI + money:** Sora (`--font-family-ui`) — distinctive, not Inter/Roboto
+- **Amounts:** `.font-mono-amount` = Sora + tabular nums (never monospace next to ₡)
+- **Kickers:** uppercase + `--letter-spacing-wide`; titles use `--letter-spacing-tight`
+- **Scale:** `xs` 12 · `sm` 14 · `base` 16 · `lg` 20 · `xl` 24 · `2xl` 32 · `3xl` 40
+- **Roles:** `--font-size-kicker` / `--font-size-meta` / `--font-size-body` / `--font-size-amount-*`
+- Do not hardcode `px` font sizes — use tokens
+- Load only Sora 400–700 (`frontend/index.html`)
 ## Components
 
 | Pattern | Guidance |
 |---------|----------|
-| Cards | `--radius-lg`, light border + `--shadow-sm`; optional 1–2px accent edge |
+| Cards | Elevated surface, hairline border, optional 1–2px accent edge; no heavy shadows |
 | Lists | Grouped elevated card; rows transparent with hover/active wash |
 | Empty | Icon in soft primary pill + short message |
-| Chips | Token tag colors; prefer soft backgrounds over solid pills |
-| Motion | Rise / fade / subtle hover lift; honor `prefers-reduced-motion` |
+| Chips | Soft token tags; phone rows stay minimal |
+| Sheets | Shared `sheet-modal` chrome; flat body (no nested card) |
+| Nav | App dock &lt;1024 (color-only active); top pills ≥1024 |
+| Motion | Subtle press scale; honor `prefers-reduced-motion` |
 
 Cards are for interactive or summary containers. Do not wrap every text block in a card.
 

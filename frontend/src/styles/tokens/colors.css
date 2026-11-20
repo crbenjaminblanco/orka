@@ -1,131 +1,135 @@
 :root {
-  /* Brand — deep ocean / teal (Orka whale). Avoid purple defaults. */
-  --color-primary: #0b4f6c;
-  --color-primary-hover: #083d54;
-  --color-primary-muted: #e6f4f1;
-  --color-accent: #14b8a6;
-  --color-accent-soft: #7dd3c7;
+  /*
+   * Orka — serious fintech ocean.
+   * Cool neutrals + deep ink; restrained semantic hues (no candy teal / hot coral).
+   */
+  --color-primary: #0a3d52;
+  --color-primary-hover: #072f40;
+  --color-primary-muted: #e8eef2;
+  --color-accent: #0f766e;
+  --color-accent-soft: #5eead4;
 
-  /* Atmosphere */
-  --color-bg-glow-a: #d8f0ec;
-  --color-bg-glow-b: #e8f2f7;
+  /* Atmosphere — cool mist, desktop glow only */
+  --color-bg-glow-a: #dce8ec;
+  --color-bg-glow-b: #e6eef2;
 
-  /* Semantic money */
-  --color-expense: #e11d48;
-  --color-expense-muted: #fff1f3;
-  --color-income: #0d9488;
-  --color-income-muted: #e6faf6;
-  --color-loan: #0369a1;
-  --color-loan-muted: #e8f4fc;
-  --color-warning: #d97706;
+  /* Semantic money — muted, bank-grade */
+  --color-expense: #b4233a;
+  --color-expense-muted: #f8eef0;
+  --color-income: #0f766e;
+  --color-income-muted: #e8f4f2;
+  --color-loan: #0c5a7a;
+  --color-loan-muted: #e7f1f6;
+  --color-warning: #a16207;
 
-  /* Surfaces */
-  --color-bg: #f3f8f7;
-  --color-bg-muted: #e7f0ee;
+  /* Surfaces — cool gray-teal, high white contrast */
+  --color-bg: #f4f6f7;
+  --color-bg-muted: #e9eef1;
   --color-bg-elevated: #ffffff;
-  --color-bg-inset: #d9e8e5;
-  --color-border: #d0e0dc;
-  --color-border-subtle: #e8f1ef;
+  --color-bg-inset: #dde5e9;
+  --color-border: #c7d0d6;
+  --color-border-subtle: #e8eef1;
 
-  /* Text */
-  --color-text: #0a2a36;
-  --color-text-secondary: #3d5c66;
-  --color-text-muted: #7a949c;
+  /* Text — ink hierarchy */
+  --color-text: #0b1520;
+  --color-text-secondary: #3d4f5c;
+  --color-text-muted: #6b7c88;
   --color-text-inverse: #ffffff;
 
-  /* Tags */
-  --color-tag-property: #0b4f6c;
-  --color-tag-property-bg: #e6f4f1;
-  --color-tag-account: #0891b2;
-  --color-tag-account-bg: #e0f7fa;
+  /* Tags — aligned to brand, soft fills */
+  --color-tag-property: #0a3d52;
+  --color-tag-property-bg: #e8eef2;
+  --color-tag-account: #0c5a7a;
+  --color-tag-account-bg: #e7f1f6;
   --color-tag-location: #0f766e;
-  --color-tag-location-bg: #e6faf6;
-  --color-tag-credit: #d97706;
-  --color-tag-credit-bg: #fef3c7;
-  --color-tag-neutral: #5b737a;
-  --color-tag-neutral-bg: #e7f0ee;
-  --color-tag-recurring: #0b4f6c;
-  --color-tag-recurring-bg: #e6f4f1;
+  --color-tag-location-bg: #e8f4f2;
+  --color-tag-credit: #a16207;
+  --color-tag-credit-bg: #f7f0e4;
+  --color-tag-neutral: #5a6b76;
+  --color-tag-neutral-bg: #e9eef1;
+  --color-tag-recurring: #0a3d52;
+  --color-tag-recurring-bg: #e8eef2;
 
-  /* Effects — soft depth, not heavy glow stacks */
-  --shadow-sm: 0 1px 2px rgb(10 42 54 / 0.04);
-  --shadow-md: 0 6px 18px rgb(10 42 54 / 0.07);
-  --shadow-lg: 0 14px 36px rgb(10 42 54 / 0.1);
-  --shadow-focus: 0 0 0 3px rgb(20 184 166 / 0.28);
+  /* Effects — hairline depth */
+  --shadow-sm: 0 1px 2px rgb(11 21 32 / 0.04);
+  --shadow-md: 0 4px 16px rgb(11 21 32 / 0.06);
+  --shadow-lg: 0 12px 32px rgb(11 21 32 / 0.08);
+  --shadow-focus: 0 0 0 3px rgb(15 118 110 / 0.22);
   --radius-sm: 10px;
   --radius-md: 14px;
-  --radius-lg: 20px;
-  --radius-xl: 28px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
   --radius-full: 9999px;
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --duration-fast: 150ms;
-  --duration-normal: 220ms;
+  --duration-fast: 120ms;
+  --duration-normal: 180ms;
+  --ion-transition-duration: 160ms;
 }
 
 .dark,
 :root.dark {
   --color-primary: #5eead4;
-  --color-primary-hover: #2dd4bf;
-  --color-primary-muted: #0f2f38;
+  --color-primary-hover: #7dd3c7;
+  --color-primary-muted: #0d2430;
   --color-accent: #2dd4bf;
-  --color-accent-soft: #14b8a6;
+  --color-accent-soft: #0f766e;
 
-  --color-bg-glow-a: #0a2a36;
-  --color-bg-glow-b: #0b1f2a;
+  --color-bg-glow-a: #08141c;
+  --color-bg-glow-b: #0a1822;
 
-  --color-expense: #fb7185;
-  --color-expense-muted: #3f1219;
+  --color-expense: #f07183;
+  --color-expense-muted: #2a1218;
   --color-income: #2dd4bf;
-  --color-income-muted: #0f2f2a;
+  --color-income-muted: #0d2a28;
   --color-loan: #38bdf8;
-  --color-loan-muted: #0c2a3d;
-  --color-warning: #fbbf24;
+  --color-loan-muted: #0c2433;
+  --color-warning: #eab308;
 
-  --color-bg: #071820;
-  --color-bg-muted: #0f2a33;
-  --color-bg-elevated: #0f2a33;
-  --color-bg-inset: #1a3a45;
-  --color-border: #1f4450;
-  --color-border-subtle: #0f2a33;
+  --color-bg: #060e14;
+  --color-bg-muted: #0c1a22;
+  --color-bg-elevated: #0e1c26;
+  --color-bg-inset: #152833;
+  --color-border: #1c3340;
+  --color-border-subtle: #12222c;
 
-  --color-text: #e8f7f6;
-  --color-text-secondary: #a8c5cc;
-  --color-text-muted: #6b8a92;
-  --color-text-inverse: #071820;
+  --color-text: #e8eef2;
+  --color-text-secondary: #9aadb8;
+  --color-text-muted: #6a7f8c;
+  --color-text-inverse: #060e14;
 
-  --color-tag-property-bg: #0f2f38;
-  --color-tag-account-bg: #0c2a3d;
-  --color-tag-location-bg: #0f2f2a;
-  --color-tag-credit-bg: #3b2a0a;
-  --color-tag-neutral-bg: #1a3a45;
-  --color-tag-recurring-bg: #0f2f38;
+  --color-tag-property-bg: #0d2430;
+  --color-tag-account-bg: #0c2433;
+  --color-tag-location-bg: #0d2a28;
+  --color-tag-credit-bg: #2a220c;
+  --color-tag-neutral-bg: #152833;
+  --color-tag-recurring-bg: #0d2430;
 
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.25);
-  --shadow-md: 0 6px 18px rgb(0 0 0 / 0.3);
-  --shadow-lg: 0 14px 36px rgb(0 0 0 / 0.4);
-  --shadow-focus: 0 0 0 3px rgb(45 212 191 / 0.35);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.28);
+  --shadow-md: 0 4px 16px rgb(0 0 0 / 0.32);
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.4);
+  --shadow-focus: 0 0 0 3px rgb(45 212 191 / 0.28);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
     --color-primary: #5eead4;
-    --color-primary-hover: #2dd4bf;
-    --color-primary-muted: #0f2f38;
+    --color-primary-hover: #7dd3c7;
+    --color-primary-muted: #0d2430;
     --color-accent: #2dd4bf;
-    --color-expense: #fb7185;
-    --color-expense-muted: #3f1219;
+    --color-expense: #f07183;
+    --color-expense-muted: #2a1218;
     --color-income: #2dd4bf;
-    --color-income-muted: #0f2f2a;
+    --color-income-muted: #0d2a28;
     --color-loan: #38bdf8;
-    --color-loan-muted: #0c2a3d;
-    --color-bg: #071820;
-    --color-bg-muted: #0f2a33;
-    --color-bg-elevated: #0f2a33;
-    --color-border: #1f4450;
-    --color-text: #e8f7f6;
-    --color-text-secondary: #a8c5cc;
-    --color-text-muted: #6b8a92;
+    --color-loan-muted: #0c2433;
+    --color-bg: #060e14;
+    --color-bg-muted: #0c1a22;
+    --color-bg-elevated: #0e1c26;
+    --color-border: #1c3340;
+    --color-text: #e8eef2;
+    --color-text-secondary: #9aadb8;
+    --color-text-muted: #6a7f8c;
   }
 }

@@ -3,7 +3,9 @@
 @import "./tokens/colors.css";
 @import "./tokens/typography.css";
 @import "./tokens/layout.css";
+@import "./tokens/breakpoints.css";
 @import "./layout-shell.css";
+@import "./sheet-modal.css";
 
 /* ── Global typography ── */
 html,
@@ -16,12 +18,26 @@ ion-app {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Soft ocean atmosphere behind the app shell */
+/* Soft ocean atmosphere — flat on phone; glow from desktop shell up */
 body {
-  background:
-    radial-gradient(ellipse 80% 50% at 10% -10%, var(--color-bg-glow-a), transparent 55%),
-    radial-gradient(ellipse 70% 45% at 100% 0%, var(--color-bg-glow-b), transparent 50%),
-    var(--color-bg);
+  background: var(--color-bg);
+}
+
+button,
+a,
+ion-tab-button,
+ion-item,
+[role='button'] {
+  touch-action: manipulation;
+}
+
+@media (min-width: 1024px) {
+  body {
+    background:
+      radial-gradient(ellipse 80% 50% at 10% -10%, var(--color-bg-glow-a), transparent 55%),
+      radial-gradient(ellipse 70% 45% at 100% 0%, var(--color-bg-glow-b), transparent 50%),
+      var(--color-bg);
+  }
 }
 
 /* ── Ionic bridge ── */
@@ -92,118 +108,178 @@ ion-buttons[slot='end'] {
   margin-inline-end: 0;
 }
 
-/* Mobile-first: floating glass dock (desktop resets at 1024px) */
+/* Mobile-first: full-bleed dock (Safari-safe — avoid fixed+transform traps) */
 ion-tabs.tabs-shell {
   --ion-safe-area-bottom: 0px;
+  overflow: visible;
 }
 
-/* Soft fade so page wash doesn't clash under the floating dock */
+/* Drop fade overlay — WebKit can composite it over the dock */
 ion-tabs.tabs-shell::after {
-  content: '';
+  content: none;
+  display: none;
+}
+
+ion-tabs.tabs-shell ion-tab-bar.tab-bar {
+  --border: 0;
+  --background: var(--color-bg-elevated);
+  --color: var(--color-text-secondary);
+  display: flex !important;
+  align-items: flex-start;
+  justify-content: space-around;
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: calc(var(--layout-tab-dock-clearance) + 12px);
-  pointer-events: none;
-  z-index: 15;
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    color-mix(in srgb, var(--color-bg) 72%, transparent) 42%,
-    color-mix(in srgb, var(--color-bg) 94%, transparent) 100%
-  );
-}
-
-ion-tabs.tabs-shell ion-tab-bar.tab-bar {
-  --border: none;
-  --background: color-mix(in srgb, var(--color-bg-elevated) 94%, var(--color-bg) 6%);
-  position: absolute;
-  left: var(--layout-tab-dock-inset);
-  right: var(--layout-tab-dock-inset);
-  bottom: calc(var(--layout-tab-dock-offset) + env(safe-area-inset-bottom, 0px));
-  width: auto;
-  height: var(--layout-tab-dock-height);
-  min-height: var(--layout-tab-dock-height);
-  max-height: var(--layout-tab-dock-height);
-  padding: 0 6px;
+  width: 100%;
+  height: calc(var(--layout-tab-dock-height) + env(safe-area-inset-bottom, 0px));
+  min-height: calc(var(--layout-tab-dock-height) + env(safe-area-inset-bottom, 0px));
+  max-height: none;
+  padding: 0 2px env(safe-area-inset-bottom, 0px);
   margin: 0;
-  border: 1px solid color-mix(in srgb, var(--color-border) 75%, transparent);
-  border-radius: 22px;
-  box-shadow:
-    0 12px 32px color-mix(in srgb, var(--color-primary) 14%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--color-bg-elevated) 40%, transparent),
-    var(--shadow-md);
-  backdrop-filter: blur(24px) saturate(1.4);
-  -webkit-backdrop-filter: blur(24px) saturate(1.4);
-  overflow: hidden;
+  border: none;
+  border-top: 1px solid var(--color-border);
+  border-radius: 0;
+  background: var(--color-bg-elevated) !important;
+  box-shadow: none;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  overflow: visible;
   contain: none;
-  z-index: 20;
+  opacity: 1 !important;
+  visibility: visible !important;
+  z-index: 1000;
+  /* Own compositor layer — keeps dock painted above page content on iOS */
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
 
 ion-tabs.tabs-shell ion-tab-button {
-  --color: var(--color-text-muted);
+  --color: var(--color-text-secondary);
   --color-selected: var(--color-primary);
+  --padding-top: 0;
+  --padding-bottom: 0;
+  --background-focused: transparent;
   min-width: 0;
   max-width: none;
   flex: 1 1 0;
-  height: calc(var(--layout-tab-dock-height) - 10px);
-  min-height: calc(var(--layout-tab-dock-height) - 10px);
-  margin: 5px 2px;
-  padding-inline: 4px;
-  border-radius: 16px;
+  height: var(--layout-tab-dock-height);
+  min-height: var(--layout-tab-dock-height);
+  margin: 0;
+  padding-inline: 2px;
+  border-radius: var(--layout-tab-pill-radius);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--letter-spacing-tight);
+  opacity: 1 !important;
+  visibility: visible !important;
   transition:
     color var(--duration-fast) var(--ease-out),
     background var(--duration-fast) var(--ease-out);
 }
 
 ion-tabs.tabs-shell ion-tab-button.tab-selected {
-  background: color-mix(in srgb, var(--color-primary-muted) 88%, transparent);
+  background: transparent;
   color: var(--color-primary);
   font-weight: var(--font-weight-semibold);
 }
 
 ion-tabs.tabs-shell ion-tab-button ion-icon {
-  font-size: var(--font-size-lg);
-  margin-bottom: 2px;
+  font-size: 1.25rem;
+  margin-bottom: 1px;
+  color: inherit;
 }
 
 ion-tabs.tabs-shell ion-tab-button ion-label {
+  display: block;
   font-size: var(--font-size-xs);
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  line-height: 1.1;
+  color: inherit;
 }
 
+@media (min-width: 480px) {
+  ion-tabs.tabs-shell ion-tab-button ion-icon {
+    font-size: var(--font-size-lg);
+    margin-bottom: 2px;
+  }
+}
+
+/* Desktop web shell — top nav (phone/tablet keep bottom dock) */
 @media (min-width: 1024px) {
   ion-tabs.tabs-shell {
     --ion-safe-area-bottom: unset;
   }
 
-  ion-tabs.tabs-shell::after {
-    content: none;
-    display: none;
-  }
-
   ion-tabs.tabs-shell ion-tab-bar.tab-bar {
     position: sticky;
+    position: -webkit-sticky;
     left: auto;
     right: auto;
     bottom: auto;
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: var(--layout-header-height);
+    min-height: var(--layout-header-height);
+    max-height: var(--layout-header-height);
+    padding: 0;
     border-radius: 0;
+    border-top: none;
+    border-bottom: 1px solid var(--color-border-subtle);
     box-shadow: none;
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    --background: var(--color-bg-elevated);
+    background: var(--color-bg-elevated) !important;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     overflow: visible;
+    z-index: 100;
+    -webkit-transform: none;
+    transform: none;
+    align-items: center;
+  }
+
+  ion-tabs.tabs-shell ion-tab-button {
+    flex: 0 0 auto;
+    height: var(--layout-control-height);
+    min-height: var(--layout-control-height);
+    max-height: var(--layout-control-height);
+    margin: 0 2px;
+    padding-inline: var(--space-4);
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    transition:
+      background var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
+  }
+
+  ion-tabs.tabs-shell ion-tab-button.tab-selected {
+    background: color-mix(in srgb, var(--color-primary-muted) 88%, var(--color-bg-elevated));
+    color: var(--color-primary);
+    font-weight: var(--font-weight-semibold);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 18%, transparent);
+  }
+
+  ion-tabs.tabs-shell ion-tab-button ion-icon {
+    font-size: var(--font-size-base);
+    margin-bottom: 0;
+  }
+
+  ion-tabs.tabs-shell ion-tab-button ion-label {
+    font-size: var(--font-size-sm);
+    overflow: visible;
+    text-overflow: unset;
   }
 
   ion-tab-bar {
-    --border: 1px solid var(--color-border);
+    --border: 0;
     padding-bottom: 0;
     height: var(--layout-header-height);
     --padding-start: 0;
@@ -250,43 +326,53 @@ ion-item {
   --border-color: var(--color-border-subtle);
 }
 
-/* Opaque menus for locale / theme toggles */
+/* Opaque menus for locale / currency / theme — avoid transparent ion shell */
 ion-popover.toolbar-menu-popover {
   --background: var(--color-bg-elevated);
+  --ion-background-color: var(--color-bg-elevated);
+  --ion-item-background: transparent;
   --box-shadow: var(--shadow-md);
   --backdrop-opacity: 0;
+  --offset-y: 6px;
+  --min-width: 188px;
 }
 
 ion-popover.toolbar-menu-popover::part(content) {
-  border: 1px solid var(--color-border);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-md);
   overflow: hidden;
+  box-shadow: var(--shadow-md);
+  opacity: 1;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  isolation: isolate;
 }
 
 ion-popover.toolbar-menu-popover ion-list {
-  background: var(--color-bg-elevated);
-  padding: 6px;
+  margin: 0;
+  padding: var(--space-1);
   min-width: 188px;
+  background: var(--color-bg-elevated);
+  opacity: 1;
 }
 
 ion-popover.toolbar-menu-popover ion-item {
   --background: transparent;
-  --background-hover: var(--color-primary-muted);
-  --background-activated: color-mix(in srgb, var(--color-primary) 16%, var(--color-primary-muted));
-  --background-focused: var(--color-primary-muted);
+  --background-hover: color-mix(in srgb, var(--color-bg-muted) 80%, var(--color-bg-elevated));
+  --background-activated: color-mix(in srgb, var(--color-primary-muted) 70%, var(--color-bg-elevated));
+  --background-focused: color-mix(in srgb, var(--color-bg-muted) 80%, var(--color-bg-elevated));
   --color: var(--color-text);
   --padding-start: 12px;
   --inner-padding-end: 12px;
   --min-height: 42px;
   --border-radius: var(--radius-sm);
-  --ripple-color: color-mix(in srgb, var(--color-primary) 28%, transparent);
+  --border-color: transparent;
+  --ripple-color: color-mix(in srgb, var(--color-primary) 22%, transparent);
   margin: 0;
   border-radius: var(--radius-sm);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
-  transition:
-    background-color var(--duration-fast) var(--ease-out),
-    transform var(--duration-fast) var(--ease-out);
 }
 
 ion-popover.toolbar-menu-popover ion-item.toolbar-menu-option--active {
@@ -297,12 +383,16 @@ ion-popover.toolbar-menu-popover ion-item.toolbar-menu-option--active {
 
 @media (hover: hover) and (pointer: fine) {
   ion-popover.toolbar-menu-popover ion-item:hover {
+    --background: color-mix(in srgb, var(--color-bg-muted) 80%, var(--color-bg-elevated));
+  }
+
+  ion-popover.toolbar-menu-popover ion-item.toolbar-menu-option--active:hover {
     --background: var(--color-primary-muted);
   }
 }
 
 ion-popover.toolbar-menu-popover ion-item.ion-activated {
-  transform: scale(0.985);
+  transform: none;
 }
 
 ion-popover.toolbar-menu-popover ion-icon[slot='start'],
@@ -318,32 +408,34 @@ ion-popover.toolbar-menu-popover .locale-toggle__option-flag {
   margin-inline-end: 12px;
 }
 
-/* Shared chip press feedback for desktop header toggles */
+/* Desktop header toggles sit in a muted rail — no nested white chips */
 ion-button.locale-toggle--labeled,
+ion-button.currency-toggle--labeled,
 ion-button.theme-toggle--labeled {
-  --ripple-color: color-mix(in srgb, var(--color-primary) 30%, transparent);
-  --background-hover: var(--color-primary-muted);
-  --background-activated: color-mix(in srgb, var(--color-primary) 14%, var(--color-bg-elevated));
-  --border-color: var(--color-border);
-  transition:
-    transform var(--duration-fast) var(--ease-out),
-    box-shadow var(--duration-fast) var(--ease-out);
+  --background: transparent;
+  --background-hover: color-mix(in srgb, var(--color-bg-elevated) 88%, transparent);
+  --background-activated: color-mix(in srgb, var(--color-bg-elevated) 88%, transparent);
+  --border-width: 0;
+  --border-color: transparent;
+  --box-shadow: none;
+  --ripple-color: color-mix(in srgb, var(--color-primary) 22%, transparent);
 }
 
 ion-button.locale-toggle--labeled::part(native),
+ion-button.currency-toggle--labeled::part(native),
 ion-button.theme-toggle--labeled::part(native) {
-  transition:
-    background-color var(--duration-fast) var(--ease-out),
-    border-color var(--duration-fast) var(--ease-out),
-    box-shadow var(--duration-fast) var(--ease-out),
-    transform var(--duration-fast) var(--ease-out);
+  border: none;
+  background: transparent;
+  box-shadow: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
   ion-button.locale-toggle--labeled:hover::part(native),
+  ion-button.currency-toggle--labeled:hover::part(native),
   ion-button.theme-toggle--labeled:hover::part(native) {
-    border-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-border));
-    box-shadow: var(--shadow-sm);
+    background: color-mix(in srgb, var(--color-bg-elevated) 92%, transparent);
+    border: none;
+    box-shadow: none;
   }
 }
 
@@ -383,12 +475,13 @@ ion-button {
   text-transform: none;
 }
 
-/* Utility: amounts — Sora tabular (clear 0); Plex Mono’s dotted zero fights ₡ */
+/* Utility: money amounts — Sora + tabular nums (never mono dotted 0 next to ₡) */
 .font-mono-amount {
   font-family: var(--font-family-ui);
   font-variant-numeric: tabular-nums lining-nums;
   font-feature-settings: 'tnum' 1, 'lnum' 1;
-  letter-spacing: 0;
+  letter-spacing: var(--letter-spacing-tight);
+  font-weight: var(--font-weight-semibold);
 }
 
 /* Shared surface lift for interactive rows */
@@ -399,20 +492,18 @@ ion-button {
 }
 
 /* In-content page title (mobile app shell has no sticky header) */
-.page-content-heading,
-.page-desktop-heading {
+.page-content-heading {
   display: block;
   box-sizing: border-box;
   width: 100%;
   max-width: var(--layout-shell-max);
   margin-inline: auto;
   padding-inline: var(--layout-page-padding-x);
-  padding-top: 16px;
-  padding-bottom: 8px;
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-2);
 }
 
-.page-content-heading__title,
-.page-desktop-heading__title {
+.page-content-heading__title {
   margin: 0;
   font-size: var(--font-size-2xl);
   font-weight: var(--font-weight-bold);
@@ -421,21 +512,18 @@ ion-button {
   line-height: var(--line-height-tight);
 }
 
-.page-content-heading__subtitle,
-.page-desktop-heading__subtitle {
-  margin: 6px 0 0;
+.page-content-heading__subtitle {
+  margin: var(--space-1) 0 0;
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
 
 @media (min-width: 1024px) {
-  .page-content-heading,
-  .page-desktop-heading {
-    padding-top: 28px;
+  .page-content-heading {
+    padding-top: var(--space-7);
   }
 
-  .page-content-heading__title,
-  .page-desktop-heading__title {
+  .page-content-heading__title {
     font-size: var(--font-size-3xl);
   }
 }
