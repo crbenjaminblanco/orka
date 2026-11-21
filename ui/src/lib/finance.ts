@@ -230,17 +230,55 @@ export type LoanRow = Row & Loan;
 
 const SUBSCRIPTION_CATEGORIES = new Set(['Software, apps, games', 'TV, Streaming', 'Books, audio, subscriptions']);
 
-/** Pagos chicos que se repiten: no duelen uno por uno, pero suman. Umbral en colones por cobro. */
+/** Pagos chicos que se repiten: no duelen uno por uno, pero suman. Umbral en colones al mes. */
 export const ANT_LIMIT = 20_000;
+
+/** Cuántas veces cae al año. Un plan de pocas cuotas no se estira a doce meses. */
+export function timesPerYear(row: Pick<Movement, 'es_recurrente' | 'frecuencia_recurrencia' | 'intervalo_recurrencia' | 'cuotas_totales'>) {
+  if (!row.es_recurrente) return 1;
+  const interval = row.intervalo_recurrencia && row.intervalo_recurrencia > 0 ? row.intervalo_recurrencia : 1;
+  const freq = row.frecuencia_recurrencia || 'mensual';
+  const base = freq === 'anual' ? 1 : freq === 'quincenal' ? 24 : freq === 'semanal' ? 52 : freq === 'diario' ? 365 : 12;
+  let times = base / interval;
+  const cap = Number(row.cuotas_totales);
+  if (Number.isFinite(cap) && cap > 0) times = Math.min(times, cap);
+  return times;
+}
+
+export function annualCost(row: Row) {
+  return row.crc * timesPerYear(row);
+}
+
+function monthlyEquivalent(row: Row) {
+  return row.es_recurrente ? annualCost(row) / 12 : row.crc;
+}
+
+function isSubscription(row: Row) {
+  return SUBSCRIPTION_CATEGORIES.has(row.categoria);
+}
+
+/** Hormiga: lo que al mes queda bajo el umbral, aunque el cobro sea anual. */
+function isAnt(row: Row) {
+  if (isSubscription(row) || row.propiedad) return false;
+  const month = monthlyEquivalent(row);
+  return month > 0 && month < ANT_LIMIT;
+}
 
 export function smallSpending(period: PeriodResponse) {
   const { expenses } = rowsOf(period);
   const personal = expenses.filter((r) => !r.propiedad);
+  const rate = period.fx?.venta;
+  const catalog = (period.recurringExpenses?.length ? withCrc(period.recurringExpenses, 'expense', rate) : personal.filter((r) => r.es_recurrente)).filter(
+    (r) => !r.propiedad,
+  );
   // Gustos primero y de mayor a menor: la primera es la que más conviene revisar.
   const subscriptions = personal
-    .filter((r) => SUBSCRIPTION_CATEGORIES.has(r.categoria))
+    .filter(isSubscription)
     .sort((a, b) => Number(b.prioridad === 'want') - Number(a.prioridad === 'want') || b.crc - a.crc);
-  const ants = personal.filter((r) => !SUBSCRIPTION_CATEGORIES.has(r.categoria) && r.crc > 0 && r.crc < ANT_LIMIT);
+  const ants = personal.filter(isAnt);
   const monthly = sum(subscriptions) + sum(ants);
-  return { subscriptions, ants, all: [...subscriptions, ...ants].sort((a, b) => b.crc - a.crc), monthly, yearly: monthly * 12 };
+  const yearly =
+    catalog.filter((r) => isSubscription(r) || isAnt(r)).reduce((total, row) => total + annualCost(row), 0) +
+    sum(personal.filter((r) => !r.es_recurrente && isAnt(r)));
+  return { subscriptions, ants, all: [...subscriptions, ...ants].sort((a, b) => b.crc - a.crc), monthly, yearly };
 }

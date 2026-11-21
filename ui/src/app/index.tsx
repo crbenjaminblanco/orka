@@ -17,7 +17,7 @@ import { Glass, Panel, SectionTitle, Sheet } from '@/kit/Surfaces';
 import { Tap } from '@/kit/Tap';
 import { bankColor, bankInitials, bankLabel } from '@/lib/accounts';
 import { monthLabel } from '@/lib/dates';
-import { byBank, isSettled, movementTitle, personalBudget, rowsOf, smallSpending, sum } from '@/lib/finance';
+import { annualCost, byBank, isSettled, movementTitle, personalBudget, rowsOf, smallSpending, sum } from '@/lib/finance';
 import { insightsFor } from '@/lib/insights';
 import { useBreakdown } from '@/state/Breakdown';
 import { useMonth } from '@/state/MonthProvider';
@@ -225,7 +225,7 @@ function Body({ data }: { data: PeriodResponse }) {
               <ShareList rows={small.all} lens="category" />
               {small.subscriptions[0] ? (
                 <AppText variant="small" tone="muted">
-                  Si dejas {movementTitle(small.subscriptions[0])}, te ahorras {fmt.compact(small.subscriptions[0].crc * 12)} al año. Revisa cuáles no usaste este mes.
+                  Si dejas {movementTitle(small.subscriptions[0])}, te ahorras {fmt.compact(annualCost(small.subscriptions[0]))} al año. Revisa cuáles no usaste este mes.
                 </AppText>
               ) : null}
             </Panel>

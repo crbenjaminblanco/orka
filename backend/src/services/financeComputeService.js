@@ -84,6 +84,10 @@ export async function getFinancePeriod(query) {
     balanceByCurrency,
     balanceCombinedCrc: buildCombinedCrcBalance(balanceByCurrency, fx),
     expenses,
+    recurringExpenses: enrichItemsWithCrc(
+      bundle.expenses.filter((item) => item.activo !== false && item.es_recurrente && !item.propiedad),
+      fx,
+    ),
     income,
     loans,
     propiedades: bundle.propiedades,
