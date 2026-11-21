@@ -3,6 +3,7 @@
  * No imprime montos ni lee .env: la clave de Gemini no entra en este proceso.
  * El resultado queda dentro del paquete de la app, no como un JSON suelto en el sitio.
  */
+import { createCipheriv, pbkdf2Sync, randomBytes } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -56,15 +57,34 @@ try {
   salaryResult = null;
 }
 
+const passphrase = process.env.ORKA_PAGE_KEY;
+if (!passphrase) {
+  console.error('Falta ORKA_PAGE_KEY. No se escribe la vista en claro.');
+  process.exit(1);
+}
+
+const payload = JSON.stringify({
+  me: { nombre: getUserProfile().nombre ?? '' },
+  accounts: getFinanceBundle().accounts,
+  salary,
+  salaryResult,
+  periods,
+});
+const salt = randomBytes(16);
+const iv = randomBytes(12);
+const key = pbkdf2Sync(passphrase, salt, 120000, 32, 'sha256');
+const cipher = createCipheriv('aes-256-gcm', key, iv);
+const packed = Buffer.concat([cipher.update(payload, 'utf8'), cipher.final(), cipher.getAuthTag()]);
+
 writeFileSync(
   outFile,
   JSON.stringify({
-    me: { nombre: getUserProfile().nombre ?? '' },
-    accounts: getFinanceBundle().accounts,
-    salary,
-    salaryResult,
-    periods,
+    locked: true,
+    iter: 120000,
+    salt: salt.toString('base64'),
+    iv: iv.toString('base64'),
+    data: packed.toString('base64'),
   }),
 );
 
-console.log(`Vista estática lista (${Object.keys(periods).length} meses).`);
+console.log(`Vista cifrada lista (${Object.keys(periods).length} meses).`);

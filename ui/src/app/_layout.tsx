@@ -19,6 +19,8 @@ import { AppThemeProvider, useAppTheme } from '@/theme/ThemeProvider';
 import { TabBar } from '@/kit/TabBar';
 import { BreakdownProvider } from '@/state/Breakdown';
 import { PrivacyProvider } from '@/state/Privacy';
+import { useLocked } from '@/lib/vault';
+import { LockScreen } from '@/ui/Lock';
 
 export { ErrorBoundary } from 'expo-router';
 
@@ -57,6 +59,7 @@ export default function RootLayout() {
 
 function Shell() {
   const { colors, name } = useAppTheme();
+  const locked = useLocked();
 
   useEffect(() => {
     if (Platform.OS !== 'web') return;
@@ -86,6 +89,15 @@ function Shell() {
     icon.href = `${prefix}/orka-tile.svg`;
     document.head.appendChild(icon);
   }, [colors.bg]);
+
+  if (locked) {
+    return (
+      <View style={{ flex: 1, backgroundColor: colors.bg }}>
+        <StatusBar style={name === 'dark' ? 'light' : 'dark'} />
+        <LockScreen />
+      </View>
+    );
+  }
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>

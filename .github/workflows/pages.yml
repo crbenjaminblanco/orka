@@ -30,9 +30,11 @@ jobs:
         working-directory: backend
       - run: npm ci
         working-directory: ui
-      # Sin .env: no hay token. El JSON de datos no se copia al sitio; solo entra la vista ya armada.
+      # Sin .env: no hay token de Gemini. La vista se cifra con ORKA_PAGE_KEY y no queda un JSON legible.
       - run: node scripts/snapshot.mjs
         working-directory: backend
+        env:
+          ORKA_PAGE_KEY: ${{ secrets.ORKA_PAGE_KEY }}
       - run: npx expo export --platform web
         working-directory: ui
         env:

@@ -32,23 +32,34 @@ export function accountSummary(account?: Account) {
   return type;
 }
 
-/** Color de identidad de cada banco para su monograma (ayuda a reconocerlo de un vistazo). */
-const BANK_COLORS: Record<string, string> = {
-  Cashback: '#0E8C7E',
-  Promerica: '#2E8B3E',
-  Millas: '#3B5BDB',
-  'Banco Nacional': '#1D4E89',
-  BAC: '#C92A2A',
-  Cash: '#5C6B7A',
-  [ALL_BANKS]: '#0E1116',
+export type Issuer = { name: string; mark: string; color: string; accent: string; deep: string };
+
+/**
+ * Banco emisor y sus colores de marca, tomados de los logos y sitios oficiales (nov 2026):
+ * - Banco Nacional: azul #133D8D y verde #B0BC22 (logo.svg de bncr.fi.cr), celeste #099DD9 del sitio.
+ * - BAC Credomatic: rojo #E4002B (bac_logo.svg de baccredomatic.com). Cashback y Millas son tarjetas BAC.
+ * - Promerica: verde #00693C y verde lima #69BE28 (promerica.fi.cr).
+ */
+const ISSUERS: Record<string, Issuer> = {
+  'Banco Nacional': { name: 'Banco Nacional', mark: 'BN', color: '#133D8D', accent: '#B0BC22', deep: '#071B3B' },
+  BAC: { name: 'BAC Credomatic', mark: 'BAC', color: '#E4002B', accent: '#FF5A6E', deep: '#6B0014' },
+  Promerica: { name: 'Promerica', mark: 'P', color: '#00693C', accent: '#69BE28', deep: '#00301B' },
+  Cash: { name: 'Efectivo', mark: '₡', color: '#3B4250', accent: '#A0A7B1', deep: '#0E1116' },
+  [ALL_BANKS]: { name: 'Todas', mark: 'O', color: '#0E1116', accent: '#2DD4BF', deep: '#04131B' },
 };
 
-export function bankColor(bank: string) {
-  return BANK_COLORS[bank] ?? '#5C6B7A';
+/** Tarjetas que emite cada banco: Cashback y Millas son de BAC. */
+const CARD_ISSUER: Record<string, string> = { Cashback: 'BAC', Millas: 'BAC' };
+
+export function issuerOf(bank: string): Issuer {
+  return ISSUERS[CARD_ISSUER[bank] ?? bank] ?? { name: bank, mark: bank.slice(0, 2).toUpperCase(), color: '#5C6B7A', accent: '#A0A7B1', deep: '#0E1116' };
 }
 
+export function bankColor(bank: string) {
+  return issuerOf(bank).color;
+}
+
+/** Marca del banco emisor en el monograma: BN, BAC, P. */
 export function bankInitials(bank: string) {
-  const label = bankLabel(bank);
-  const words = label.split(/\s+/).filter(Boolean);
-  return (words.length > 1 ? words[0][0] + words[1][0] : label.slice(0, 2)).toUpperCase();
+  return issuerOf(bank).mark;
 }

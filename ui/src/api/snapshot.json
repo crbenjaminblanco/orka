@@ -1,7 +1,7 @@
 {
-  "me": { "nombre": "" },
-  "accounts": [],
-  "salary": {},
-  "salaryResult": null,
-  "periods": {}
+  "locked": true,
+  "iter": 120000,
+  "salt": "",
+  "iv": "",
+  "data": ""
 }

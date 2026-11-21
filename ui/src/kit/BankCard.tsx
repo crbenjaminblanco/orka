@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { View } from 'react-native';
 
-import { bankColor, bankLabel } from '@/lib/accounts';
+import { bankLabel, issuerOf } from '@/lib/accounts';
 import { fontFamily, space } from '@/theme/tokens';
 import { AppText } from '@/ui/Text';
 import { useFmt } from './Amount';
@@ -19,7 +19,7 @@ type Props = {
 /** Tarjeta física del banco: su color, lo que le debes y lo que cobra este mes. */
 export function BankCard({ bank, type, debt, month, schedule, width, selected }: Props) {
   const fmt = useFmt();
-  const base = bankColor(bank);
+  const issuer = issuerOf(bank);
   return (
     <View
       style={{
@@ -30,9 +30,9 @@ export function BankCard({ bank, type, debt, month, schedule, width, selected }:
         opacity: selected === false ? 0.55 : 1,
         transform: [{ scale: selected === false ? 0.95 : 1 }],
       }}>
-      <LinearGradient colors={[base, '#0E1116']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', inset: 0 }} />
+      <LinearGradient colors={[issuer.color, issuer.deep]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', inset: 0 }} />
       <LinearGradient
-        colors={['rgba(255,255,255,0)', 'rgba(45,212,191,0.28)', 'rgba(244,114,182,0.28)']}
+        colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0)', issuer.accent + '55']}
         start={{ x: 0.3, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={{ position: 'absolute', inset: 0 }}
@@ -43,7 +43,9 @@ export function BankCard({ bank, type, debt, month, schedule, width, selected }:
             <AppText style={{ color: '#FFFFFF', fontFamily: fontFamily.bold, fontSize: 18 }}>{bankLabel(bank)}</AppText>
             <AppText style={{ color: 'rgba(255,255,255,0.7)', fontFamily: fontFamily.medium, fontSize: 12.5 }}>{type}</AppText>
           </View>
-          <View style={{ width: 34, height: 24, borderRadius: 6, backgroundColor: 'rgba(255,255,255,0.28)' }} />
+          <View style={{ minWidth: 34, height: 24, paddingHorizontal: 6, borderRadius: 6, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center' }}>
+            <AppText style={{ color: issuer.color, fontFamily: fontFamily.heavy, fontSize: 11 }}>{issuer.mark}</AppText>
+          </View>
         </View>
         <View>
           <AppText style={{ color: 'rgba(255,255,255,0.7)', fontFamily: fontFamily.medium, fontSize: 12.5 }}>{debt > 0 ? 'Le debes' : 'Sin deudas'}</AppText>

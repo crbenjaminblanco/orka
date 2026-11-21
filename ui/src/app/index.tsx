@@ -12,6 +12,7 @@ import { MonthPill, MovementItem } from '@/kit/Items';
 import { Reveal } from '@/kit/Reveal';
 import { Stat } from '@/kit/Stat';
 import { Avatar, GroupLabel } from '@/kit/Rows';
+import { ShareList } from '@/kit/ShareList';
 import { Glass, Panel, SectionTitle, Sheet } from '@/kit/Surfaces';
 import { Tap } from '@/kit/Tap';
 import { bankColor, bankInitials, bankLabel } from '@/lib/accounts';
@@ -149,14 +150,6 @@ function Body({ data }: { data: PeriodResponse }) {
         </Glass>
       </Reveal>
 
-      <Reveal index={1}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-          <ActionPill label="Por pagar" icon="time-outline" dark={filter === 'pending'} onPress={() => setFilter('pending')} />
-          <ActionPill label="Pagado" icon="checkmark-circle-outline" dark={filter === 'paid'} onPress={() => setFilter('paid')} />
-          <ActionPill label="Ingresos" icon="cash-outline" dark={filter === 'income'} onPress={() => setFilter('income')} />
-        </View>
-      </Reveal>
-
       {insights.length > 0 && (
         <Reveal index={2}>
           <View style={{ gap: space.md }}>
@@ -188,20 +181,20 @@ function Body({ data }: { data: PeriodResponse }) {
 
       {small.all.length > 0 && (
         <Reveal index={3}>
-          <Tap
-            onPress={() =>
-              show({
-                title: 'Suscripciones y gastos hormiga',
-                subtitle: `Pagos chicos que se repiten. Al año suman ${fmt.compact(small.yearly)}.`,
-                rows: small.all,
-                groupBy: 'category',
-                groups: ['category', 'account', 'priority'],
-              })
-            }
-            accessibilityLabel={`Suscripciones y gastos hormiga: ${fmt.compact(small.monthly)} al mes. Ver distribución`}
-            scale={0.98}>
-            <Panel>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+          <Panel>
+              <Tap
+                onPress={() =>
+                  show({
+                    title: 'Suscripciones y gastos hormiga',
+                    subtitle: `Pagos chicos que se repiten. Al año suman ${fmt.compact(small.yearly)}.`,
+                    rows: small.all,
+                    groupBy: 'category',
+                    groups: ['category', 'account', 'priority'],
+                  })
+                }
+                accessibilityLabel={`Suscripciones y gastos hormiga: ${fmt.compact(small.monthly)} al mes. Ver distribución`}
+                scale={1}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
                 <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.warningSoft, alignItems: 'center', justifyContent: 'center' }}>
                   <Ionicons name="cafe-outline" size={19} color={colors.warning} />
                 </View>
@@ -212,7 +205,7 @@ function Body({ data }: { data: PeriodResponse }) {
                   </AppText>
                 </View>
                 <Ionicons name="pie-chart-outline" size={16} color={colors.subtle} />
-              </View>
+              </Tap>
               <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
                 <View>
                   <Amount amount={small.monthly} size="md" />
@@ -229,27 +222,23 @@ function Body({ data }: { data: PeriodResponse }) {
                   </AppText>
                 </View>
               </View>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                {small.all.slice(0, 6).map((r) => (
-                  <View key={`${r.kind}-${r.index}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.surfaceAlt, borderRadius: 999, paddingHorizontal: 10, height: 28 }}>
-                    <AppText variant="caption" style={{ fontFamily: fontFamily.semibold }} numberOfLines={1}>
-                      {movementTitle(r)}
-                    </AppText>
-                    <AppText variant="caption" tone="muted" tabular>
-                      {fmt.money(r.monto, r.tipo_moneda)}
-                    </AppText>
-                  </View>
-                ))}
-              </View>
+              <ShareList rows={small.all} lens="category" />
               {small.subscriptions[0] ? (
                 <AppText variant="small" tone="muted">
                   Si dejas {movementTitle(small.subscriptions[0])}, te ahorras {fmt.compact(small.subscriptions[0].crc * 12)} al año. Revisa cuáles no usaste este mes.
                 </AppText>
               ) : null}
             </Panel>
-          </Tap>
         </Reveal>
       )}
+
+      <Reveal index={1}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+          <ActionPill label="Por pagar" icon="time-outline" dark={filter === 'pending'} onPress={() => setFilter('pending')} />
+          <ActionPill label="Pagado" icon="checkmark-circle-outline" dark={filter === 'paid'} onPress={() => setFilter('paid')} />
+          <ActionPill label="Ingresos" icon="cash-outline" dark={filter === 'income'} onPress={() => setFilter('income')} />
+        </View>
+      </Reveal>
 
       <Reveal index={4}>
         <Sheet

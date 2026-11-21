@@ -1,21 +1,8 @@
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
-import snapshot from './snapshot.json';
 import type { Account, ChatTurn, PeriodResponse, SalaryInputs, SalaryResult } from './types';
-
-/** Vista publicada: no llama a la API ni lleva la clave del chat. */
-const published = process.env.EXPO_PUBLIC_STATIC === '1';
-
-type Snapshot = {
-  me: { nombre?: string };
-  accounts: Account[];
-  salary: SalaryInputs;
-  salaryResult: SalaryResult | null;
-  periods: Record<string, PeriodResponse>;
-};
-
-const view = snapshot as Snapshot;
+import { getSnapshot, published, type Snapshot } from '@/lib/vault';
 
 const API_PORT = 3001;
 
@@ -80,6 +67,12 @@ export function periodQuery({ year, month }: MonthKey) {
   return params.toString();
 }
 
+function view(): Promise<Snapshot> {
+  const snapshot = getSnapshot();
+  if (!snapshot) return Promise.reject(new ApiError('Abre la vista con tu clave.', 401));
+  return Promise.resolve(snapshot);
+}
+
 function sameSalary(left: SalaryInputs, right: SalaryInputs) {
   const keys = new Set([...Object.keys(left), ...Object.keys(right)]);
   for (const key of keys) {
@@ -94,21 +87,25 @@ function sameSalary(left: SalaryInputs, right: SalaryInputs) {
 export const api = {
   period: (key: MonthKey) => {
     if (!published) return request<PeriodResponse>(`/api/v1/finance/period?${periodQuery(key)}`);
-    const hit = view.periods[`${key.year}-${key.month}`];
-    if (!hit) return Promise.reject(new ApiError('Ese mes no está en esta vista.', 404));
-    return Promise.resolve(hit);
+    return view().then((snapshot) => {
+      const hit = snapshot.periods[`${key.year}-${key.month}`];
+      if (!hit) throw new ApiError('Ese mes no está en esta vista.', 404);
+      return hit;
+    });
   },
-  accounts: () => (published ? Promise.resolve(view.accounts) : request<Account[]>('/api/v1/finance/accounts')),
-  me: () => (published ? Promise.resolve(view.me) : request<{ nombre?: string }>('/api/v1/me')),
-  salaryProfile: () => (published ? Promise.resolve(view.salary) : request<SalaryInputs>('/api/v1/salary/profile')),
+  accounts: () => (published ? view().then((snapshot) => snapshot.accounts) : request<Account[]>('/api/v1/finance/accounts')),
+  me: () => (published ? view().then((snapshot) => snapshot.me) : request<{ nombre?: string }>('/api/v1/me')),
+  salaryProfile: () => (published ? view().then((snapshot) => snapshot.salary) : request<SalaryInputs>('/api/v1/salary/profile')),
   saveSalaryProfile: (inputs: SalaryInputs) => {
     if (published) return Promise.reject(new ApiError('En el teléfono el salario no se guarda. Cámbialo desde la computadora.', 0));
     return request<SalaryInputs>('/api/v1/salary/profile', { method: 'PUT', body: JSON.stringify(inputs) });
   },
   calculateSalary: (inputs: SalaryInputs) => {
     if (!published) return request<SalaryResult>('/api/v1/salary/calculate', { method: 'POST', body: JSON.stringify(inputs) });
-    if (view.salaryResult && sameSalary(inputs, view.salary)) return Promise.resolve(view.salaryResult);
-    return Promise.reject(new ApiError('En el teléfono se muestra el salario que ya guardaste.', 0));
+    return view().then((saved) => {
+      if (saved.salaryResult && sameSalary(inputs, saved.salary)) return saved.salaryResult;
+      throw new ApiError('En el teléfono se muestra el salario que ya guardaste.', 0);
+    });
   },
   aiStatus: () => (published ? Promise.resolve({ configured: false }) : request<{ configured: boolean }>('/api/v1/ai/status')),
   chat: (message: string, history: ChatTurn[], key: MonthKey) => {

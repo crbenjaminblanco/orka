@@ -10,25 +10,22 @@ import { BarChart, LineChart, StackBar } from '@/kit/Charts';
 import { MonthPill } from '@/kit/Items';
 import { Reveal } from '@/kit/Reveal';
 import { Stat } from '@/kit/Stat';
+import { ShareList, type ShareLens } from '@/kit/ShareList';
 import { Tap } from '@/kit/Tap';
-import { Avatar } from '@/kit/Rows';
 import { Panel, SectionTitle } from '@/kit/Surfaces';
-import { bankColor, bankInitials, bankOf } from '@/lib/accounts';
-import { categoryMeta } from '@/lib/categories';
 import { monthLabel, monthShort } from '@/lib/dates';
-import { byAccount, byCategory, byGroup, byPriority, personalBudget, rowsOf, RULE, type Slice } from '@/lib/finance';
+import { personalBudget, rowsOf, RULE } from '@/lib/finance';
 import { formatPercent } from '@/lib/format';
 import { useBreakdown } from '@/state/Breakdown';
 import { useMonth } from '@/state/MonthProvider';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
-import { ProgressBar } from '@/ui/Data';
 import { PeriodGate } from '@/ui/PeriodGate';
 import { Screen } from '@/ui/Screen';
 import { Loading } from '@/ui/StateView';
 import { AppText } from '@/ui/Text';
 
-type Lens = 'category' | 'account' | 'priority' | 'group';
+type Lens = Exclude<ShareLens, 'kind'>;
 
 export default function Analysis() {
   const { month } = useMonth();
@@ -68,11 +65,6 @@ function Body({ data, trend, months }: { data: PeriodResponse; trend?: PeriodRes
   ].filter((p) => p.value > 0);
 
   const { expenses } = rowsOf(data);
-  const slices: Slice[] = { category: byCategory, account: byAccount, priority: byPriority, group: byGroup }[lens](expenses);
-  const totalExp = slices.reduce((s, x) => s + x.value, 0);
-  const max = slices[0]?.value ?? 1;
-  const sliceKey = (r: (typeof expenses)[number]) =>
-    lens === 'category' ? r.categoria || 'Otros' : lens === 'account' ? bankOf(r.cuenta) : lens === 'priority' ? r.prioridad ?? 'other' : r.label || 'Personal';
 
   return (
     <>
@@ -144,41 +136,8 @@ function Body({ data, trend, months }: { data: PeriodResponse; trend?: PeriodRes
             value={lens}
             onChange={setLens}
           />
-          <Panel style={{ gap: 0 }}>
-            {slices.map((s, i) => {
-              const leading =
-                lens === 'account' ? (
-                  <Avatar initials={bankInitials(s.key)} color={bankColor(bankOf(s.key))} size={40} />
-                ) : (
-                  <Avatar icon={lens === 'category' ? categoryMeta(s.key).icon : lens === 'priority' ? 'flag-outline' : 'people-outline'} size={40} />
-                );
-              return (
-                <Tap
-                  key={s.key}
-                  onPress={() => show({ title: s.label, subtitle: `${formatPercent(totalExp ? (s.value / totalExp) * 100 : 0)} de tus gastos del mes.`, rows: expenses.filter((r) => sliceKey(r) === s.key), groups: ['account', 'category', 'priority'] })}
-                  accessibilityLabel={`${s.label}: ${fmt.compact(s.value)}. Ver pagos`}
-                  scale={0.985}
-                  style={{ paddingVertical: 10, gap: 8, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: colors.border }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-                    {leading}
-                    <View style={{ flex: 1 }}>
-                      <AppText variant="label" numberOfLines={1}>
-                        {s.label}
-                      </AppText>
-                      <AppText variant="caption" tone="muted">
-                        {s.count} {s.count === 1 ? 'pago' : 'pagos'} · {formatPercent(totalExp ? (s.value / totalExp) * 100 : 0)}
-                      </AppText>
-                    </View>
-                    <AppText variant="label" tabular>
-                      {fmt.compact(s.value)}
-                    </AppText>
-                  </View>
-                  <View style={{ paddingLeft: 52 }}>
-                    <ProgressBar value={(s.value / max) * 100} color={colors.text} height={4} />
-                  </View>
-                </Tap>
-              );
-            })}
+          <Panel style={{ paddingVertical: space.sm }}>
+            <ShareList key={lens} rows={expenses} lens={lens} />
           </Panel>
         </View>
       </Reveal>
