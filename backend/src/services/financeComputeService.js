@@ -84,12 +84,15 @@ export async function getFinancePeriod(query) {
     balanceByCurrency,
     balanceCombinedCrc: buildCombinedCrcBalance(balanceByCurrency, fx),
     expenses,
-    recurringExpenses: enrichItemsWithCrc(
-      bundle.expenses.filter((item) => item.activo !== false && item.es_recurrente && !item.propiedad),
-      fx,
-    ),
     income,
     loans,
     propiedades: bundle.propiedades,
+    // Plantillas que se repiten, no solo las de este mes. Así un cobro anual entra en el total al año.
+    recurringExpenses: enrichItemsWithCrc(
+      bundle.expenses
+        .map((item, index) => ({ ...item, _originalIndex: index }))
+        .filter((item) => item.activo !== false && item.es_recurrente),
+      fx,
+    ),
   }
 }

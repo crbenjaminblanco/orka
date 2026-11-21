@@ -249,8 +249,25 @@ export function annualCost(row: Row) {
   return row.crc * timesPerYear(row);
 }
 
+/** Lo que pesa en un mes. Un cobro anual se reparte en doce; una cuota mensual se queda entera. */
 function monthlyEquivalent(row: Row) {
-  return row.es_recurrente ? annualCost(row) / 12 : row.crc;
+  if (!row.es_recurrente) return row.crc;
+  if ((row.frecuencia_recurrencia || 'mensual') === 'anual') return annualCost(row) / 12;
+  return row.crc;
+}
+
+/**
+ * Antes de que empiece no cuenta, y un plan de N cuotas se acaba en la última.
+ * Un cobro anual entra durante los doce meses previos a su fecha, no solo el mes en que se paga.
+ */
+function planStillOpen(row: Row, year: number, month: number) {
+  const start = parseDay(row.fecha_inicio || row.fecha_emision);
+  if (!start) return true;
+  const elapsed = (year - start.getFullYear()) * 12 + (month - (start.getMonth() + 1));
+  if ((row.frecuencia_recurrencia || 'mensual') === 'anual') return elapsed > -12;
+  if (elapsed < 0) return false;
+  const total = Number(row.cuotas_totales);
+  return !Number.isFinite(total) || total <= 0 || elapsed < total;
 }
 
 function isSubscription(row: Row) {
@@ -268,17 +285,21 @@ export function smallSpending(period: PeriodResponse) {
   const { expenses } = rowsOf(period);
   const personal = expenses.filter((r) => !r.propiedad);
   const rate = period.fx?.venta;
-  const catalog = (period.recurringExpenses?.length ? withCrc(period.recurringExpenses, 'expense', rate) : personal.filter((r) => r.es_recurrente)).filter(
-    (r) => !r.propiedad,
-  );
+  const year = period.filter?.year;
+  const month = period.filter?.month;
+  const catalog = (period.recurringExpenses?.length ? withCrc(period.recurringExpenses, 'expense', rate) : personal.filter((r) => r.es_recurrente))
+    .filter((r) => !r.propiedad && r.activo !== false)
+    .filter((r) => (year && month ? planStillOpen(r, year, month) : true));
+  const recurring = catalog
+    .filter((r) => isSubscription(r) || isAnt(r))
+    .map((r) => ({ ...r, crc: monthlyEquivalent(r) }));
+  const oneOff = personal.filter((r) => !r.es_recurrente && isAnt(r));
   // Gustos primero y de mayor a menor: la primera es la que más conviene revisar.
-  const subscriptions = personal
+  const subscriptions = recurring
     .filter(isSubscription)
     .sort((a, b) => Number(b.prioridad === 'want') - Number(a.prioridad === 'want') || b.crc - a.crc);
-  const ants = personal.filter(isAnt);
-  const monthly = sum(subscriptions) + sum(ants);
-  const yearly =
-    catalog.filter((r) => isSubscription(r) || isAnt(r)).reduce((total, row) => total + annualCost(row), 0) +
-    sum(personal.filter((r) => !r.es_recurrente && isAnt(r)));
-  return { subscriptions, ants, all: [...subscriptions, ...ants].sort((a, b) => b.crc - a.crc), monthly, yearly };
+  const ants = [...recurring.filter((r) => !isSubscription(r)), ...oneOff];
+  const all = [...recurring, ...oneOff].sort((a, b) => b.crc - a.crc);
+  const yearly = catalog.filter((r) => isSubscription(r) || isAnt(r)).reduce((total, row) => total + annualCost(row), 0) + sum(oneOff);
+  return { subscriptions, ants, all, monthly: sum(all), yearly };
 }

@@ -18,6 +18,7 @@ export type Movement = {
   frecuencia_recurrencia?: string;
   intervalo_recurrencia?: number;
   cuotas_totales?: number;
+  fecha_inicio?: string;
   activo?: boolean;
   prioridad?: Priority;
   _originalIndex?: number;
@@ -59,11 +60,11 @@ export type PeriodResponse = {
   balanceCombinedCrc: { total: number; breakdown: Breakdown; currency: 'CRC' };
   balanceByCurrency: Record<Currency, { total: number; breakdown: Breakdown }>;
   expenses: Movement[];
-  /** Plantillas activas que se repiten, para el total al año aunque este mes no cobren. */
-  recurringExpenses?: Movement[];
   income: Movement[];
   loans: Loan[];
   propiedades: Property[];
+  /** Gastos que se repiten, aunque este mes no se cobren. */
+  recurringExpenses?: Movement[];
 };
 
 export type SalaryInputs = {
