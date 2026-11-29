@@ -30,7 +30,7 @@ function NavLink({ label, active, onPress }: { label: string; active: boolean; o
           justifyContent: 'center',
           outlineStyle: 'none',
           cursor: 'pointer',
-          ...(focused ? { boxShadow: 'inset 0 0 0 2px rgba(169,189,201,0.9)', borderRadius: 8 } : null),
+          ...(focused ? { boxShadow: 'inset 0 0 0 2px rgba(255,255,255,0.9)', borderRadius: 8 } : null),
         } as object;
       }}>
       {(state) => {
@@ -57,7 +57,7 @@ export function TopBar() {
   return (
     <View
       accessibilityRole="navigation"
-      style={{ height: layout.topBar, backgroundColor: '#0F2436', borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.1)', zIndex: 20 }}>
+      style={{ height: layout.topBar, backgroundColor: '#0D0E10', borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.1)', zIndex: 20 }}>
       <View style={{ flex: 1, width: '100%', maxWidth: layout.siteMax, alignSelf: 'center', paddingHorizontal: space.xxl, flexDirection: 'row', alignItems: 'center' }}>
         <Pressable
           onPress={() => router.navigate('/panel')}

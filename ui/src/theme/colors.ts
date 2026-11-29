@@ -67,32 +67,32 @@ export type ColorTokens = {
 };
 
 /**
- * Orka (como la referencia de bienestar), un solo mundo: fondo teal-salvia y TODO encima es vidrio
- * translúcido con texto blanco. Los botones son píldoras blancas con texto teal; el teal profundo
- * marca selección (pestaña, barra elegida, etiquetas) y el naranja vive solo en círculos de ícono.
+ * Orka, un solo mundo casi negro (como una app moderna de iOS): superficies apenas visibles con
+ * borde de 1 px, texto blanco con jerarquía por opacidad (100 / 72 / 50 %), botones blancos con
+ * texto casi negro y un solo acento cálido (dorado → ámbar) para lo que importa.
  * Los estados son tonos claros (menta, coral, ámbar, durazno) medidos sobre el vidrio: nada de
  * verde oscuro ni morado sobre verde.
  */
 const light: ColorTokens = {
-  bg: '#16314A',
-  depthTop: '#08131F',
-  depthBottom: '#1B3449',
-  mist: '#163049',
-  surface: 'rgba(255,255,255,0.14)',
-  surfaceAlt: 'rgba(255,255,255,0.10)',
-  border: 'rgba(255,255,255,0.4)',
+  bg: '#0D0E10',
+  depthTop: '#08090B',
+  depthBottom: '#141518',
+  mist: '#111215',
+  surface: 'rgba(255,255,255,0.06)',
+  surfaceAlt: 'rgba(255,255,255,0.04)',
+  border: 'rgba(255,255,255,0.14)',
   caustic: 'rgba(255,255,255,0.9)',
-  shadow: '#08131F',
+  shadow: '#08090B',
   text: '#FFFFFF',
-  muted: 'rgba(255,255,255,0.92)',
-  subtle: 'rgba(255,255,255,0.85)',
+  muted: 'rgba(255,255,255,0.72)',
+  subtle: 'rgba(255,255,255,0.5)',
   primary: '#FFFFFF',
-  primarySoft: 'rgba(255,255,255,0.18)',
-  onPrimary: '#08131F',
-  deepFrom: '#08131F',
-  deepTo: '#16314A',
+  primarySoft: 'rgba(255,255,255,0.10)',
+  onPrimary: '#08090B',
+  deepFrom: '#1C1D21',
+  deepTo: '#121316',
   onDeep: '#FFFFFF',
-  onDeepMuted: '#E3EEEB',
+  onDeepMuted: 'rgba(255,255,255,0.72)',
   ember: '#F2762E',
   onEmber: '#FFFFFF',
   emberText: '#FFD9BF',
@@ -108,19 +108,19 @@ const light: ColorTokens = {
   debtSoft: 'rgba(255,217,143,0.18)',
   warning: '#FFEBB5',
   warningSoft: 'rgba(255,235,181,0.16)',
-  glass: 'rgba(255,255,255,0.14)',
-  glassBorder: 'rgba(255,255,255,0.55)',
+  glass: 'rgba(255,255,255,0.045)',
+  glassBorder: 'rgba(255,255,255,0.10)',
   blurTint: 'dark',
-  hairline: 'rgba(255,255,255,0.22)',
-  track: 'rgba(255,255,255,0.24)',
-  tint: 'rgba(255,255,255,0.16)',
-  tintBorder: 'rgba(255,255,255,0.4)',
+  hairline: 'rgba(255,255,255,0.08)',
+  track: 'rgba(255,255,255,0.12)',
+  tint: 'rgba(255,255,255,0.08)',
+  tintBorder: 'rgba(255,255,255,0.16)',
   onTint: '#FFFFFF',
-  sheet: 'rgba(8,19,31,0.94)',
-  glow: 'rgba(169,189,201,0.12)',
-  brand: '#16314A',
-  dock: '#08131F',
-  scrim: 'rgba(8,19,31,0.55)',
+  sheet: 'rgba(20,21,24,0.98)',
+  glow: 'rgba(242,118,46,0.10)',
+  brand: '#0D0E10',
+  dock: '#08090B',
+  scrim: 'rgba(8,9,11,0.55)',
 };
 
 /** Orka tiene un solo look (claro); el oscuro reutiliza la misma paleta por compatibilidad. */

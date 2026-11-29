@@ -8,8 +8,8 @@ import { radius, space } from '@/theme/tokens';
 import { AppText } from '@/ui/Text';
 
 /**
- * Superficies de Orka: por defecto, vidrio translúcido sobre el teal con borde de luz y texto
- * blanco (esquinas de 28). `dark` es teal profundo, para lo que debe destacar.
+ * Superficies de Orka: por defecto, casi invisibles sobre el negro, con borde de 1 px y un brillo
+ * suave arriba (esquinas de 28). `dark` es la superficie profunda, para lo que debe destacar.
  */
 type Glow = 'none' | 'warm' | 'dark';
 
@@ -21,8 +21,11 @@ export function Frost({ radius: r, glow = 'none' }: { radius: number; glow?: Glo
       {dark ? (
         <LinearGradient colors={[colors.deepFrom, colors.deepTo]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
       ) : (
-        // El vidrio de la barra "Pregúntale a Orka": blanco translúcido plano, sin desenfoque.
-        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.glass }} />
+        // Superficie casi invisible sobre el negro, con un brillo suave arriba (como una tarjeta de iOS).
+        <>
+          <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.glass }} />
+          <LinearGradient colors={['rgba(255,255,255,0.06)', 'rgba(255,255,255,0)']} locations={[0, 0.5]} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
+        </>
       )}
       {glow === 'warm' ? (
         // Calidez naranja muy suave en la esquina inferior derecha.

@@ -515,6 +515,9 @@ const es = {
   'mv.autoPay': "Pago automático",
   'assistant.replyFailed': "No pudimos responder: {error}",
   'accounts.missing': "Falta {amount}",
+  'assistant.suggest1': "¿Cuánto me queda este mes?",
+  'assistant.suggest2': "¿Qué deuda pago primero?",
+  'assistant.suggest3': "¿En qué gasto de más?",
 } as const
 
 export type MessageKey = keyof typeof es
@@ -1036,6 +1039,9 @@ const en: Record<MessageKey, string> = {
   'mv.autoPay': "Automatic payment",
   'assistant.replyFailed': "We couldn't reply: {error}",
   'accounts.missing': "{amount} to go",
+  'assistant.suggest1': "How much do I have left this month?",
+  'assistant.suggest2': "Which debt should I pay first?",
+  'assistant.suggest3': "Where am I overspending?",
 }
 
 export const messages = { es, en }

@@ -47,7 +47,7 @@ const FILTERS: { value: Filter; label: MessageKey }[] = [
 const published = process.env.EXPO_PUBLIC_STATIC === '1';
 
 const WHITE = '#FFFFFF';
-const glassPill = { backgroundColor: 'rgba(255,255,255,0.14)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.55)' } as const;
+const glassPill = { backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' } as const;
 
 /** Logo junto a Orka; foto (o inicial) junto a lo que escribes. */
 function ChatFace({ who }: { who: 'orka' | 'me' }) {
@@ -216,11 +216,11 @@ export default function Assistant({ embedded = false, height }: { embedded?: boo
         borderRadius: 28,
         paddingLeft: 6,
         paddingRight: 6,
-        backgroundColor: 'rgba(255,255,255,0.22)',
+        backgroundColor: 'rgba(255,255,255,0.06)',
         borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.55)',
+        borderColor: 'rgba(255,255,255,0.14)',
       }}>
-      <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' }}>
         <OrkaAIMark size={18} color={WHITE} />
       </View>
       <View style={{ flex: 1, minWidth: 0, height: '100%', justifyContent: 'center' }}>
@@ -229,7 +229,7 @@ export default function Assistant({ embedded = false, height }: { embedded?: boo
           onChangeText={setText}
           editable={enabled}
           placeholder=""
-          placeholderTextColor="rgba(255,255,255,0.8)"
+          placeholderTextColor="rgba(255,255,255,0.5)"
           onSubmitEditing={() => send(text)}
           returnKeyType="send"
           accessibilityLabel={t('assistant.askA11y')}
@@ -319,14 +319,14 @@ export default function Assistant({ embedded = false, height }: { embedded?: boo
             {!chatOpen && !tipsOpen && (
               <View style={{ height: embedded ? windowHeight - space.md - bottom - (enabled ? 56 + 28 : 24) - 4 : Math.max(560, windowHeight - insets.top - space.md - bottom - 36), justifyContent: 'center' }}>
                 {/* El velero queda pegado a la pregunta: el lienzo de luces trae aire propio abajo. */}
-                <View pointerEvents="none" style={{ alignItems: 'center', marginBottom: -18 }}>
+                <View pointerEvents="none" style={{ alignItems: 'center', marginBottom: -6 }}>
                   <Drift>
                     <AiOrb size={embedded ? 120 : 176} />
                   </Drift>
                 </View>
                 <View style={{ alignItems: 'center', gap: 12, paddingBottom: 4 }}>
-                  <AppText style={{ fontFamily: fontFamily.light, fontSize: embedded ? 26 : 34, lineHeight: embedded ? 32 : 40, letterSpacing: -0.8, textAlign: 'center', color: 'rgba(255,255,255,0.96)' }}>
-                    {t('assistant.helpA')}<Em>{t('assistant.helpEm')}</Em>{t('assistant.helpB')}{name ? ',' : '?'}
+                  <AppText style={{ fontFamily: fontFamily.semibold, fontSize: embedded ? 28 : 36, lineHeight: embedded ? 31 : 39, letterSpacing: embedded ? -1 : -1.5, textAlign: 'center', color: '#FFFFFF' }}>
+                    {t('assistant.helpA')}<Em glow>{t('assistant.helpEm')}</Em>{t('assistant.helpB')}{name ? ',' : '?'}
                     {name ? (
                       <>
                         {'\n'}
@@ -355,12 +355,26 @@ export default function Assistant({ embedded = false, height }: { embedded?: boo
                     scale={0.98}>
                     <View style={{ height: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: WHITE, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                       <Ionicons name="bulb-outline" size={15} color={colors.emberOnLight} />
-                      <AppText variant="small" style={{ fontFamily: fontFamily.medium, color: '#17302C' }}>
+                      <AppText variant="small" style={{ fontFamily: fontFamily.medium, color: '#0D0E10' }}>
                         {t('assistant.tips')}
                       </AppText>
                     </View>
                   </Tap>
                   {enabled && !embedded ? <View style={{ alignSelf: 'stretch', marginTop: 16 }}>{askBar}</View> : null}
+                  {/* Preguntas listas para tocar, como atajos: escribir es opcional. */}
+                  {enabled ? (
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.sm, marginTop: embedded ? 4 : 2 }}>
+                      {(['assistant.suggest1', 'assistant.suggest2', 'assistant.suggest3'] as const).map((key) => (
+                        <Tap key={key} onPress={() => send(t(key))} accessibilityLabel={t(key)} scale={0.96}>
+                          <View style={{ height: 32, paddingHorizontal: 12, borderRadius: 16, justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' }}>
+                            <AppText variant="caption" style={{ color: 'rgba(255,255,255,0.85)', fontFamily: fontFamily.medium }}>
+                              {t(key)}
+                            </AppText>
+                          </View>
+                        </Tap>
+                      ))}
+                    </View>
+                  ) : null}
                 </View>
               </View>
             )}
@@ -420,7 +434,7 @@ export default function Assistant({ embedded = false, height }: { embedded?: boo
                         ...(mine ? { backgroundColor: WHITE } : glassPill),
                       }}>
                       {mine ? (
-                        <AppText style={{ color: '#17302C', fontSize: 15.5, lineHeight: 22 }} selectable>
+                        <AppText style={{ color: '#0D0E10', fontSize: 15.5, lineHeight: 22 }} selectable>
                           {t.text}
                         </AppText>
                       ) : (
@@ -466,7 +480,7 @@ export default function Assistant({ embedded = false, height }: { embedded?: boo
       {chatOpen && awayFromEnd ? (
         <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: bottom + 56 + 12, alignItems: 'center' }}>
           <Tap onPress={() => toEnd()} accessibilityLabel={t('assistant.toEnd')} scale={0.92}>
-            <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center', boxShadow: '0 8px 20px -10px rgba(10,30,27,0.6)' }}>
+            <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center', boxShadow: '0 8px 20px -10px rgba(0,0,0,0.6)' }}>
               <Ionicons name="arrow-down" size={18} color={colors.brand} />
             </View>
           </Tap>

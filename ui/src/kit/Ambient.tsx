@@ -27,7 +27,7 @@ export function SunsetGlow() {
   return (
     <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: -60, left: -60, right: -60, bottom: 0 }, style]}>
       <LinearGradient
-        colors={[colors.glow, 'rgba(169,189,201,0.06)', 'rgba(169,189,201,0)']}
+        colors={[colors.glow, 'rgba(242,118,46,0.03)', 'rgba(242,118,46,0)']}
         locations={[0, 0.3, 0.6]}
         start={{ x: 1, y: 0 }}
         end={{ x: 0.2, y: 0.55 }}
@@ -46,7 +46,7 @@ export function Backdrop() {
     <>
       <LinearGradient
         pointerEvents="none"
-        colors={['#08131F', '#10263A', '#163049', '#1B3449']}
+        colors={['#08090B', '#0D0E10', '#111215', '#141518']}
         locations={[0, 0.38, 0.78, 1]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
@@ -54,7 +54,7 @@ export function Backdrop() {
       />
       <LinearGradient
         pointerEvents="none"
-        colors={['rgba(232,239,243,0)', 'rgba(232,239,243,0.06)', 'rgba(232,239,243,0)']}
+        colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.025)', 'rgba(255,255,255,0)']}
         locations={[0.2, 0.55, 0.9]}
         start={{ x: 0, y: 0.15 }}
         end={{ x: 1, y: 0.75 }}

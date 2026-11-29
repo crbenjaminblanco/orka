@@ -296,7 +296,7 @@ function Chips({ label, value, options, labels, onChange }: { label: string; val
           return (
             <Tap key={option} onPress={() => onChange(option)} accessibilityLabel={labels?.[i] || option} accessibilityState={{ selected: active }}>
               <View style={{ minHeight: 36, paddingHorizontal: 12, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? '#FFFFFF' : 'rgba(255,255,255,0.12)' }}>
-                <AppText style={{ fontFamily: fontFamily.medium, fontSize: 14, color: active ? '#16314A' : '#FFFFFF' }}>{labels?.[i] || option}</AppText>
+                <AppText style={{ fontFamily: fontFamily.medium, fontSize: 14, color: active ? '#0D0E10' : '#FFFFFF' }}>{labels?.[i] || option}</AppText>
               </View>
             </Tap>
           );

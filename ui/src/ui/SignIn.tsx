@@ -110,25 +110,25 @@ export function SignInScreen() {
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: space.xl }}>
         <View style={{ width: '100%', maxWidth: layout.appMax, alignSelf: 'center', gap: space.lg, alignItems: 'center' }}>
           {/* El velero pegado al saludo: el lienzo de luces trae aire propio abajo. */}
-          <View style={{ marginBottom: -28 }}>
+          <View style={{ marginBottom: -16 }}>
             <Drift>
               <AiOrb size={168} />
             </Drift>
           </View>
 
           <View style={{ gap: 8, alignItems: 'center', alignSelf: 'stretch' }}>
-            <AppText accessibilityRole="header" style={{ fontFamily: fontFamily.light, fontSize: 40, lineHeight: 46, letterSpacing: -0.8, textAlign: 'center' }}>
+            <AppText accessibilityRole="header" style={{ fontFamily: fontFamily.semibold, fontSize: 42, lineHeight: 46, letterSpacing: -1.9, textAlign: 'center' }}>
               {t(copy.title[0])}
-              <Em>{t(copy.title[1])}</Em>
+              <Em glow>{t(copy.title[1])}</Em>
             </AppText>
-            <AppText style={{ fontFamily: fontFamily.regular, fontSize: 18, lineHeight: 26, textAlign: 'center', color: 'rgba(255,255,255,0.82)' }}>
+            <AppText style={{ fontFamily: fontFamily.regular, fontSize: 18, lineHeight: 26, textAlign: 'center', color: 'rgba(255,255,255,0.72)' }}>
               {note || t(copy.body)}
             </AppText>
           </View>
 
           {/* Formulario en un grupo de vidrio; cada campo es una fila como en Ajustes de iOS. */}
           <View style={{ gap: space.sm, alignSelf: 'stretch' }}>
-            <View style={{ borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.14)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)', overflow: 'hidden' }}>
+            <View style={{ borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', overflow: 'hidden' }}>
               {needsEmail ? (
                 <Field
                   icon="mail-outline"
@@ -198,7 +198,7 @@ export function SignInScreen() {
             style={({ pressed }) => ({
               alignSelf: 'stretch',
               height: 52,
-              borderRadius: 22,
+              borderRadius: 12,
               alignItems: 'center',
               justifyContent: 'center',
               backgroundColor: '#FFFFFF',
@@ -206,7 +206,7 @@ export function SignInScreen() {
               transform: [{ translateY: ready ? 0 : 6 }],
               ...(Platform.OS === 'web' ? ({ transitionProperty: 'opacity, transform', transitionDuration: '180ms', cursor: 'pointer' } as object) : null),
             })}>
-            <AppText style={{ fontFamily: fontFamily.semibold, fontSize: 17, color: '#16314A' }}>
+            <AppText style={{ fontFamily: fontFamily.semibold, fontSize: 17, color: '#0D0E10' }}>
               {busy ? t('auth.wait') : t(copy.cta)}
             </AppText>
           </Pressable>

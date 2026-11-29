@@ -55,9 +55,9 @@ export function BarChart({ data, format, height = 150, initial }: { data: Point[
               width={bar}
               height={h}
               rx={Math.min(10, bar / 2)}
-              // Barras de vidrio blanco y la elegida en carbón, como la referencia.
-              fill={on ? colors.brand : 'rgba(255,255,255,0.55)'}
-              stroke={on ? 'none' : 'rgba(255,255,255,0.9)'}
+              // Barras grises apenas visibles; la elegida en ámbar, el único acento.
+              fill={on ? '#F2A04E' : 'rgba(255,255,255,0.16)'}
+              stroke={on ? 'none' : 'rgba(255,255,255,0.22)'}
               strokeWidth={1}
             />
           );

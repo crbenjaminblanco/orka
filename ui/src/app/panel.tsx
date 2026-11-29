@@ -49,11 +49,11 @@ export default function Home() {
   const header = (
     <View style={{ gap: space.lg }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-        <AppText accessibilityRole="header" style={{ flex: 1, fontFamily: fontFamily.light, fontSize: 24, lineHeight: 30, letterSpacing: -0.5, color: 'rgba(255,255,255,0.92)' }}>
+        <AppText accessibilityRole="header" style={{ flex: 1, fontFamily: fontFamily.semibold, fontSize: 28, lineHeight: 31, letterSpacing: -1.1, color: '#FFFFFF' }}>
           {t('panel.hello')}
           {name ? ',' : ''}
           {name ? '\n' : ''}
-          {name ? <Em>{name}</Em> : null}
+          {name ? <Em glow>{name}</Em> : null}
         </AppText>
         {site ? null : <AccountButton size={64} />}
       </View>
@@ -76,7 +76,7 @@ export default function Home() {
           </View>
           {/* Pegado al consejo: es la forma de seguir esa idea con Orka. */}
           <Tap onPress={() => router.navigate('/assistant')} accessibilityLabel={t('panel.ask')} scale={0.98} style={{ marginTop: 10 }}>
-            <View style={{ height: 50, borderRadius: 16, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 14, paddingRight: 16, backgroundColor: 'rgba(255,255,255,0.22)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.55)' }}>
+            <View style={{ height: 50, borderRadius: 16, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 14, paddingRight: 16, backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' }}>
               <OrkaAIMark size={22} color="#FFFFFF" spark={colors.ember} />
               <AskPrompt label={t('panel.ask')} />
             </View>
@@ -94,10 +94,10 @@ export default function Home() {
           <AppText variant="small" style={{ color: 'rgba(255,255,255,0.75)' }}>
             {t('panel.today', { date: todayLabel() })}
           </AppText>
-          <AppText accessibilityRole="header" style={{ fontFamily: fontFamily.light, fontSize: 32, lineHeight: 40, letterSpacing: -0.8, color: 'rgba(255,255,255,0.92)' }}>
+          <AppText accessibilityRole="header" style={{ fontFamily: fontFamily.semibold, fontSize: 40, lineHeight: 44, letterSpacing: -1.8, color: '#FFFFFF' }}>
             {t('panel.hello')}
             {name ? ', ' : ''}
-            {name ? <Em>{name}</Em> : null}
+            {name ? <Em glow>{name}</Em> : null}
           </AppText>
         </View>
         <MonthPill compact />

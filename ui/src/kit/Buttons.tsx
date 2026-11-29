@@ -97,7 +97,7 @@ export function Tabs<T extends string>({ options, value, onChange }: { options: 
             <AppText
               variant="label"
               numberOfLines={1}
-              style={{ fontSize: 13.5, color: active ? '#FFFFFF' : '#17302C', fontFamily: fontFamily.medium }}>
+              style={{ fontSize: 13.5, color: active ? '#FFFFFF' : '#0D0E10', fontFamily: fontFamily.medium }}>
               {o.label}
             </AppText>
           </Tap>
@@ -125,11 +125,11 @@ export function Chips<T extends string>({ options, value, onChange }: { options:
               borderRadius: radius.pill,
               justifyContent: 'center',
               // Chips como la píldora "Ver deudas": blancos con tinta; el activo en teal profundo.
-              backgroundColor: active ? '#08131F' : '#FFFFFF',
+              backgroundColor: active ? '#08090B' : '#FFFFFF',
               borderWidth: 1,
-              borderColor: active ? '#08131F' : '#FFFFFF',
+              borderColor: active ? '#08090B' : '#FFFFFF',
             }}>
-            <AppText variant="small" style={{ color: active ? '#FFFFFF' : '#17302C', fontFamily: fontFamily.medium }}>
+            <AppText variant="small" style={{ color: active ? '#FFFFFF' : '#0D0E10', fontFamily: fontFamily.medium }}>
               {o.label}
             </AppText>
           </Tap>

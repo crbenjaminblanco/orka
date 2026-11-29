@@ -130,7 +130,7 @@ function AccountSheet({ open, name, onClose }: { open: boolean; name: string; on
             borderWidth: 0.5,
             borderColor: colors.hairline,
             paddingBottom: site ? space.sm : insets.bottom + space.md,
-            ...(site ? { boxShadow: '0 20px 50px -12px rgba(4,12,20,0.7)' } : null),
+            ...(site ? { boxShadow: '0 20px 50px -12px rgba(0,0,0,0.7)' } : null),
           }}>
           {site ? null : <View style={{ alignSelf: 'center', width: 38, height: 4, borderRadius: 2, backgroundColor: colors.border, marginTop: 10 }} />}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingTop: space.md }}>

@@ -77,7 +77,7 @@ export function TabBar() {
               pointerEvents="none"
               animate={{ opacity: active ? 1 : 0, scale: active ? 1 : 0.85 }}
               transition={spring as never}
-              style={{ position: 'absolute', top: 0, bottom: 0, left: 2, right: 2, borderRadius: (BAR_HEIGHT - PAD * 2) / 2, backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: '#A9BDC9' }}
+              style={{ position: 'absolute', top: 0, bottom: 0, left: 2, right: 2, borderRadius: (BAR_HEIGHT - PAD * 2) / 2, backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: 'rgba(255,255,255,0.6)' }}
             />
             <AppIcon ios={active ? item.sfActive : item.sf} fallback={active ? item.active : item.icon} size={21} color={color} />
             <AppText numberOfLines={1} style={{ marginTop: 3, fontSize: 10, lineHeight: 13, color, fontFamily: active ? fontFamily.semibold : fontFamily.medium }}>
@@ -106,10 +106,10 @@ export function TabBar() {
           paddingHorizontal: PAD,
           flexDirection: 'row',
           alignItems: 'center',
-          boxShadow: '0 18px 36px -16px rgba(6,24,21,0.8)',
+          boxShadow: '0 18px 36px -16px rgba(0,0,0,0.8)',
         }}>
         <BlurView intensity={30} tint="dark" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
-        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(8,19,31,0.82)' }} />
+        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(8,9,11,0.82)' }} />
         {LEFT.map(tab)}
 
         <View style={{ width: AI + 12, alignItems: 'center' }}>
@@ -130,7 +130,7 @@ export function TabBar() {
                 borderWidth: aiActive ? 2 : 1,
                 borderColor: aiActive ? '#FFFFFF' : 'rgba(255,255,255,0.35)',
               }}>
-              <LinearGradient colors={['#5F7F98', '#2E4F6B']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
+              <LinearGradient colors={['#34353A', '#16171A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
               <View style={{ zIndex: 1 }}>
                 <WhaleO size={28} />
               </View>

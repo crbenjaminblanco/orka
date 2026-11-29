@@ -51,10 +51,10 @@ export function IaPanel() {
             height: panelHeight,
             borderRadius: 24,
             overflow: 'hidden',
-            backgroundColor: '#132B41',
+            backgroundColor: '#141518',
             borderWidth: 1,
             borderColor: 'rgba(255,255,255,0.14)',
-            boxShadow: '0 24px 60px -12px rgba(4,12,20,0.7)',
+            boxShadow: '0 24px 60px -12px rgba(0,0,0,0.7)',
             zIndex: 40,
           }}>
           <View style={{ height: 52, paddingLeft: space.lg, paddingRight: space.sm, flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.08)' }}>
@@ -103,7 +103,7 @@ export function IaPanel() {
             justifyContent: 'center',
             borderWidth: 1,
             borderColor: focused ? WHITE : 'rgba(255,255,255,0.35)',
-            boxShadow: '0 14px 30px -10px rgba(4,12,20,0.75)',
+            boxShadow: '0 14px 30px -10px rgba(0,0,0,0.75)',
             transform: [{ scale: hovered ? 1.06 : 1 }],
             transitionProperty: 'transform',
             transitionDuration: '150ms',
@@ -112,7 +112,7 @@ export function IaPanel() {
             zIndex: 41,
           } as object;
         }}>
-        <LinearGradient colors={['#5F7F98', '#2E4F6B']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
+        <LinearGradient colors={['#34353A', '#16171A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
         {open ? <Ionicons name="close" size={26} color={WHITE} /> : <WhaleO size={32} />}
       </Pressable>
     </>
