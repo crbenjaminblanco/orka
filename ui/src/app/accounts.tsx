@@ -1,4 +1,4 @@
-import { ink, fg } from '@/theme/ink';
+import { fg, ink, liquid } from '@/theme/ink';
 import { Ionicons } from '@expo/vector-icons';
 import { Link, router } from 'expo-router';
 import { useRef, useState } from 'react';
@@ -322,7 +322,7 @@ function Body({ data }: { data: PeriodResponse }) {
 function AddChip({ label, href }: { label: string; href: string }) {
   return (
     <Link href={href as never}>
-      <View style={{ minHeight: 36, paddingHorizontal: 14, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: ink(0.14) }}>
+      <View style={{ minHeight: 36, paddingHorizontal: 14, borderRadius: 18, alignItems: 'center', justifyContent: 'center', ...liquid('soft') }}>
         <AppText variant="label">{label}</AppText>
       </View>
     </Link>

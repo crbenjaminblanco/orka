@@ -1,4 +1,4 @@
-import { ink, fg, onFg } from '@/theme/ink';
+import { fg, ink, liquid, onFg } from '@/theme/ink';
 import { Rise } from '@/kit/Reveal';
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode, type Ref } from 'react';
@@ -134,7 +134,7 @@ export function SignInScreen() {
 
           {/* Formulario en un grupo de vidrio; cada campo es una fila como en Ajustes de iOS. */}
           <View style={{ gap: space.sm, alignSelf: 'stretch' }}>
-            <View style={{ borderRadius: 16, backgroundColor: ink(0.05), borderWidth: 1, borderColor: ink(0.12), overflow: 'hidden' }}>
+            <View style={{ borderRadius: 16, ...liquid(), overflow: 'hidden' }}>
               {needsEmail ? (
                 <Field
                   icon="mail-outline"

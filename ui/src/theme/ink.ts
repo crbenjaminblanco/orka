@@ -34,6 +34,29 @@ export function isLightTheme() {
 /** Desenfoque del fondo para el cristal (solo web; en el teléfono nativo queda la translucidez). */
 export const glassBlur = { backdropFilter: 'blur(24px) saturate(180%)', WebkitBackdropFilter: 'blur(24px) saturate(180%)' } as object;
 
+type Strength = 'soft' | 'regular' | 'strong';
+
+/**
+ * Vidrio líquido (como iOS moderno), en ambos temas: relleno translúcido con desenfoque del
+ * fondo, borde de luz y un brillo interior arriba. Reemplaza los grises planos de pastillas,
+ * chips, campos y menús. `strong` es para lo que flota encima (menús, ventanas).
+ */
+export function liquid(strength: Strength = 'regular'): object {
+  const light = isLightTheme();
+  const fill = light ? { soft: 0.38, regular: 0.55, strong: 0.78 }[strength] : { soft: 0.06, regular: 0.09, strong: 0.0 }[strength];
+  const blur = strength === 'strong' ? 40 : 24;
+  return {
+    backgroundColor: light ? `rgba(255,255,255,${fill})` : strength === 'strong' ? 'rgba(24,25,30,0.78)' : `rgba(255,255,255,${fill})`,
+    borderWidth: 1,
+    borderColor: light ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.14)',
+    boxShadow: light
+      ? 'inset 0 1px 0 rgba(255,255,255,0.95), 0 8px 24px -12px rgba(30,41,82,0.22)'
+      : 'inset 0 1px 0 rgba(255,255,255,0.10), 0 10px 30px -14px rgba(0,0,0,0.7)',
+    backdropFilter: `blur(${blur}px) saturate(180%)`,
+    WebkitBackdropFilter: `blur(${blur}px) saturate(180%)`,
+  };
+}
+
 export function themeTokens() {
   return active;
 }

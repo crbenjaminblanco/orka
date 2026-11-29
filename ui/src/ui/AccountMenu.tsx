@@ -1,4 +1,4 @@
-import { fg, ink, onFg } from '@/theme/ink';
+import { fg, ink, liquid, onFg } from '@/theme/ink';
 import { Ionicons } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
@@ -130,15 +130,13 @@ function AccountSheet({ open, name, onClose }: { open: boolean; name: string; on
             width: site ? 360 : '100%',
             maxWidth: layout.appMax,
             maxHeight: '100%',
-            backgroundColor: colors.sheet,
-            borderTopLeftRadius: site ? 16 : radius.sheet,
-            borderTopRightRadius: site ? 16 : radius.sheet,
-            borderBottomLeftRadius: site ? 16 : 0,
-            borderBottomRightRadius: site ? 16 : 0,
-            borderWidth: 0.5,
-            borderColor: colors.hairline,
+            // Vidrio líquido fuerte: se desenfoca lo de atrás, así el menú se lee sobre cualquier página.
+            ...liquid('strong'),
+            borderTopLeftRadius: site ? 18 : radius.sheet,
+            borderTopRightRadius: site ? 18 : radius.sheet,
+            borderBottomLeftRadius: site ? 18 : 0,
+            borderBottomRightRadius: site ? 18 : 0,
             paddingBottom: site ? space.sm : insets.bottom + space.md,
-            ...(site ? { boxShadow: '0 20px 50px -12px rgba(0,0,0,0.7)' } : null),
           }}>
           {site ? null : <View style={{ alignSelf: 'center', width: 38, height: 4, borderRadius: 2, backgroundColor: colors.border, marginTop: 10 }} />}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingTop: space.md }}>
@@ -257,7 +255,7 @@ function Secret({ value, onChangeText, placeholder }: { value: string; onChangeT
   const [hidden, setHidden] = useState(true);
   const { t } = useI18n();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 48, paddingHorizontal: space.md, borderRadius: 14, backgroundColor: ink(0.1), borderWidth: 1, borderColor: ink(0.28) }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 48, paddingHorizontal: space.md, borderRadius: 14, ...liquid() }}>
       <TextInput
         value={value}
         onChangeText={onChangeText}

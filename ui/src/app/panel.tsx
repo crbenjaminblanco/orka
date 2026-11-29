@@ -1,4 +1,4 @@
-import { ink, fg , glassBlur } from '@/theme/ink';
+import { fg, glassBlur, ink, liquid } from '@/theme/ink';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { View } from 'react-native';
@@ -77,7 +77,7 @@ export default function Home() {
           </View>
           {/* Pegado al consejo: es la forma de seguir esa idea con Orka. */}
           <Tap onPress={() => router.navigate('/assistant')} accessibilityLabel={t('panel.ask')} scale={0.98} style={{ marginTop: 10 }}>
-            <View style={{ height: 50, borderRadius: 16, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 14, paddingRight: 16, backgroundColor: ink(0.06), borderWidth: 1, borderColor: ink(0.14) }}>
+            <View style={{ height: 50, borderRadius: 16, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 14, paddingRight: 16, ...liquid() }}>
               <OrkaAIMark size={22} color={fg()} spark={colors.ember} />
               <AskPrompt label={t('panel.ask')} />
             </View>
@@ -228,7 +228,7 @@ function Body({ data }: { data: PeriodResponse }) {
                 {fmt.money(Math.abs(budget.free))}
               </AppText>
               {budget.income > 0 && budget.free > 0 ? (
-                <View style={{ height: 26, paddingHorizontal: 10, borderRadius: 13, backgroundColor: ink(0.14), justifyContent: 'center' }}>
+                <View style={{ height: 26, paddingHorizontal: 10, borderRadius: 13, ...liquid('soft'), justifyContent: 'center' }}>
                   <AppText style={{ fontFamily: fontFamily.medium, fontSize: 12, lineHeight: 16, color: fg() }}>
                     {formatPercent((budget.free / budget.income) * 100)}
                   </AppText>

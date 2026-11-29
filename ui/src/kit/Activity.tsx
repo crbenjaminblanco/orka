@@ -1,4 +1,4 @@
-import { fg, ink } from '@/theme/ink';
+import { fg, ink, liquid } from '@/theme/ink';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Children, createContext, useContext, type ReactNode } from 'react';
@@ -102,7 +102,7 @@ export function ActivityTile({
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 6 }}>
             {badge ? (
-              <View style={{ flexShrink: 1, height: 24, paddingHorizontal: 10, borderRadius: 12, backgroundColor: ink(0.08), justifyContent: 'center', marginBottom: 4 }}>
+              <View style={{ flexShrink: 1, height: 24, paddingHorizontal: 10, borderRadius: 12, ...liquid('soft'), justifyContent: 'center', marginBottom: 4 }}>
                 <AppText numberOfLines={1} style={{ fontFamily: fontFamily.medium, fontSize: 11, lineHeight: 14, color: fg() }}>
                   {badge}
                 </AppText>

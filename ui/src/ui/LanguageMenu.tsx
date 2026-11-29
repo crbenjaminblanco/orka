@@ -1,4 +1,4 @@
-import { ink, fg } from '@/theme/ink';
+import { fg, ink, liquid } from '@/theme/ink';
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -36,9 +36,7 @@ export function LanguageMenu({ align = 'end', names = false }: { align?: 'start'
             flexDirection: 'row',
             alignItems: 'center',
             gap: 6,
-            backgroundColor: ink(0.14),
-            borderWidth: 1,
-            borderColor: ink(0.4),
+            ...liquid(),
           }}>
           <AppText style={{ fontFamily: fontFamily.semibold, fontSize: names ? 15 : 13, letterSpacing: names ? 0 : 0.4, color: fg() }}>{names ? current.label : current.short}</AppText>
           <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={14} color={ink(0.8)} />
@@ -54,9 +52,8 @@ export function LanguageMenu({ align = 'end', names = false }: { align?: 'start'
             minWidth: 168,
             borderRadius: 14,
             overflow: 'hidden',
-            backgroundColor: '#10283C',
-            borderWidth: 1,
-            borderColor: ink(0.28),
+            ...liquid('strong'),
+            zIndex: 30,
           }}>
           {OPTIONS.map((option) => {
             const selected = locale === option.code;

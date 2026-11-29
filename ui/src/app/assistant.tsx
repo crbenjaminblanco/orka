@@ -1,4 +1,4 @@
-import { fg, ink, onFg } from '@/theme/ink';
+import { fg, ink, liquid, onFg } from '@/theme/ink';
 import { translate , useI18n } from '@/i18n';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -47,7 +47,8 @@ const FILTERS: { value: Filter; label: MessageKey }[] = [
 
 const published = process.env.EXPO_PUBLIC_STATIC === '1';
 
-const glassPill = { backgroundColor: ink(0.06), borderWidth: 1, borderColor: ink(0.14) } as const;
+/** Píldora de vidrio líquido (se calcula al pintar, con el tema activo). */
+const glassPill = () => liquid();
 
 /** Logo junto a Orka; foto (o inicial) junto a lo que escribes. */
 function ChatFace({ who }: { who: 'orka' | 'me' }) {
@@ -86,7 +87,7 @@ function Drift({ children }: { children: React.ReactNode }) {
 function NavButton({ icon, label, onPress }: { icon: React.ComponentProps<typeof Ionicons>['name']; label: string; onPress: () => void }) {
   return (
     <Tap onPress={onPress} accessibilityLabel={label} scale={0.9}>
-      <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', ...glassPill }}>
+      <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', ...glassPill() }}>
         <Ionicons name={icon} size={20} color={fg()} />
       </View>
     </Tap>
@@ -216,11 +217,9 @@ export default function Assistant({ embedded = false, height }: { embedded?: boo
         borderRadius: 28,
         paddingLeft: 6,
         paddingRight: 6,
-        backgroundColor: ink(0.06),
-        borderWidth: 1,
-        borderColor: ink(0.14),
+        ...liquid(),
       }}>
-      <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: ink(0.08), alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: 44, height: 44, borderRadius: 22, ...liquid('soft'), alignItems: 'center', justifyContent: 'center' }}>
         <OrkaAIMark size={18} color={fg()} />
       </View>
       <View style={{ flex: 1, minWidth: 0, height: '100%', justifyContent: 'center' }}>
@@ -343,7 +342,7 @@ export default function Assistant({ embedded = false, height }: { embedded?: boo
                   </Rise>
                   {/* Solo "Ver consejos": las preguntas se escriben abajo, así queda espacio. */}
                   {!enabled ? (
-                    <View style={{ marginTop: 6, alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: 22, ...glassPill }}>
+                    <View style={{ marginTop: 6, alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: 22, ...glassPill() }}>
                       <Ionicons name="information-circle-outline" size={20} color={fg()} />
                       <AppText variant="small" style={{ flex: 1, color: fg() }}>
                         {published ? t('assistant.chatOffWeb') : t('assistant.chatOffLocal')}
@@ -370,7 +369,7 @@ export default function Assistant({ embedded = false, height }: { embedded?: boo
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.sm, marginTop: embedded ? 4 : 2 }}>
                       {(['assistant.suggest1', 'assistant.suggest2', 'assistant.suggest3'] as const).map((key) => (
                         <Tap key={key} onPress={() => send(t(key))} accessibilityLabel={t(key)} scale={0.96}>
-                          <View style={{ height: 32, paddingHorizontal: 12, borderRadius: 16, justifyContent: 'center', backgroundColor: ink(0.06), borderWidth: 1, borderColor: ink(0.12) }}>
+                          <View style={{ height: 32, paddingHorizontal: 12, borderRadius: 16, justifyContent: 'center', ...liquid() }}>
                             <AppText variant="caption" style={{ color: ink(0.85), fontFamily: fontFamily.medium }}>
                               {t(key)}
                             </AppText>
@@ -435,7 +434,7 @@ export default function Assistant({ embedded = false, height }: { embedded?: boo
                         borderBottomLeftRadius: mine ? 22 : 6,
                         paddingHorizontal: 16,
                         paddingVertical: 11,
-                        ...(mine ? { backgroundColor: fg() } : glassPill),
+                        ...(mine ? { backgroundColor: fg() } : glassPill()),
                       }}>
                       {mine ? (
                         <AppText style={{ color: onFg(), fontSize: 15.5, lineHeight: 22 }} selectable>
@@ -452,7 +451,7 @@ export default function Assistant({ embedded = false, height }: { embedded?: boo
             {chatOpen && live ? (
               <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.sm, alignSelf: 'flex-start', maxWidth: '88%' }}>
                 <ChatFace who="orka" />
-                <View style={{ flexShrink: 1, borderRadius: 22, borderBottomLeftRadius: 6, paddingHorizontal: 16, paddingVertical: 11, ...glassPill }} accessibilityLiveRegion="polite">
+                <View style={{ flexShrink: 1, borderRadius: 22, borderBottomLeftRadius: 6, paddingHorizontal: 16, paddingVertical: 11, ...glassPill() }} accessibilityLiveRegion="polite">
                   {live.text ? (
                     <LiveReply text={live.text} done={live.done} reduced={reduced} onCaughtUp={commitLive} />
                   ) : (

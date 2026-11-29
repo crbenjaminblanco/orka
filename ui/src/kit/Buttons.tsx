@@ -1,4 +1,4 @@
-import { fg, ink, onFg } from '@/theme/ink';
+import { fg, ink, liquid, onFg } from '@/theme/ink';
 import { Ionicons } from '@expo/vector-icons';
 import { ScrollView, View } from 'react-native';
 
@@ -126,9 +126,7 @@ export function Chips<T extends string>({ options, value, onChange }: { options:
               borderRadius: radius.pill,
               justifyContent: 'center',
               // El activo relleno con la tinta del tema; los demás, apenas un velo con borde fino.
-              backgroundColor: active ? fg() : ink(0.06),
-              borderWidth: 1,
-              borderColor: active ? fg() : ink(0.12),
+              ...(active ? { backgroundColor: fg(), borderWidth: 1, borderColor: fg() } : liquid()),
             }}>
             <AppText variant="small" style={{ color: active ? onFg() : fg(), fontFamily: fontFamily.medium }}>
               {o.label}

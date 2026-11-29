@@ -1,4 +1,4 @@
-import { fg, ink, onFg } from '@/theme/ink';
+import { fg, ink, liquid, onFg } from '@/theme/ink';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Platform, TextInput, View } from 'react-native';
@@ -281,7 +281,7 @@ function Field({ label, value, onChange, keyboard }: { label: string; value: str
         onChangeText={onChange}
         keyboardType={keyboard}
         placeholderTextColor={ink(0.45)}
-        style={{ minHeight: 48, paddingHorizontal: 14, borderRadius: 14, color: fg(), backgroundColor: ink(0.1), borderWidth: 1, borderColor: ink(0.28), fontFamily: fontFamily.regular, fontSize: 16 }}
+        style={{ minHeight: 48, paddingHorizontal: 14, borderRadius: 14, color: fg(), ...liquid(), fontFamily: fontFamily.regular, fontSize: 16 }}
       />
     </View>
   );

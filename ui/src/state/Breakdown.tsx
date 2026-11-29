@@ -1,3 +1,4 @@
+import { liquid } from '@/theme/ink';
 import { Ionicons } from '@expo/vector-icons';
 import { MotiView } from 'moti';
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
@@ -9,7 +10,7 @@ import type { MessageKey } from '@/i18n/messages';
 import { Amount } from '@/kit/Amount';
 import { Chips } from '@/kit/Buttons';
 import { StackBar } from '@/kit/Charts';
-import { SHARE_SHADES, ShareList, type ShareLens } from '@/kit/ShareList';
+import { shareShade, ShareList, type ShareLens } from '@/kit/ShareList';
 import { bankOf } from '@/lib/accounts';
 import type { Row } from '@/lib/finance';
 import { useAppTheme } from '@/theme/ThemeProvider';
@@ -86,11 +87,9 @@ function BreakdownSheet({ req, onClose }: { req: BreakdownRequest; onClose: () =
           style={{
             width: '100%',
             maxWidth: layout.appMax,
-            backgroundColor: colors.sheet,
+            ...liquid('strong'),
             borderTopLeftRadius: radius.sheet,
             borderTopRightRadius: radius.sheet,
-            borderWidth: 0.5,
-            borderColor: colors.hairline,
             overflow: 'hidden',
             paddingBottom: insets.bottom + space.md,
             maxHeight: height * 0.86,
@@ -115,7 +114,7 @@ function BreakdownSheet({ req, onClose }: { req: BreakdownRequest; onClose: () =
           <ScrollView contentContainerStyle={{ padding: space.lg, gap: space.lg }}>
             <View style={{ gap: space.md }}>
               <Amount amount={total} size="lg" />
-              <StackBar parts={groups.map((g, i) => ({ key: g.key, value: g.total, color: SHARE_SHADES[i % SHARE_SHADES.length] }))} height={14} />
+              <StackBar parts={groups.map((g, i) => ({ key: g.key, value: g.total, color: shareShade(i) }))} height={14} />
               <AppText variant="caption" tone="muted">
                 {translate(req.rows.length === 1 ? 'breakdown.summaryOne' : 'breakdown.summaryMany', { rows: req.rows.length, groups: groups.length === 1 ? translate('breakdown.groupOne') : translate('breakdown.groupMany', { count: groups.length }) })}
               </AppText>

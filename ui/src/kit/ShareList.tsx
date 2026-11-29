@@ -24,7 +24,8 @@ export type ShareLens = 'category' | 'account' | 'priority' | 'kind' | 'group';
 
 /** Del más oscuro al más claro, en el orden de la lista. */
 /** Categorías en orden fijo: tonos claros que se leen sobre el teal (sin morados ni verdes oscuros); van con nombre y monto al lado. */
-export const SHARE_SHADES = [fg(), '#7C8CFF', '#3DDC97', '#FF66F4', '#2483FF', '#FFD166', '#B49BFF'];
+/** Colores de cada grupo; el primero es la tinta del tema (se calcula al pintar). */
+export const shareShade = (i: number) => [fg(), '#7C8CFF', '#3DDC97', '#FF66F4', '#2483FF', '#FFD166', '#B49BFF'][i % 7];
 
 const PRIORITY_KEY: Record<string, MessageKey> = {
   must: 'priority.must',
@@ -117,7 +118,7 @@ export function ShareList({ rows, lens, measure }: { rows: Row[]; lens: ShareLen
               {lens === 'account' ? (
                 <Avatar initials={bankInitials(group.key)} color={bankColor(group.key)} size={40} />
               ) : (
-                <Avatar icon={iconOf(group.key, lens)} tint={SHARE_SHADES[index % SHARE_SHADES.length]} size={40} />
+                <Avatar icon={iconOf(group.key, lens)} tint={shareShade(index)} size={40} />
               )}
               <View style={{ flex: 1, gap: 2 }}>
                 <AppText variant="label" numberOfLines={1}>
