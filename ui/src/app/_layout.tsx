@@ -74,12 +74,12 @@ function Shell() {
   const pathname = usePathname();
   const signedIn = !AUTH_ENABLED || auth.status === 'signedIn';
 
-  // En el sitio, Orka IA vive en el panel lateral: la portada es Panel, con el panel abierto.
+  // En el sitio la portada es Panel (el chat queda cerrado); solo un enlace a Orka IA lo abre.
   useEffect(() => {
     if (!site || !signedIn) return;
     if (pathname === '/' || pathname === '/assistant') {
       router.replace('/panel');
-      ia.setOpen(true);
+      if (pathname === '/assistant') ia.setOpen(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [site, signedIn, pathname]);
