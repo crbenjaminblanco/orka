@@ -1,31 +1,19 @@
-import { useEffect, useId } from 'react';
-import { View } from 'react-native';
+import { useEffect } from 'react';
+import { Image, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
-import Svg, { Defs, LinearGradient as SvgGradient, Path, Stop } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 
 import { AppText } from './Text';
 
-/** Velero de Orka: vela mayor, foque dorado y casco. Mismo dibujo que el ícono de la app. */
+const ORKA_MARK = require('../../assets/brand/orka-mark.png');
+
 const SAIL_MAIN = 'M520 200 C 600 330 650 500 660 640 L 520 640 Z';
 const SAIL_JIB = 'M496 270 L 496 640 L 330 640 C 380 520 440 380 496 270 Z';
 const HULL = 'M290 680 L 734 680 C 712 760 650 800 560 800 L 420 800 C 360 800 316 760 290 680 Z';
 
-export function WhaleO({ size = 24, gold = true }: { size?: number; color?: string; eye?: string; weight?: number; gold?: boolean }) {
-  const id = `orka-white-${useId().replace(/:/g, '')}`;
-  return (
-    <Svg width={size} height={size} viewBox="192 180 640 640" accessibilityLabel="Orka">
-      <Defs>
-        <SvgGradient id={id} x1="0.2" y1="0" x2="0.85" y2="1">
-          <Stop offset="0" stopColor="#FFFFFF" />
-          <Stop offset="0.48" stopColor="#F3EEE4" />
-          <Stop offset="1" stopColor="#E4DAC3" />
-        </SvgGradient>
-      </Defs>
-      <Path d={SAIL_MAIN} fill={`url(#${id})`} />
-      <Path d={SAIL_JIB} fill={gold ? '#D9BE84' : `url(#${id})`} />
-      <Path d={HULL} fill={`url(#${id})`} />
-    </Svg>
-  );
+/** Velero de Orka en PNG: vela mayor, foque dorado y casco. Mismo dibujo que el ícono de la app. */
+export function WhaleO({ size = 24 }: { size?: number; color?: string; eye?: string; weight?: number; gold?: boolean }) {
+  return <Image source={ORKA_MARK} accessibilityLabel="Orka" accessibilityIgnoresInvertColors resizeMode="contain" style={{ width: size, height: size }} />;
 }
 
 const HIT = 28;
