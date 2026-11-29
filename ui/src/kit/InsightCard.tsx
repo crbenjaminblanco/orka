@@ -2,6 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { MotiView } from 'moti';
 import { useState } from 'react';
+
+import { translate } from '@/i18n';
 import { View } from 'react-native';
 
 import type { Insight, InsightKind } from '@/lib/insights';
@@ -18,10 +20,10 @@ type Colors = ReturnType<typeof useAppTheme>['colors'];
 /** Cada tipo de consejo tiene su propio papel: así no se ven todos iguales. */
 export function kindStyle(kind: InsightKind, c: Colors) {
   return {
-    alert: { fg: c.expense, bg: c.expenseSoft, group: 'Atiende primero' },
-    tip: { fg: c.warning, bg: c.warningSoft, group: 'Oportunidades' },
-    good: { fg: c.income, bg: c.incomeSoft, group: 'Vas bien' },
-    info: { fg: c.muted, bg: c.surface, group: 'Para saber' },
+    alert: { fg: c.expense, bg: c.expenseSoft, group: translate('insight.groupAlert') },
+    tip: { fg: c.warning, bg: c.warningSoft, group: translate('insight.groupTip') },
+    good: { fg: c.income, bg: c.incomeSoft, group: translate('insight.groupGood') },
+    info: { fg: c.muted, bg: c.surface, group: translate('insight.groupInfo') },
   }[kind];
 }
 
@@ -42,7 +44,7 @@ export function InsightCard({ insight, width }: { insight: Insight; width?: numb
       <Tap
         onPress={() => setOpen((o) => !o)}
         accessibilityState={{ expanded: open }}
-        accessibilityLabel={`${k.group}: ${insight.title}. ${open ? 'Ocultar' : 'Ver'} por qué`}
+        accessibilityLabel={`${k.group}: ${insight.title}. ${open ? translate('insight.hideWhy') : translate('insight.showWhy')}`}
         scale={0.99}
         style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, minHeight: 64 }}>
         <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: k.bg, alignItems: 'center', justifyContent: 'center' }}>
@@ -108,7 +110,7 @@ export function InsightRow({ insight }: { insight: Insight }) {
       iconColor={k.fg}
       title={insight.title}
       onPress={() => setOpen((o) => !o)}
-      accessibilityLabel={`${k.group}: ${insight.title}. ${open ? 'Ocultar' : 'Ver'} por qué`}
+      accessibilityLabel={`${k.group}: ${insight.title}. ${open ? translate('insight.hideWhy') : translate('insight.showWhy')}`}
       right={
         <MotiView animate={{ rotate: open ? '180deg' : '0deg' }} transition={{ type: 'timing', duration: 200 } as never}>
           <Ionicons name="chevron-down" size={16} color="rgba(255,255,255,0.85)" />

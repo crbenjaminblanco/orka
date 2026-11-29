@@ -25,9 +25,9 @@ const salarySchema = z.object({
 
 salaryRouter.use(requireAuth)
 
-salaryRouter.get('/profile', async (_req, res, next) => {
+salaryRouter.get('/profile', async (req, res, next) => {
   try {
-    res.json(getSalaryProfile())
+    res.json(await getSalaryProfile(req.userId))
   } catch (error) {
     next(error)
   }
@@ -36,7 +36,7 @@ salaryRouter.get('/profile', async (_req, res, next) => {
 salaryRouter.put('/profile', async (req, res, next) => {
   try {
     const parsed = salarySchema.parse(req.body)
-    res.json(saveSalaryProfile(parsed))
+    res.json(await saveSalaryProfile(req.userId, parsed))
   } catch (error) {
     next(error)
   }
@@ -51,9 +51,9 @@ salaryRouter.post('/calculate', async (req, res, next) => {
   }
 })
 
-salaryRouter.get('/calculate', async (_req, res, next) => {
+salaryRouter.get('/calculate', async (req, res, next) => {
   try {
-    res.json(await calculateSalaryWithAguinaldoDocs(getSalaryProfile()))
+    res.json(await calculateSalaryWithAguinaldoDocs(await getSalaryProfile(req.userId)))
   } catch (error) {
     next(error)
   }

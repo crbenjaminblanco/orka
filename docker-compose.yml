@@ -1,0 +1,32 @@
+# Base de datos local de Orka (Rancher Desktop con dockerd, o Docker).
+#   npm run db:up       levanta DynamoDB Local y el visor
+#   npm run db:init     crea la tabla `orka`
+#   npm run db:migrate  carga backend/data/*.json como el usuario `local`
+# Los datos quedan en ./docker/dynamodb (ignorado por git) y sobreviven a reinicios.
+services:
+  dynamodb:
+    image: amazon/dynamodb-local:latest
+    container_name: orka-dynamodb
+    # root para poder escribir en la carpeta montada desde la Mac.
+    user: root
+    command: '-jar DynamoDBLocal.jar -sharedDb -dbPath /home/dynamodblocal/data'
+    ports:
+      - '8000:8000'
+    volumes:
+      - ./docker/dynamodb:/home/dynamodblocal/data
+    restart: unless-stopped
+
+  # Visor web de la tabla: http://localhost:8001
+  dynamodb-admin:
+    image: aaronshaf/dynamodb-admin:latest
+    container_name: orka-dynamodb-admin
+    environment:
+      DYNAMO_ENDPOINT: http://dynamodb:8000
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: local
+      AWS_SECRET_ACCESS_KEY: local
+    ports:
+      - '8001:8001'
+    depends_on:
+      - dynamodb
+    restart: unless-stopped

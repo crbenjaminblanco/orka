@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
+import { Image, View } from 'react-native';
 
 import type { IconName } from '@/lib/categories';
 import { useAppTheme } from '@/theme/ThemeProvider';
@@ -9,15 +9,17 @@ import { AppText } from '@/ui/Text';
 import { Tap } from './Tap';
 
 /** Círculo con ícono o con iniciales de color (banco). */
-export function Avatar({ icon, initials, color, tint, size = 44 }: { icon?: IconName; initials?: string; color?: string; tint?: string; size?: number }) {
+export function Avatar({ icon, initials, image, color, tint, size = 44 }: { icon?: IconName; initials?: string; image?: string | null; color?: string; tint?: string; size?: number }) {
   const { colors } = useAppTheme();
   // Un solo estilo en toda la app: círculo teal translúcido (como en la referencia) e ícono o iniciales en blanco.
   // `color` y `tint` (marca del banco, categoría) se aceptan por compatibilidad pero no pintan.
   void color;
   void tint;
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
-      {initials ? (
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+      {image ? (
+        <Image source={{ uri: image }} accessibilityIgnoresInvertColors style={{ width: size, height: size }} />
+      ) : initials ? (
         <AppText style={{ color: '#FFFFFF', fontFamily: fontFamily.semibold, fontSize: size * 0.34 }}>{initials}</AppText>
       ) : icon ? (
         <Ionicons name={icon} size={size * 0.44} color={colors.text} />

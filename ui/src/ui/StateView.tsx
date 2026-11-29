@@ -1,30 +1,33 @@
 import { Ionicons } from '@expo/vector-icons';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
+import { useI18n } from '@/i18n';
 import type { IconName } from '@/lib/categories';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 import { AppText } from './Text';
 
-export function Loading({ label = 'Cargando tus números…' }: { label?: string }) {
+export function Loading({ label }: { label?: string }) {
   const { colors } = useAppTheme();
+  const { t } = useI18n();
   return (
     <View style={{ paddingVertical: space.xxl * 2, alignItems: 'center', gap: space.md }} accessibilityLiveRegion="polite">
       <ActivityIndicator color={colors.primary} />
       <AppText variant="small" tone="muted">
-        {label}
+        {label ?? t('common.loading')}
       </AppText>
     </View>
   );
 }
 
 export function ErrorState({ error, onRetry }: { error?: Error; onRetry?: () => void }) {
+  const { t } = useI18n();
   return (
     <Empty
       icon="cloud-offline-outline"
-      title="No pudimos cargar los datos"
-      body={error?.message ?? 'Intenta de nuevo en un momento.'}
-      action={onRetry ? 'Reintentar' : undefined}
+      title={t('state.loadFail')}
+      body={error?.message ?? t('common.retryBody')}
+      action={onRetry ? t('common.retry') : undefined}
       onAction={onRetry}
     />
   );

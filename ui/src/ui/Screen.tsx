@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Backdrop } from '@/kit/Ambient';
 import { OnBg, useAppTheme } from '@/theme/ThemeProvider';
 import { dockClearance, hitSize, layout, space } from '@/theme/tokens';
+import { AccountButton } from './AccountMenu';
 import { AppText } from './Text';
 import { useWide } from './useWide';
 
@@ -31,9 +32,11 @@ export function Screen({ title, subtitle, back, right, header, children, refresh
   const isWide = useWide();
   const maxWidth = wide && isWide ? layout.wideMax : layout.appMax;
 
+  const account = title || back ? <AccountButton /> : null;
+
   const head = (
     <View style={{ paddingTop: insets.top + space.md, gap: space.lg }}>
-      {title || back || right ? (
+      {title || back || right || account ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: hitSize }}>
           {back && (
             <Pressable
@@ -63,7 +66,12 @@ export function Screen({ title, subtitle, back, right, header, children, refresh
               </AppText>
             ) : null}
           </View>
-          {right}
+          {right || account ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+              {right}
+              {account}
+            </View>
+          ) : null}
         </View>
       ) : null}
       {header}

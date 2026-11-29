@@ -2,50 +2,73 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { MotiView } from 'moti';
-import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, TextInput, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { KeyboardAvoidingView, Image, Platform, ScrollView, TextInput, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { api } from '@/api/client';
+import { useI18n } from '@/i18n';
+import type { MessageKey } from '@/i18n/messages';
 import { useAiStatus, useMe, useNeighbors, usePeriod } from '@/api/hooks';
 import type { ChatTurn } from '@/api/types';
 import { Backdrop } from '@/kit/Ambient';
 import { Chips } from '@/kit/Buttons';
+import { Markdown } from '@/kit/Markdown';
 import { RowGroup } from '@/kit/Group';
+import { Avatar } from '@/kit/Rows';
 import { InsightRow } from '@/kit/InsightCard';
 import { Reveal } from '@/kit/Reveal';
 import { SectionTitle } from '@/kit/Surfaces';
-import { OrkaAIMark } from '@/kit/TabBar';
+import { BAR_HEIGHT, OrkaAIMark } from '@/kit/TabBar';
 import { AiOrb } from '@/ui/Brand';
 import { Tap } from '@/kit/Tap';
 import { monthLabel } from '@/lib/dates';
-import { insightsFor, type InsightKind } from '@/lib/insights';
+import { insightsFor, type Insight, type InsightKind } from '@/lib/insights';
+import { useAuth } from '@/state/Auth';
+import { useAvatarPhoto } from '@/state/AvatarPhoto';
 import { useMonth } from '@/state/MonthProvider';
 import { OnBg, useAppTheme } from '@/theme/ThemeProvider';
-import { dock, fontFamily, layout, space } from '@/theme/tokens';
+import { fontFamily, layout, space } from '@/theme/tokens';
+import { AccountButton } from '@/ui/AccountMenu';
+import { AskPrompt } from '@/ui/AskPrompt';
 import { AppText, Em } from '@/ui/Text';
 
 type Filter = 'all' | InsightKind;
 
-const FILTERS: { value: Filter; label: string }[] = [
-  { value: 'all', label: 'Todos' },
-  { value: 'alert', label: 'Atiende' },
-  { value: 'tip', label: 'Oportunidades' },
-  { value: 'good', label: 'Vas bien' },
-  { value: 'info', label: 'Para saber' },
+const FILTERS: { value: Filter; label: MessageKey }[] = [
+  { value: 'all', label: 'assistant.filterAll' },
+  { value: 'alert', label: 'assistant.filterAlert' },
+  { value: 'tip', label: 'assistant.filterTip' },
+  { value: 'good', label: 'assistant.filterGood' },
+  { value: 'info', label: 'assistant.filterInfo' },
 ];
 
-const QUESTIONS = [
-  { q: '¿Qué deuda pago primero?', icon: 'flame-outline' as const },
-  { q: '¿Cuánto puedo ahorrar este mes?', icon: 'leaf-outline' as const },
-  { q: '¿Me conviene otro extrafinanciamiento?', icon: 'card-outline' as const },
-  { q: '¿Cómo equilibro Fuerteventura?', icon: 'business-outline' as const },
-];
 const published = process.env.EXPO_PUBLIC_STATIC === '1';
 
 const WHITE = '#FFFFFF';
-const glassPill = { backgroundColor: 'rgba(255,255,255,0.22)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.55)' } as const;
+const glassPill = { backgroundColor: 'rgba(255,255,255,0.14)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.55)' } as const;
+
+/** Logo junto a Orka; foto (o inicial) junto a lo que escribes. */
+function ChatFace({ who }: { who: 'orka' | 'me' }) {
+  const { colors } = useAppTheme();
+  const me = useMe();
+  const auth = useAuth();
+  const { uri } = useAvatarPhoto();
+  const size = 32;
+  if (who === 'orka') {
+    return (
+      <View
+        accessibilityLabel="Orka"
+        style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+        <Image source={require('../../assets/brand/orka-mark.png')} accessibilityIgnoresInvertColors resizeMode="contain" style={{ width: size * 0.72, height: size * 0.72 }} />
+      </View>
+    );
+  }
+  const name = me.data?.nombre ?? '';
+  const initial = (name[0] || auth.email[0] || 'O').toUpperCase();
+  return <Avatar initials={initial} image={uri} size={size} />;
+}
 
 /** Los drones suben y bajan despacio, sin tapar el saludo. */
 function Drift({ children }: { children: React.ReactNode }) {
@@ -73,6 +96,7 @@ function NavButton({ icon, label, onPress }: { icon: React.ComponentProps<typeof
 /** Orka IA: un asesor que habla de tus números. Consejos filtrables arriba, chat abajo. */
 export default function Assistant() {
   const { colors } = useAppTheme();
+  const { t } = useI18n();
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
   const reduced = useReducedMotion();
@@ -85,6 +109,12 @@ export default function Assistant() {
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
+  // Respuesta en curso: el texto recibido hasta ahora, lo que Orka está haciendo y si ya terminó.
+  const [live, setLive] = useState<{ text: string; status: string; done: boolean } | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  // Seguir el final de la conversación mientras llega la respuesta, salvo que subas a leer.
+  const follow = useRef(true);
+  const [awayFromEnd, setAwayFromEnd] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const [tipsOpen, setTipsOpen] = useState(false);
@@ -102,7 +132,7 @@ export default function Assistant() {
   const shown = filter === 'all' ? insights : insights.filter((i) => i.kind === filter);
   const filters = FILTERS.filter((f) => f.value === 'all' || insights.some((i) => i.kind === f.value)).map((f) => ({
     value: f.value,
-    label: f.value === 'all' ? f.label : `${f.label} ${insights.filter((i) => i.kind === f.value).length}`,
+    label: f.value === 'all' ? t(f.label) : `${t(f.label)} ${insights.filter((i) => i.kind === f.value).length}`,
   }));
   const name = me.data?.nombre ?? '';
 
@@ -115,65 +145,181 @@ export default function Assistant() {
     setText('');
     setError(null);
     setSending(true);
+    setLive({ text: '', status: '', done: false });
+    follow.current = true;
+    setAwayFromEnd(false);
+    requestAnimationFrame(() => scroll.current?.scrollToEnd({ animated: true }));
+    const controller = new AbortController();
+    abortRef.current = controller;
     try {
-      const { reply } = await api.chat(trimmed, history, month);
-      setTurns((t) => [...t, { role: 'model', text: reply }]);
+      const reply = await api.chatStream(trimmed, history, month, {
+        signal: controller.signal,
+        onDelta: (delta) => setLive((l) => (l ? { ...l, text: l.text + delta, status: '' } : l)),
+        onStatus: (status) => setLive((l) => (l ? { ...l, status } : l)),
+      });
+      // Se queda el texto que ya llegó (sin reemplazarlo al final, para que no salte); la versión
+      // final solo se usa si por alguna razón no llegó ningún trozo.
+      setLive((l) => (l ? { ...l, text: l.text || reply, status: '', done: true } : l));
     } catch (e) {
-      setError((e as Error).message);
+      if (controller.signal.aborted) {
+        // Detenida por ti: queda lo que alcanzó a llegar.
+        setLive((l) => (l ? { ...l, status: '', done: true } : l));
+      } else {
+        setLive(null);
+        setSending(false);
+        setError((e as Error).message);
+      }
     } finally {
-      setSending(false);
-      setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 60);
+      abortRef.current = null;
     }
   };
 
-  const bottom = dock.height + insets.bottom;
+  // Cuando el texto en vivo terminó de aparecer, pasa a ser un turno más de la conversación.
+  const commitLive = useCallback(() => {
+    setLive((l) => {
+      if (l?.done) {
+        const reply = l.text.trim();
+        if (reply) setTurns((t) => [...t, { role: 'model', text: reply }]);
+        setSending(false);
+        return null;
+      }
+      return l;
+    });
+  }, []);
+
+  const stop = () => abortRef.current?.abort();
+
+  const toEnd = (animated = true) => {
+    follow.current = true;
+    setAwayFromEnd(false);
+    scroll.current?.scrollToEnd({ animated });
+  };
+
+  // Borde superior de la barra de pestañas (flota a space.sm del borde seguro): el campo va 12 pt
+  // por encima, así nunca la toca.
+  const bottom = insets.bottom + space.sm + BAR_HEIGHT + 12;
+
+  const askBar = (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space.sm,
+        width: '100%',
+        height: 56,
+        borderRadius: 28,
+        paddingLeft: 6,
+        paddingRight: 6,
+        backgroundColor: 'rgba(255,255,255,0.22)',
+        borderWidth: 1,
+        borderColor: 'rgba(255,255,255,0.55)',
+      }}>
+      <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}>
+        <OrkaAIMark size={18} color={WHITE} />
+      </View>
+      <View style={{ flex: 1, minWidth: 0, height: '100%', justifyContent: 'center' }}>
+        <TextInput
+          value={text}
+          onChangeText={setText}
+          editable={enabled}
+          placeholder=""
+          placeholderTextColor="rgba(255,255,255,0.8)"
+          onSubmitEditing={() => send(text)}
+          returnKeyType="send"
+          accessibilityLabel={t('assistant.askA11y')}
+          style={{ flex: 1, minWidth: 0, height: '100%', color: WHITE, fontFamily: fontFamily.regular, fontSize: 16, outlineStyle: 'none' as never }}
+        />
+        {!text ? (
+          <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, justifyContent: 'center' }}>
+            {enabled ? <AskPrompt label={t('assistant.ask')} /> : <AppText variant="body" numberOfLines={1} style={{ color: 'rgba(255,255,255,0.85)' }}>{t('assistant.askOff')}</AppText>}
+          </View>
+        ) : null}
+      </View>
+      <Tap
+        onPress={() => (sending ? stop() : send(text))}
+        disabled={!enabled || (!sending && !text.trim())}
+        accessibilityLabel={sending ? t('assistant.stop') : t('assistant.send')}
+        scale={0.9}
+        style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: WHITE, alignItems: 'center', justifyContent: 'center' }}>
+        {sending ? <View style={{ width: 14, height: 14, borderRadius: 3, backgroundColor: colors.brand }} /> : <Ionicons name="arrow-up" size={20} color={colors.brand} />}
+      </Tap>
+    </View>
+  );
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       {/* El mismo cielo teal que el resto de la app. */}
       <Backdrop />
+      {!(chatOpen || turns.length > 0) ? (
+        <View pointerEvents="box-none" style={{ position: 'absolute', top: insets.top + space.md, left: 0, right: 0, zIndex: 5, alignItems: 'center' }}>
+          <View pointerEvents="box-none" style={{ width: '100%', maxWidth: layout.appMax, paddingHorizontal: space.lg, flexDirection: 'row', justifyContent: 'flex-end' }}>
+            <AccountButton />
+          </View>
+        </View>
+      ) : null}
 
-      <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: bottom + 36 }} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        ref={scroll}
+        style={{ flex: 1 }}
+        // Aire para el campo flotante (56 pt) y la barra de pestañas: lo último nunca queda tapado.
+        contentContainerStyle={{ paddingBottom: bottom + (enabled ? 56 + 28 : 24) }}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
+        scrollEventThrottle={32}
+        onScroll={(e) => {
+          if (!chatOpen) return;
+          const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+          const fromEnd = contentSize.height - (contentOffset.y + layoutMeasurement.height);
+          // Si subes más de un poco, deja de seguir el final; si vuelves abajo, lo retoma.
+          follow.current = fromEnd < 120;
+          setAwayFromEnd(fromEnd > 240);
+        }}
+        onContentSizeChange={() => {
+          if (chatOpen && follow.current) scroll.current?.scrollToEnd({ animated: false });
+        }}>
         <OnBg>
           <View style={{ width: '100%', maxWidth: layout.appMax, alignSelf: 'center', paddingHorizontal: space.lg, paddingTop: insets.top + space.md, gap: space.lg }}>
             {/* Sin título en el inicio: el saludo queda arriba. En el chat sí hay barra, para volver. */}
             {chatOpen || turns.length > 0 ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 48 }}>
-              {chatOpen ? <NavButton icon="chevron-back" label="Volver a tus consejos" onPress={() => setChatOpen(false)} /> : <View style={{ width: 44 }} />}
+              {chatOpen ? <NavButton icon="chevron-back" label={t('assistant.backTips')} onPress={() => setChatOpen(false)} /> : <View style={{ width: 44 }} />}
               {chatOpen ? (
                 <AppText accessibilityRole="header" style={{ fontFamily: fontFamily.medium, fontSize: 18, color: WHITE }}>
-                  Conversación
+                  {t('assistant.thread')}
                 </AppText>
               ) : (
                 <View style={{ flex: 1 }} />
               )}
               {turns.length > 0 ? (
-                <NavButton
-                  icon={chatOpen ? 'create-outline' : 'chatbubble-ellipses-outline'}
-                  label={chatOpen ? 'Nueva conversación' : 'Seguir la conversación'}
-                  onPress={() => {
-                    if (chatOpen) {
-                      setTurns([]);
-                      setChatOpen(false);
-                    } else setChatOpen(true);
-                  }}
-                />
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+                  <NavButton
+                    icon={chatOpen ? 'create-outline' : 'chatbubble-ellipses-outline'}
+                    label={chatOpen ? t('assistant.newThread') : t('assistant.continueThread')}
+                    onPress={() => {
+                      if (chatOpen) {
+                        setTurns([]);
+                        setChatOpen(false);
+                      } else setChatOpen(true);
+                    }}
+                  />
+                  <AccountButton />
+                </View>
               ) : (
-                <View style={{ width: 44 }} />
+                <AccountButton />
               )}
             </View>
             ) : null}
 
             {!chatOpen && !tipsOpen && (
               <View style={{ height: Math.max(560, windowHeight - insets.top - space.md - bottom - 36), justifyContent: 'center' }}>
-                <View pointerEvents="none" style={{ alignItems: 'center', marginBottom: 64 }}>
+                <View pointerEvents="none" style={{ alignItems: 'center', marginBottom: 20 }}>
                   <Drift>
                     <AiOrb size={176} />
                   </Drift>
                 </View>
-                <View style={{ alignItems: 'center', gap: 8, paddingBottom: 4 }}>
+                <View style={{ alignItems: 'center', gap: 12, paddingBottom: 4 }}>
                   <AppText style={{ fontFamily: fontFamily.light, fontSize: 34, lineHeight: 40, letterSpacing: -0.8, textAlign: 'center', color: 'rgba(255,255,255,0.96)' }}>
-                    ¿En qué te <Em>ayudo</Em> hoy{name ? ',' : '?'}
+                    {t('assistant.helpA')}<Em>{t('assistant.helpEm')}</Em>{t('assistant.helpB')}{name ? ',' : '?'}
                     {name ? (
                       <>
                         {'\n'}
@@ -182,41 +328,32 @@ export default function Assistant() {
                     ) : null}
                   </AppText>
                   <AppText variant="small" style={{ color: 'rgba(255,255,255,0.82)' }}>
-                    Tu asesor financiero
+                    {t('assistant.role')}
                   </AppText>
-                  {enabled ? (
-                    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 6, marginHorizontal: -space.lg, alignSelf: 'stretch' }} contentContainerStyle={{ paddingHorizontal: space.lg, gap: space.sm }}>
-                      {QUESTIONS.map(({ q, icon }) => (
-                        <Tap key={q} onPress={() => send(q)} accessibilityLabel={q} scale={0.96}>
-                          <View style={{ height: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: WHITE, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                            <Ionicons name={icon} size={15} color={colors.ember} />
-                            <AppText variant="small" style={{ fontFamily: fontFamily.medium, color: '#17302C' }}>
-                              {q}
-                            </AppText>
-                          </View>
-                        </Tap>
-                      ))}
-                    </ScrollView>
-                  ) : (
+                  {/* Solo "Ver consejos": las preguntas se escriben abajo, así queda espacio. */}
+                  {!enabled ? (
                     <View style={{ marginTop: 6, alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: 22, ...glassPill }}>
                       <Ionicons name="information-circle-outline" size={20} color={WHITE} />
                       <AppText variant="small" style={{ flex: 1, color: WHITE }}>
-                        {published ? 'El chat no está en esta vista; tus consejos sí.' : 'El chat se activa desde la computadora.'}
+                        {published ? t('assistant.chatOffWeb') : t('assistant.chatOffLocal')}
                       </AppText>
                     </View>
-                  )}
+                  ) : null}
                   <Tap
-                    style={{ marginTop: 14 }}
                     onPress={() => {
                       setTipsOpen(true);
                       scroll.current?.scrollTo({ y: 0, animated: false });
                     }}
-                    accessibilityLabel="Ver consejos"
+                    accessibilityLabel={t('assistant.tips')}
                     scale={0.98}>
-                    <View style={{ height: 44, paddingHorizontal: 18, borderRadius: 22, backgroundColor: WHITE, alignItems: 'center', justifyContent: 'center' }}>
-                      <AppText style={{ fontFamily: fontFamily.medium, fontSize: 15, color: '#17302C' }}>Ver consejos</AppText>
+                    <View style={{ height: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: WHITE, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                      <Ionicons name="bulb-outline" size={15} color={colors.emberOnLight} />
+                      <AppText variant="small" style={{ fontFamily: fontFamily.medium, color: '#17302C' }}>
+                        {t('assistant.tips')}
+                      </AppText>
                     </View>
                   </Tap>
+                  {enabled ? <View style={{ alignSelf: 'stretch', marginTop: 16 }}>{askBar}</View> : null}
                 </View>
               </View>
             )}
@@ -235,29 +372,25 @@ export default function Assistant() {
                       router.navigate('/panel');
                     }
                   }}
-                  accessibilityLabel="Atrás"
+                  accessibilityLabel={t('assistant.back')}
                   scale={0.98}
                   style={{ alignSelf: 'flex-start', minHeight: 36, justifyContent: 'center' }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
                     <Ionicons name="chevron-back" size={16} color="rgba(255,255,255,0.92)" />
-                    <AppText style={{ fontFamily: fontFamily.regular, fontSize: 16, color: 'rgba(255,255,255,0.92)' }}>Atrás</AppText>
+                    <AppText style={{ fontFamily: fontFamily.regular, fontSize: 16, color: 'rgba(255,255,255,0.92)' }}>{t('assistant.back')}</AppText>
                   </View>
                 </Tap>
                 <View style={{ gap: 6 }}>
                   <AppText accessibilityRole="header" style={{ fontFamily: fontFamily.light, fontSize: 34, lineHeight: 40, letterSpacing: -0.8, color: WHITE }}>
-                    Consejos
+                    {t('assistant.advice')}
                   </AppText>
-                  <AppText variant="small" style={{ color: 'rgba(255,255,255,0.78)' }}>
-                    Para {monthLabel(month, false).toLowerCase()}
+                  <AppText variant="small" style={{ color: colors.subtle }}>
+                    {t('assistant.forMonth', { month: monthLabel(month, false).toLowerCase() })}
                   </AppText>
                 </View>
                 <Chips<Filter> options={filters} value={filter} onChange={setFilter} />
                 <Reveal index={0}>
-                  <RowGroup>
-                    {shown.map((i) => (
-                      <InsightRow key={i.id} insight={i} />
-                    ))}
-                  </RowGroup>
+                  <TipsUnfold key={filter} tips={shown} />
                 </Reveal>
               </MotiView>
             )}
@@ -268,12 +401,7 @@ export default function Assistant() {
                 const mine = t.role === 'user';
                 return (
                   <View key={i} style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.sm, alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '88%' }}>
-                    {!mine ? (
-                      <View style={{ width: 28, height: 28, borderRadius: 14, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
-                        <LinearGradient colors={['#FFA56B', colors.ember]} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
-                        <OrkaAIMark size={15} color={WHITE} />
-                      </View>
-                    ) : null}
+                    {mine ? null : <ChatFace who="orka" />}
                     <View
                       style={{
                         flexShrink: 1,
@@ -284,27 +412,28 @@ export default function Assistant() {
                         paddingVertical: 11,
                         ...(mine ? { backgroundColor: WHITE } : glassPill),
                       }}>
-                      <AppText style={{ color: mine ? '#17302C' : WHITE, fontSize: 15.5, lineHeight: 22 }} selectable>
-                        {t.text}
-                      </AppText>
+                      {mine ? (
+                        <AppText style={{ color: '#17302C', fontSize: 15.5, lineHeight: 22 }} selectable>
+                          {t.text}
+                        </AppText>
+                      ) : (
+                        <Markdown text={t.text} />
+                      )}
                     </View>
+                    {mine ? <ChatFace who="me" /> : null}
                   </View>
                 );
               })}
-            {chatOpen && sending ? (
-              <View
-                style={{ flexDirection: 'row', gap: 5, alignSelf: 'flex-start', paddingHorizontal: 16, paddingVertical: 14, borderRadius: 22, marginLeft: 36, ...glassPill }}
-                accessibilityLabel="Orka está pensando"
-                accessibilityLiveRegion="polite">
-                {[0, 1, 2].map((d) => (
-                  <MotiView
-                    key={d}
-                    from={{ opacity: 0.3 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ type: 'timing', duration: 500, delay: d * 160, loop: true, repeatReverse: true } as never}
-                    style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: WHITE }}
-                  />
-                ))}
+            {chatOpen && live ? (
+              <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.sm, alignSelf: 'flex-start', maxWidth: '88%' }}>
+                <ChatFace who="orka" />
+                <View style={{ flexShrink: 1, borderRadius: 22, borderBottomLeftRadius: 6, paddingHorizontal: 16, paddingVertical: 11, ...glassPill }} accessibilityLiveRegion="polite">
+                  {live.text ? (
+                    <LiveReply text={live.text} done={live.done} reduced={reduced} onCaughtUp={commitLive} />
+                  ) : (
+                    <Thinking label={live.status || t('assistant.thinking')} />
+                  )}
+                </View>
               </View>
             ) : null}
             {error ? (
@@ -316,51 +445,131 @@ export default function Assistant() {
         </OnBg>
       </ScrollView>
 
-      {/* Campo flotante como el buscador de la referencia; solo aparece si el chat está encendido. */}
-      {enabled ? (
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: bottom + space.md, paddingHorizontal: space.lg }}>
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: space.sm,
-            width: '100%',
-            maxWidth: layout.appMax - space.lg * 2,
-            alignSelf: 'center',
-            height: 56,
-            borderRadius: 28,
-            paddingLeft: 6,
-            paddingRight: 6,
-            backgroundColor: 'rgba(15,61,56,0.78)',
-            borderWidth: 1,
-            borderColor: 'rgba(255,255,255,0.45)',
-            boxShadow: '0 12px 30px -14px rgba(10,30,27,0.6)',
-          }}>
-          <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}>
-            <OrkaAIMark size={18} color={WHITE} />
-          </View>
-          <TextInput
-            value={text}
-            onChangeText={setText}
-            editable={enabled}
-            placeholder={enabled ? 'Pregúntale a Orka…' : 'El chat no está disponible aquí'}
-            placeholderTextColor="rgba(255,255,255,0.8)"
-            onSubmitEditing={() => send(text)}
-            returnKeyType="send"
-            accessibilityLabel="Pregunta para Orka IA"
-            style={{ flex: 1, minWidth: 0, height: '100%', color: WHITE, fontFamily: fontFamily.regular, fontSize: 16, outlineStyle: 'none' as never }}
-          />
-          <Tap
-            onPress={() => send(text)}
-            disabled={!enabled || !text.trim() || sending}
-            accessibilityLabel="Enviar pregunta"
-            scale={0.9}
-            style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: WHITE, alignItems: 'center', justifyContent: 'center' }}>
-            <Ionicons name="arrow-up" size={20} color={colors.primary} />
+      {/* Desvanecido abajo: la conversación se apaga antes de llegar al campo y a la barra, sin chocar. */}
+      {chatOpen ? (
+        <LinearGradient
+          pointerEvents="none"
+          colors={['rgba(0,0,0,0)', colors.depthBottom, colors.depthBottom]}
+          locations={[0, 0.45, 1]}
+          style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: bottom + 56 + 36 }}
+        />
+      ) : null}
+
+      {/* Volver al final cuando subiste a leer mientras Orka sigue escribiendo o hay mensajes nuevos. */}
+      {chatOpen && awayFromEnd ? (
+        <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: bottom + 56 + 12, alignItems: 'center' }}>
+          <Tap onPress={() => toEnd()} accessibilityLabel={t('assistant.toEnd')} scale={0.92}>
+            <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center', boxShadow: '0 8px 20px -10px rgba(10,30,27,0.6)' }}>
+              <Ionicons name="arrow-down" size={18} color={colors.brand} />
+            </View>
           </Tap>
         </View>
+      ) : null}
+
+      {/* En el inicio va pegado a «Ver consejos». Al chatear o leer consejos, flota sobre la barra. */}
+      {enabled && (chatOpen || tipsOpen) ? (
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom, paddingHorizontal: space.lg, alignItems: 'center' }}>
+        <View style={{ width: '100%', maxWidth: layout.appMax - space.lg * 2 }}>{askBar}</View>
       </View>
       ) : null}
     </KeyboardAvoidingView>
+  );
+}
+
+/** Pausa entre un consejo y el siguiente al desplegarlos. */
+const TIP_STEP_MS = 320;
+
+/**
+ * Los consejos se despliegan de uno en uno: la tarjeta crece con cada fila y cada consejo
+ * entra subiendo un poco. Con "reducir movimiento" aparecen todos juntos y quietos.
+ * Al cambiar de filtro (key) vuelve a desplegarse desde el primero.
+ */
+function TipsUnfold({ tips }: { tips: Insight[] }) {
+  const reduced = useReducedMotion();
+  const [count, setCount] = useState(reduced ? tips.length : 0);
+  useEffect(() => {
+    if (reduced) {
+      setCount(tips.length);
+      return;
+    }
+    setCount(0);
+    let n = 0;
+    const timer = setInterval(() => {
+      n += 1;
+      setCount(n);
+      if (n >= tips.length) clearInterval(timer);
+    }, TIP_STEP_MS);
+    return () => clearInterval(timer);
+  }, [reduced, tips.length]);
+  if (!tips.length) return null;
+  return (
+    <RowGroup>
+      {tips.slice(0, Math.max(count, 1)).map((tip) => (
+        <MotiView
+          key={tip.id}
+          from={reduced ? { opacity: 1, translateY: 0 } : { opacity: 0, translateY: 14 }}
+          animate={{ opacity: 1, translateY: 0 }}
+          transition={{ type: 'timing', duration: reduced ? 0 : 380 } as never}>
+          <InsightRow insight={tip} />
+        </MotiView>
+      ))}
+    </RowGroup>
+  );
+}
+
+/**
+ * Texto de Orka mientras llega: aparece de forma pareja (no a saltos), más rápido cuando hay mucho
+ * pendiente, y ya formateado. Al alcanzar el final de una respuesta terminada avisa con `onCaughtUp`.
+ */
+function LiveReply({ text, done, reduced, onCaughtUp }: { text: string; done: boolean; reduced: boolean; onCaughtUp: () => void }) {
+  const [shown, setShown] = useState(reduced ? text.length : 0);
+  const target = useRef(text.length);
+  useEffect(() => {
+    target.current = text.length;
+  }, [text]);
+
+  useEffect(() => {
+    if (reduced) return;
+    let frame = 0;
+    const tick = () => {
+      setShown((n) => {
+        const backlog = target.current - n;
+        if (backlog <= 0) return target.current;
+        return n + Math.max(2, Math.ceil(backlog / 10));
+      });
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [reduced]);
+
+  const visible = reduced ? text.length : Math.min(shown, text.length);
+  const caughtUp = done && visible >= text.length;
+  useEffect(() => {
+    if (caughtUp) onCaughtUp();
+  }, [caughtUp, onCaughtUp]);
+
+  return <Markdown text={text.slice(0, visible)} />;
+}
+
+/** Puntos que respiran con lo que Orka está haciendo ("Revisando tus números…"). */
+function Thinking({ label }: { label: string }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }} accessibilityLabel={label}>
+      <View style={{ flexDirection: 'row', gap: 4 }}>
+        {[0, 1, 2].map((d) => (
+          <MotiView
+            key={d}
+            from={{ opacity: 0.3 }}
+            animate={{ opacity: 1 }}
+            transition={{ type: 'timing', duration: 500, delay: d * 160, loop: true, repeatReverse: true } as never}
+            style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: WHITE }}
+          />
+        ))}
+      </View>
+      <AppText variant="small" style={{ color: 'rgba(255,255,255,0.85)' }}>
+        {label}
+      </AppText>
+    </View>
   );
 }

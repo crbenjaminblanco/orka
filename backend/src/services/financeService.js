@@ -1,115 +1,86 @@
-import { readFileSync, writeFileSync, existsSync, statSync } from 'node:fs'
-import { join } from 'node:path'
-import { env } from '../config/env.js'
+/**
+ * Datos de finanzas por usuario. Lee y escribe a través del repositorio (JSON o DynamoDB),
+ * así las rutas y el cálculo no saben de dónde vienen los datos.
+ */
+import { getRepo } from '../repo/index.js'
 import { enrichLoans } from '../lib/loanCompute.js'
-import {
-  buildSalaryBreakdown,
-  calculateSalary,
-  DEFAULT_SALARY_INPUTS,
-} from '../lib/salary.js'
-
-function readJson(filename) {
-  const filePath = join(env.DATA_DIR, filename)
-  const raw = readFileSync(filePath, 'utf8').replace(/^\uFEFF/, '')
-  return JSON.parse(raw)
-}
-
-function writeJson(filename, data) {
-  const filePath = join(env.DATA_DIR, filename)
-  writeFileSync(filePath, `${JSON.stringify(data, null, 2)}\n`, 'utf8')
-}
-
-export function getFinanceBundle() {
-  return {
-    accounts: readJson('cuentas.json'),
-    expenses: readJson('gastos.json'),
-    income: readJson('ingresos.json'),
-    loans: enrichLoans(readJson('prestamos.json')),
-    propiedades: readPropiedades(),
-  }
-}
-
-function readPropiedades() {
-  const filePath = join(env.DATA_DIR, 'propiedades.json')
-  if (!existsSync(filePath)) return []
-  const list = readJson('propiedades.json')
-  return Array.isArray(list) ? list : []
-}
+import { HttpError } from '../lib/httpError.js'
+import { buildSalaryBreakdown, calculateSalary, DEFAULT_SALARY_INPUTS } from '../lib/salary.js'
 
 const SALARY_INPUT_KEYS = Object.keys(DEFAULT_SALARY_INPUTS)
-
-const DEFAULT_SALARY = { ...DEFAULT_SALARY_INPUTS }
 
 function pickSalaryInputs(raw = {}) {
   const inputs = {}
   for (const key of SALARY_INPUT_KEYS) {
-    if (raw[key] !== undefined) inputs[key] = raw[key]
+    if (raw?.[key] !== undefined) inputs[key] = raw[key]
   }
   return inputs
 }
 
-export function getSalaryProfile() {
-  const filePath = join(env.DATA_DIR, 'salary.json')
-  if (!existsSync(filePath)) {
-    const breakdown = buildSalaryBreakdown(calculateSalary(DEFAULT_SALARY))
-    return { ...DEFAULT_SALARY, ...breakdown }
-  }
-  const stored = readJson('salary.json')
-  const inputs = { ...DEFAULT_SALARY, ...pickSalaryInputs(stored) }
-  const breakdown = buildSalaryBreakdown(calculateSalary(inputs))
+function withBreakdown(inputs) {
+  return { ...inputs, ...buildSalaryBreakdown(calculateSalary(inputs)) }
+}
+
+/** Todo lo del usuario en la forma que usa el cálculo. */
+export async function getFinanceBundle(userId) {
+  const repo = await getRepo()
+  const data = await repo.loadUser(userId)
   return {
-    ...inputs,
-    ...breakdown,
+    accounts: data.accounts,
+    expenses: data.expenses,
+    income: data.income,
+    loans: enrichLoans(data.loans),
+    propiedades: data.propiedades,
   }
 }
 
-export function saveSalaryProfile(input) {
-  const inputs = { ...DEFAULT_SALARY, ...pickSalaryInputs(input) }
-  const breakdown = buildSalaryBreakdown(calculateSalary(inputs))
-  const profile = {
-    ...inputs,
-    ...breakdown,
+/** Entradas del salario + desglose calculado (el desglose ya no se guarda). */
+export async function getSalaryProfile(userId) {
+  const repo = await getRepo()
+  const { salary } = await repo.loadUser(userId)
+  return withBreakdown({ ...DEFAULT_SALARY_INPUTS, ...pickSalaryInputs(salary || {}) })
+}
+
+export async function saveSalaryProfile(userId, input) {
+  const repo = await getRepo()
+  const inputs = { ...DEFAULT_SALARY_INPUTS, ...pickSalaryInputs(input) }
+  await repo.saveSalary(userId, inputs)
+  return withBreakdown(inputs)
+}
+
+/** Perfil para el saludo (nombre) y la foto, si está guardada. */
+export async function getUserProfile(userId) {
+  const repo = await getRepo()
+  const { profile } = await repo.loadUser(userId)
+  return { nombre: String(profile?.nombre || '').trim(), foto: profile?.foto || null }
+}
+
+const PHOTO_MAX = 150_000
+
+/** Guarda o quita la foto del perfil en la partición del usuario. */
+export async function saveUserPhoto(userId, foto) {
+  if (foto != null && (typeof foto !== 'string' || !/^data:image\/(jpeg|png);base64,/.test(foto) || foto.length > PHOTO_MAX)) {
+    throw new HttpError(400, 'La foto no es válida.', 'invalid')
   }
-  writeJson('salary.json', profile)
-  return profile
+  const repo = await getRepo()
+  const existing = (await repo.getItem(userId, 'PROFILE')) || {}
+  const { pk: _pk, ...rest } = existing
+  const now = new Date().toISOString()
+  const item = { ...rest, sk: 'PROFILE', entidad: rest.entidad || 'perfil', creado: rest.creado || now, actualizado: now }
+  if (foto) item.foto = foto
+  else delete item.foto
+  await repo.putItem(userId, item)
+  return { nombre: String(item.nombre || '').trim(), foto: foto || null }
 }
 
-const DEFAULT_USER = {
-  nombre: '',
+export async function getDataStatus() {
+  const repo = await getRepo()
+  return repo.status()
 }
 
-/** App user profile (`usuario.json`) — greeting name, etc. */
-export function getUserProfile() {
-  const filePath = join(env.DATA_DIR, 'usuario.json')
-  if (!existsSync(filePath)) return { ...DEFAULT_USER }
-  const data = readJson('usuario.json')
-  return {
-    ...DEFAULT_USER,
-    ...data,
-    nombre: String(data?.nombre || '').trim(),
-  }
-}
-
-export function getDataStatus() {
-  const required = ['cuentas.json', 'gastos.json', 'ingresos.json', 'prestamos.json']
-  const missing = required.filter((file) => !existsSync(join(env.DATA_DIR, file)))
-  return { ok: missing.length === 0, missing, dataDir: env.DATA_DIR }
-}
-
-const REVISION_FILES = [
-  'cuentas.json',
-  'gastos.json',
-  'ingresos.json',
-  'prestamos.json',
-  'propiedades.json',
-  'salary.json',
-]
-
-export function getDataRevision() {
-  return REVISION_FILES.map((file) => {
-    const filePath = join(env.DATA_DIR, file)
-    if (!existsSync(filePath)) return `${file}:0`
-    const { mtimeMs, size } = statSync(filePath)
-    return `${file}:${mtimeMs}:${size}`
-  }).join('|')
+/** Cambia cuando cambia cualquier dato del usuario; la app la consulta para refrescar. */
+export async function getDataRevision(userId) {
+  const repo = await getRepo()
+  const { revision } = await repo.loadUser(userId)
+  return revision
 }

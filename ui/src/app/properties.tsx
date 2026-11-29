@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { usePeriod } from '@/api/hooks';
@@ -8,7 +9,9 @@ import { Ring, StackBar } from '@/kit/Charts';
 import { MonthPill } from '@/kit/Items';
 import { Reveal } from '@/kit/Reveal';
 import { Stat } from '@/kit/Stat';
+import { Tap } from '@/kit/Tap';
 import { Glass, Panel } from '@/kit/Surfaces';
+import { useI18n } from '@/i18n';
 import { monthYear } from '@/lib/dates';
 import { debtAvalanche, movementTitle, propertiesOf, rowsOf, type LoanRow, type PropertyPnl } from '@/lib/finance';
 import { formatPercent, toCrc } from '@/lib/format';
@@ -22,10 +25,11 @@ import { Empty } from '@/ui/StateView';
 import { AppText } from '@/ui/Text';
 
 export default function Properties() {
+  const { t } = useI18n();
   const { month } = useMonth();
   const query = usePeriod(month);
   return (
-    <Screen title="Inversiones" header={<MonthPill />} refreshing={query.refreshing} onRefresh={query.refetch}>
+    <Screen title={t('invest.title')} header={<MonthPill />} refreshing={query.refreshing} onRefresh={query.refetch}>
       <PeriodGate query={query}>{(data) => <Body data={data} />}</PeriodGate>
     </Screen>
   );
@@ -33,24 +37,31 @@ export default function Properties() {
 
 function Body({ data }: { data: PeriodResponse }) {
   const { colors } = useAppTheme();
+  const { t } = useI18n();
   const properties = propertiesOf(data).filter((p) => p.income.length + p.costs.length + p.loans.length > 0);
   const net = properties.reduce((s, p) => s + p.net, 0);
   const topRate = debtAvalanche(rowsOf(data).loans as LoanRow[], data.fx?.venta)[0]?.rate;
 
   if (properties.length === 0) {
-    return <Empty icon="home-outline" title="Sin movimientos de propiedades" body="Este mes no hay alquileres ni costos de tus propiedades." />;
+    return (
+      <View style={{ gap: space.md }}>
+        <AddProperty />
+        <Empty icon="home-outline" title={t('invest.emptyTitle')} body={t('invest.emptyBody')} />
+      </View>
+    );
   }
 
   return (
     <>
+      <AddProperty />
       <Reveal index={0}>
         <Glass>
           <AppText variant="small" tone="muted">
-            {net >= 0 ? 'Tus propiedades te dejan este mes' : 'Pones de tu bolsillo este mes'}
+            {net >= 0 ? t('invest.left') : t('invest.pocket')}
           </AppText>
           <Amount amount={Math.abs(net)} size="display" color={net >= 0 ? colors.income : colors.text} />
           <AppText variant="small" tone="muted">
-            {net >= 0 ? 'El alquiler cubre todo y sobra.' : 'Ya está restado en tu disponible.'}
+            {net >= 0 ? t('invest.covered') : t('invest.already')}
           </AppText>
         </Glass>
       </Reveal>
@@ -63,14 +74,24 @@ function Body({ data }: { data: PeriodResponse }) {
   );
 }
 
+function AddProperty() {
+  const { t } = useI18n();
+  return (
+    <Tap onPress={() => router.push('/record/properties/new')} accessibilityLabel={t('record.propertyNew')}>
+      <AppText variant="label">{t('record.add')} {t('record.propertyNew').toLowerCase()}</AppText>
+    </Tap>
+  );
+}
+
 function PropertyCard({ p, rate, topRate }: { p: PropertyPnl; rate?: number; topRate?: number }) {
   const { colors } = useAppTheme();
+  const { t } = useI18n();
   const fmt = useFmt();
   const show = useBreakdown();
   const coverage = p.costTotal > 0 ? (p.incomeTotal / p.costTotal) * 100 : 0;
   const lines = [
-    ...p.income.map((r) => ({ key: `i${r.index}`, label: 'Alquiler', value: r.crc })),
-    ...p.loans.map((r) => ({ key: `l${r.index}`, label: r.label || 'Hipoteca', value: -r.crc })),
+    ...p.income.map((r) => ({ key: `i${r.index}`, label: t('invest.rent'), value: r.crc })),
+    ...p.loans.map((r) => ({ key: `l${r.index}`, label: r.label || t('invest.mortgage'), value: -r.crc })),
     ...p.costs.map((r) => ({ key: `c${r.index}`, label: movementTitle(r), value: -r.crc })),
   ];
   const mortgage = p.loans[0] as LoanRow | undefined;
@@ -86,12 +107,15 @@ function PropertyCard({ p, rate, topRate }: { p: PropertyPnl; rate?: number; top
           <AppText variant="label" numberOfLines={1}>
             {p.name}
           </AppText>
+          <Tap onPress={() => router.push(`/record/properties/${p.id}`)} accessibilityLabel={t('record.save')}>
+            <AppText variant="caption" tone="muted">{t('record.save')}</AppText>
+          </Tap>
           <AppText variant="caption" tone="muted" numberOfLines={1}>
-            {p.incomeTotal > 0 ? `Alquiler cubre el ${formatPercent(coverage)}` : 'Sin alquiler este mes'}
+            {p.incomeTotal > 0 ? t('invest.rentCovers', { pct: formatPercent(coverage) }) : t('invest.noRent')}
           </AppText>
         </View>
         <Stat
-          label="Resultado"
+          label={t('invest.result')}
           onPress={() =>
             show({
               title: `Costos de ${p.name}`,

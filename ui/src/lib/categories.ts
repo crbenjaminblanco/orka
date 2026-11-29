@@ -1,40 +1,62 @@
 import type { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
 
+import type { MessageKey } from '@/i18n/messages';
+import { translate } from '@/i18n';
 import type { Priority } from '@/api/types';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
 type CategoryMeta = { label: string; icon: IconName };
+type CategoryDef = { key: MessageKey; icon: IconName };
 
-const CATEGORY: Record<string, CategoryMeta> = {
-  Realty: { label: 'Vivienda', icon: 'home-outline' },
-  Rent: { label: 'Alquiler', icon: 'key-outline' },
-  'Santa Ana Mantenimiento': { label: 'Mantenimiento', icon: 'leaf-outline' },
-  'Energy, utilities': { label: 'Servicios básicos', icon: 'flash-outline' },
-  Transportation: { label: 'Transporte', icon: 'car-outline' },
-  'Wellness, beauty': { label: 'Bienestar', icon: 'sparkles-outline' },
-  'Active sport, fitness': { label: 'Deporte', icon: 'barbell-outline' },
-  Insurances: { label: 'Seguros', icon: 'shield-checkmark-outline' },
-  'Child Support': { label: 'Pensión alimentaria', icon: 'people-outline' },
-  'Books, audio, subscriptions': { label: 'Suscripciones', icon: 'musical-notes-outline' },
-  'TV, Streaming': { label: 'Streaming', icon: 'tv-outline' },
-  'Software, apps, games': { label: 'Apps y software', icon: 'phone-portrait-outline' },
-  Servicios: { label: 'Servicios', icon: 'construct-outline' },
-  Family: { label: 'Familia', icon: 'heart-outline' },
-  Salario: { label: 'Salario', icon: 'briefcase-outline' },
-  'Loan, interests': { label: 'Préstamo', icon: 'card-outline' },
+const CATEGORY: Record<string, CategoryDef> = {
+  Realty: { key: 'cat.realty', icon: 'home-outline' },
+  Rent: { key: 'cat.rent', icon: 'key-outline' },
+  'Santa Ana Mantenimiento': { key: 'cat.maint', icon: 'leaf-outline' },
+  'Energy, utilities': { key: 'cat.utilities', icon: 'flash-outline' },
+  Transportation: { key: 'cat.transport', icon: 'car-outline' },
+  'Wellness, beauty': { key: 'cat.wellness', icon: 'sparkles-outline' },
+  'Active sport, fitness': { key: 'cat.sport', icon: 'barbell-outline' },
+  Insurances: { key: 'cat.insurance', icon: 'shield-checkmark-outline' },
+  'Child Support': { key: 'cat.child', icon: 'people-outline' },
+  'Books, audio, subscriptions': { key: 'cat.subs', icon: 'musical-notes-outline' },
+  'TV, Streaming': { key: 'cat.streaming', icon: 'tv-outline' },
+  'Software, apps, games': { key: 'cat.apps', icon: 'phone-portrait-outline' },
+  Servicios: { key: 'cat.services', icon: 'construct-outline' },
+  Family: { key: 'cat.family', icon: 'heart-outline' },
+  Salario: { key: 'cat.salary', icon: 'briefcase-outline' },
+  'Loan, interests': { key: 'cat.loan', icon: 'card-outline' },
 };
 
 export function categoryMeta(categoria?: string): CategoryMeta {
-  if (categoria && CATEGORY[categoria]) return CATEGORY[categoria];
-  return { label: categoria || 'Otros', icon: 'pricetag-outline' };
+  const found = categoria ? CATEGORY[categoria] : undefined;
+  if (found) return { label: translate(found.key), icon: found.icon };
+  return { label: categoria || translate('common.other'), icon: 'pricetag-outline' };
 }
 
+const PRIORITY_KEY: Record<Priority, { label: MessageKey; hint: MessageKey }> = {
+  must: { label: 'priority.must', hint: 'priority.mustHint' },
+  need: { label: 'priority.need', hint: 'priority.needHint' },
+  want: { label: 'priority.want', hint: 'priority.wantHint' },
+};
+
+export function priorityOf(priority: Priority) {
+  const key = PRIORITY_KEY[priority];
+  return { label: translate(key.label), hint: translate(key.hint) };
+}
+
+/** @deprecated Usa priorityOf para que el idioma cambie en pantalla. */
 export const PRIORITY: Record<Priority, { label: string; hint: string }> = {
-  must: { label: 'Imprescindible', hint: 'Vivienda, pensión, seguros' },
-  need: { label: 'Necesario', hint: 'Transporte, servicios' },
-  want: { label: 'Gusto', hint: 'Apps, streaming, bienestar' },
+  get must() {
+    return priorityOf('must');
+  },
+  get need() {
+    return priorityOf('need');
+  },
+  get want() {
+    return priorityOf('want');
+  },
 };
 
 export function accountIcon(cuenta: string): IconName {

@@ -1,0 +1,201 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  Orka en AWS a costo cero: Lambda con Function URL (sin API Gateway), DynamoDB con capacidad fija
+  dentro de la capa gratis permanente, Cognito para iniciar sesión y la clave de Gemini en Parameter
+  Store. No crea buckets de S3 ni secretos de Secrets Manager. El código de la Lambda se sube aparte
+  con infra/aws/deploy.sh.
+
+Parameters:
+  AppOrigins:
+    Type: CommaDelimitedList
+    Description: Orígenes web que pueden llamar a la API (CORS), separados por coma.
+    Default: https://crbenjaminblanco.github.io,http://localhost:8081
+  CallbackUrls:
+    Type: CommaDelimitedList
+    Description: A dónde vuelve Cognito después de iniciar sesión (web y la app nativa).
+    Default: https://crbenjaminblanco.github.io/orka/,http://localhost:8081/,orka://auth
+  DomainPrefix:
+    Type: String
+    Description: Prefijo único del dominio de inicio de sesión (<prefijo>.auth.us-east-1.amazoncognito.com).
+    Default: orka-finanzas
+  GeminiParameterName:
+    Type: String
+    Description: Nombre del parámetro SecureString con la clave de Gemini (lo crea deploy.sh, no esta plantilla).
+    Default: /orka/gemini-api-key
+
+Resources:
+  # ── Datos ────────────────────────────────────────────────────────────────────
+  # Capacidad fija 5/5: la capa gratis permanente cubre hasta 25 lecturas y 25 escrituras.
+  # (El modo "por uso" cobra cada solicitud, por eso no se usa.)
+  Table:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: orka
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+      BillingMode: PROVISIONED
+      ProvisionedThroughput: { ReadCapacityUnits: 5, WriteCapacityUnits: 5 }
+      SSESpecification: { SSEEnabled: false } # cifrado con la llave de AWS (gratis), no con KMS propio
+      PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: false } # PITR cobra por GB
+
+  # ── Usuarios ─────────────────────────────────────────────────────────────────
+  # Plan Lite de Cognito: gratis hasta 10 000 usuarios activos al mes.
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      UserPoolName: orka
+      UserPoolTier: LITE
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      AdminCreateUserConfig: { AllowAdminCreateUserOnly: false }
+      AccountRecoverySetting:
+        RecoveryMechanisms: [{ Name: verified_email, Priority: 1 }]
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 10
+          RequireLowercase: true
+          RequireUppercase: true
+          RequireNumbers: true
+          RequireSymbols: false
+      # Correos de Cognito (gratis hasta 50 al día; no hace falta SES).
+      EmailConfiguration: { EmailSendingAccount: COGNITO_DEFAULT }
+
+  UserPoolDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties:
+      Domain: !Ref DomainPrefix
+      UserPoolId: !Ref UserPool
+      ManagedLoginVersion: 1 # página de inicio de sesión clásica, incluida en el plan Lite
+
+  # Cliente público (app y web): sin secreto, flujo de código con PKCE.
+  AppClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: orka-app
+      UserPoolId: !Ref UserPool
+      GenerateSecret: false
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows: [code]
+      AllowedOAuthScopes: [openid, email, profile]
+      SupportedIdentityProviders: [COGNITO]
+      CallbackURLs: !Ref CallbackUrls
+      LogoutURLs: !Ref CallbackUrls
+      # USER_PASSWORD_AUTH: la app entra con correo y contraseña, sin página externa.
+      ExplicitAuthFlows: [ALLOW_REFRESH_TOKEN_AUTH, ALLOW_USER_SRP_AUTH, ALLOW_USER_PASSWORD_AUTH]
+      PreventUserExistenceErrors: ENABLED
+      EnableTokenRevocation: true
+      AccessTokenValidity: 60
+      IdTokenValidity: 60
+      RefreshTokenValidity: 30
+      TokenValidityUnits: { AccessToken: minutes, IdToken: minutes, RefreshToken: days }
+
+  # ── API ──────────────────────────────────────────────────────────────────────
+  # Registros 7 días: muy por debajo de los 5 GB gratis.
+  ApiLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/orka-api
+      RetentionInDays: 7
+
+  ApiRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: orka-api
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: { 'aws:SourceAccount': !Ref AWS::AccountId }
+      Policies:
+        - PolicyName: orka-api
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: Logs
+                Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub '${ApiLogs.Arn}:*'
+              - Sid: Datos
+                Effect: Allow
+                Action: [dynamodb:Query, dynamodb:GetItem, dynamodb:PutItem, dynamodb:BatchWriteItem, dynamodb:DeleteItem]
+                Resource: !GetAtt Table.Arn
+              - Sid: ClaveGemini
+                Effect: Allow
+                Action: ssm:GetParameter
+                Resource: !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${GeminiParameterName}'
+
+  # 1 M de solicitudes al mes gratis para siempre. arm64 y 512 MB: rápido y barato en GB-s.
+  Api:
+    Type: AWS::Lambda::Function
+    DependsOn: ApiLogs
+    Properties:
+      FunctionName: orka-api
+      Runtime: nodejs22.x
+      Architectures: [arm64]
+      Handler: src/lambda.handler
+      MemorySize: 512
+      Timeout: 30
+      Role: !GetAtt ApiRole.Arn
+      LoggingConfig: { LogGroup: !Ref ApiLogs }
+      # Código de arranque; deploy.sh lo reemplaza con el backend empaquetado.
+      Code:
+        ZipFile: |
+          exports.handler = async () => ({ statusCode: 503, body: 'Orka: falta subir el código (infra/aws/deploy.sh).' })
+      Environment:
+        Variables:
+          NODE_ENV: production
+          DATA_SOURCE: dynamo
+          DYNAMO_TABLE: !Ref Table
+          AUTH_DISABLED: 'false'
+          COGNITO_USER_POOL_ID: !Ref UserPool
+          COGNITO_CLIENT_ID: !Ref AppClient
+          GEMINI_PARAMETER: !Ref GeminiParameterName
+          CORS_ORIGIN: !Join [',', !Ref AppOrigins]
+
+  # Function URL: HTTPS directo a la Lambda, sin API Gateway (que cobra después del primer año).
+  # Es pública a nivel de red; cada ruta de datos exige el token de Cognito (backend/src/middleware/auth.js).
+  ApiUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt Api.Arn
+      AuthType: NONE
+
+  ApiUrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Api
+      Action: lambda:InvokeFunctionUrl
+      Principal: '*'
+      FunctionUrlAuthType: NONE
+
+  ApiInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Api
+      Action: lambda:InvokeFunction
+      Principal: '*'
+      InvokedViaFunctionUrl: true
+
+Outputs:
+  ApiUrl:
+    Description: URL de la API (EXPO_PUBLIC_API_URL).
+    Value: !GetAtt ApiUrl.FunctionUrl
+  UserPoolId:
+    Value: !Ref UserPool
+  ClientId:
+    Description: EXPO_PUBLIC_COGNITO_CLIENT_ID
+    Value: !Ref AppClient
+  AuthDomain:
+    Description: EXPO_PUBLIC_COGNITO_DOMAIN
+    Value: !Sub 'https://${DomainPrefix}.auth.${AWS::Region}.amazoncognito.com'

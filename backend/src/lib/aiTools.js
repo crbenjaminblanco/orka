@@ -126,7 +126,7 @@ function buildRecurrencia(args) {
   }
 }
 
-async function consultarFinanzas(rawArgs, { locale = 'es' } = {}) {
+async function consultarFinanzas(rawArgs, { locale = 'es', userId } = {}) {
   const args = consultarFinanzasArgsSchema.parse(coerceToolArgs(rawArgs))
   const filter = normalizeFilter({
     granularity: args.granularity,
@@ -139,11 +139,14 @@ async function consultarFinanzas(rawArgs, { locale = 'es' } = {}) {
     fromYear: args.fromYear,
   })
 
-  const bundle = getFinanceBundle()
-  const period = await getFinancePeriod({
-    ...filter,
-    includeSalary: 'true',
-  })
+  const bundle = await getFinanceBundle(userId)
+  const period = await getFinancePeriod(
+    {
+      ...filter,
+      includeSalary: 'true',
+    },
+    userId,
+  )
 
   return buildAiContextSnapshot(period, {
     fuente: 'herramienta',
@@ -155,8 +158,8 @@ async function consultarFinanzas(rawArgs, { locale = 'es' } = {}) {
   })
 }
 
-function listarCatalogo() {
-  const bundle = getFinanceBundle()
+async function listarCatalogo({ userId } = {}) {
+  const bundle = await getFinanceBundle(userId)
   return {
     grupos: collectGroups(bundle),
     plantillasRecurrentes: collectRecurringTemplates(bundle),
@@ -169,7 +172,7 @@ export async function executeAiTool(name, args, meta = {}) {
     case 'consultar_finanzas':
       return consultarFinanzas(args, meta)
     case 'listar_catalogo':
-      return listarCatalogo()
+      return listarCatalogo(meta)
     default:
       return { error: `Herramienta desconocida: ${name}` }
   }

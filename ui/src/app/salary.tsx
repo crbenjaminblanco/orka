@@ -12,6 +12,7 @@ import { radius, space } from '@/theme/tokens';
 import { Card } from '@/ui/Card';
 import { Divider, KeyValue } from '@/ui/Data';
 import { NumberField } from '@/ui/NumberField';
+import { useI18n } from '@/i18n';
 import { Screen } from '@/ui/Screen';
 import { ErrorState, Loading } from '@/ui/StateView';
 import { Glass } from '@/kit/Surfaces';
@@ -40,14 +41,16 @@ function pickInputs(source: SalaryInputs): SalaryInputs {
 }
 
 export default function Salary() {
+  const { t } = useI18n();
   const profile = useSalaryProfile();
-  if (profile.loading) return <Screen back title="Salario"><Loading /></Screen>;
-  if (!profile.data) return <Screen back title="Salario"><ErrorState error={profile.error} onRetry={profile.refetch} /></Screen>;
+  if (profile.loading) return <Screen back title={t('salary.title')}><Loading /></Screen>;
+  if (!profile.data) return <Screen back title={t('salary.title')}><ErrorState error={profile.error} onRetry={profile.refetch} /></Screen>;
   return <SalaryEditor initial={pickInputs(profile.data)} />;
 }
 
 function SalaryEditor({ initial }: { initial: SalaryInputs }) {
   const { colors } = useAppTheme();
+  const { t } = useI18n();
   const [inputs, setInputs] = useState<SalaryInputs>(initial);
   const [saved, setSaved] = useState<SalaryInputs>(initial);
   const [result, setResult] = useState<SalaryResult | null>(null);
@@ -96,7 +99,7 @@ function SalaryEditor({ initial }: { initial: SalaryInputs }) {
   const rent = result ? result.rent1 + result.rent2 + result.rent3 + result.rent4 : 0;
 
   return (
-    <Screen back title="Salario" subtitle="Planilla mensual en colones">
+    <Screen back title={t('salary.title')} subtitle={t('salary.subtitle')}>
       <Glass>
         <AppText variant="small" tone="muted">
           Neto al mes

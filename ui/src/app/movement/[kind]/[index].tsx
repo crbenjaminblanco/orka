@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { useLocalSearchParams } from 'expo-router';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
@@ -15,6 +16,8 @@ import { categoryMeta, PRIORITY } from '@/lib/categories';
 import { daysUntil, longDate, monthYear, parseDay, shortDate } from '@/lib/dates';
 import { debtAvalanche, isSettled, movementTitle, rowsOf, sum, type LoanRow, type Row } from '@/lib/finance';
 import { formatPercent, toCrc } from '@/lib/format';
+import { useI18n } from '@/i18n';
+import { Tap } from '@/kit/Tap';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { fontFamily, radius, space } from '@/theme/tokens';
 import { Divider } from '@/ui/Data';
@@ -58,6 +61,7 @@ export default function MovementDetail() {
 
 function Detail({ row, data }: { row: Row; data: PeriodResponse }) {
   const { colors } = useAppTheme();
+  const { t } = useI18n();
   const fmt = useFmt();
   const meta = categoryMeta(row.categoria);
   const income = row.kind === 'income';
@@ -108,6 +112,15 @@ function Detail({ row, data }: { row: Row; data: PeriodResponse }) {
           </View>
         </Glass>
       </Reveal>
+      {row.id ? (
+        <Tap
+          onPress={() =>
+            router.push(`/record/${row.kind === 'income' ? 'income' : row.kind === 'loan' ? 'loans' : 'expenses'}/${row.id}`)
+          }
+          accessibilityLabel={t('record.save')}>
+          <AppText variant="label">{t('record.save')}</AppText>
+        </Tap>
+      ) : null}
 
       {row.kind === 'loan' ? <LoanSections loan={row as LoanRow} data={data} /> : <FlowSections row={row} data={data} />}
 

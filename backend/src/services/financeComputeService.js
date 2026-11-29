@@ -34,9 +34,9 @@ function attachCrcToBalances(balanceByCurrency, fx) {
   return out
 }
 
-export async function getFinancePeriod(query) {
+export async function getFinancePeriod(query, userId) {
   const { filter, includeSalary } = parsePeriodFilterQuery(query)
-  const bundle = getFinanceBundle()
+  const bundle = await getFinanceBundle(userId)
   const fx = await resolveFx()
 
   const expenses = enrichItemsWithCrc(
@@ -52,7 +52,7 @@ export async function getFinancePeriod(query) {
   )
 
   if (includeSalary) {
-    const profile = getSalaryProfile()
+    const profile = await getSalaryProfile(userId)
     const salaryResult = calculateSalary(profile)
     const salaryIncome = buildSalaryIncomeForFilter(filter, profile, salaryResult)
     income = [...income, ...enrichItemsWithCrc(salaryIncome, fx)]

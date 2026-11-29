@@ -6,93 +6,79 @@ import { useMe, useNeighbors, usePeriod } from '@/api/hooks';
 import type { PeriodResponse } from '@/api/types';
 import { useFmt } from '@/kit/Amount';
 import { AntSpending } from '@/kit/AntSpending';
-import { IconCircle } from '@/kit/Buttons';
 import { MonthPill } from '@/kit/Items';
 import { ActivityStrip, ActivityTile } from '@/kit/Activity';
 import { Reveal } from '@/kit/Reveal';
-import { Avatar } from '@/kit/Rows';
 import { Glass, Panel, SectionTitle } from '@/kit/Surfaces';
 import { OrkaAIMark } from '@/kit/TabBar';
 import { Tap } from '@/kit/Tap';
-import { currentMonth, monthLabel } from '@/lib/dates';
+import { useI18n } from '@/i18n';
+import { currentMonth, dayOfMonth } from '@/lib/dates';
 import { isSettled, personalBudget, rowsOf, smallSpending, sum } from '@/lib/finance';
 import { formatPercent } from '@/lib/format';
 import { insightsFor, type Insight } from '@/lib/insights';
 import { debtFreeMonth, debtLoad, monthsBetween } from '@/lib/progress';
 import { useBreakdown } from '@/state/Breakdown';
 import { useMonth } from '@/state/MonthProvider';
-import { usePrivacy } from '@/state/Privacy';
 import { useAppTheme } from '@/theme/ThemeProvider';
-import { fontFamily, space } from '@/theme/tokens';
-import { OrkaMark } from '@/ui/Brand';
+import { fontFamily, radius, space } from '@/theme/tokens';
+import { AccountButton } from '@/ui/AccountMenu';
+import { AskPrompt } from '@/ui/AskPrompt';
 import { PeriodGate } from '@/ui/PeriodGate';
 import { Screen } from '@/ui/Screen';
 import { AppText, Em } from '@/ui/Text';
 
 /** "28 de noviembre": la fecha de hoy, como en la referencia. */
 function todayLabel() {
-  const d = new Date();
-  const m = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][d.getMonth()];
-  return `${d.getDate()} de ${m}`;
+  return dayOfMonth();
 }
 
 export default function Home() {
   const { colors } = useAppTheme();
+  const { t } = useI18n();
   const { month } = useMonth();
   const query = usePeriod(month);
   const me = useMe();
-  const { hidden, toggle } = usePrivacy();
   const name = me.data?.nombre ?? '';
   const { prev, next } = useNeighbors(month);
   const advice = query.data ? insightsFor(query.data, next, prev)[0] : undefined;
 
   const header = (
     <View style={{ gap: space.lg }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-        <OrkaMark size={26} />
-        <AppText style={{ fontFamily: fontFamily.semibold, fontSize: 18, flex: 1, color: '#FFFFFF' }}>orka</AppText>
-        <IconCircle icon={hidden ? 'eye-off-outline' : 'eye-outline'} label={hidden ? 'Mostrar montos' : 'Ocultar montos'} onPress={toggle} />
-        <Tap onPress={() => router.push('/more')} accessibilityLabel="Tu perfil y ajustes" scale={0.92}>
-          <Avatar initials={(name[0] ?? 'O').toUpperCase()} color={colors.deepFrom} size={40} />
-        </Tap>
-      </View>
-      {/* Saludo como la referencia: frase en peso ligero y gris, con el nombre en seminegrita y tinta. */}
-      <View style={{ gap: space.md }}>
-        <AppText accessibilityRole="header" style={{ fontFamily: fontFamily.light, fontSize: 24, lineHeight: 32, letterSpacing: -0.5, color: 'rgba(255,255,255,0.92)' }}>
-          Hola{name ? ',' : ''}
-          {name ? (
-            <>
-              {'\n'}
-              <Em>{name}</Em>
-            </>
-          ) : null}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        <AppText accessibilityRole="header" style={{ flex: 1, fontFamily: fontFamily.light, fontSize: 24, lineHeight: 30, letterSpacing: -0.5, color: 'rgba(255,255,255,0.92)' }}>
+          {t('panel.hello')}
+          {name ? ',' : ''}
+          {name ? '\n' : ''}
+          {name ? <Em>{name}</Em> : null}
         </AppText>
+        <AccountButton size={64} />
+      </View>
+      <View style={{ gap: space.md }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <AppText variant="small" style={{ color: 'rgba(255,255,255,0.9)' }}>
-            Hoy, {todayLabel()}
+            {t('panel.today', { date: todayLabel() })}
           </AppText>
           <MonthPill compact />
         </View>
-        <View style={{ gap: space.sm }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <AppText variant="small" style={{ color: 'rgba(255,255,255,0.9)' }}>
-              Consejo del día
-            </AppText>
-            <SeeMore label="Ver más consejos" onPress={() => router.navigate('/assistant?consejos=1')} />
+        <View style={{ gap: space.xs }}>
+          <View style={{ gap: space.sm }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <AppText variant="small" style={{ color: 'rgba(255,255,255,0.9)' }}>
+                {t('panel.advice')}
+              </AppText>
+              <SeeMore label={t('panel.moreAdvice')} onPress={() => router.navigate('/assistant?consejos=1')} />
+            </View>
+            <AdviceLine insight={advice} text={t('insight.none')} />
           </View>
-          <AdviceLine insight={advice} text="Nada urgente este mes." />
+          {/* Pegado al consejo: es la forma de seguir esa idea con Orka. */}
+          <Tap onPress={() => router.navigate('/assistant')} accessibilityLabel={t('panel.ask')} scale={0.98} style={{ marginTop: 10 }}>
+            <View style={{ height: 50, borderRadius: 16, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 14, paddingRight: 16, backgroundColor: 'rgba(255,255,255,0.22)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.55)' }}>
+              <OrkaAIMark size={22} color="#FFFFFF" spark={colors.ember} />
+              <AskPrompt label={t('panel.ask')} />
+            </View>
+          </Tap>
         </View>
-        {/* Barra de pregunta (en la referencia, el buscador): abre Orka IA. */}
-        <Tap onPress={() => router.navigate('/assistant')} accessibilityLabel="Pregúntale a Orka" scale={0.98}>
-          {/* Se ve como un campo de texto de iOS (no como un control para deslizar): ícono en línea y
-              texto de ejemplo, sin botones. */}
-          <View style={{ height: 50, borderRadius: 16, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 14, paddingRight: 16, backgroundColor: 'rgba(255,255,255,0.22)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.55)' }}>
-            <OrkaAIMark size={22} color="#FFFFFF" spark={colors.ember} />
-            <AppText variant="body" numberOfLines={1} style={{ flex: 1, color: 'rgba(255,255,255,0.85)' }}>
-              Pregúntale a Orka…
-            </AppText>
-          </View>
-        </Tap>
       </View>
     </View>
   );
@@ -106,6 +92,7 @@ export default function Home() {
 
 function Body({ data }: { data: PeriodResponse }) {
   const { colors } = useAppTheme();
+  const { t } = useI18n();
   const fmt = useFmt();
   const show = useBreakdown();
   const { month } = useMonth();
@@ -125,47 +112,46 @@ function Body({ data }: { data: PeriodResponse }) {
       {/* 1. Tu actividad, lo primero: carrusel de mosaicos con anillo de avance. */}
       <Reveal index={2}>
         <View style={{ gap: space.md }}>
-          <SectionTitle title={<>Tu <Em>actividad</Em></>} action={<SeeMore onPress={() => router.navigate('/analysis')} />} />
-          {/* Carrusel de mosaicos, como "Today's stats" de la referencia. */}
+          <SectionTitle title={t('panel.activity')} action={<SeeMore label={t('panel.seeMore')} onPress={() => router.navigate('/analysis')} />} />
           <ActivityStrip>
             <ActivityTile
               icon="pie-chart"
-              label="Cuotas"
+              label={t('panel.installments')}
               value={`${Math.round(load.pct)}%`}
-              unit="del salario"
-              badge={load.healthy ? 'Bien' : 'Alto'}
+              unit={t('panel.ofSalary')}
+              badge={load.healthy ? t('panel.healthy') : t('panel.high')}
               pct={load.pct}
               onPress={() => router.navigate('/accounts')}
-              accessibilityLabel={`Cuotas: ${formatPercent(load.pct)} de tu salario, meta ${load.target}%`}
+              accessibilityLabel={t('panel.installments')}
             />
             <ActivityTile
               icon="flag"
-              label="Sin deudas en"
+              label={t('panel.debtFree')}
               value={free.month ? `${monthsLeft}` : '0'}
-              unit={monthsLeft === 1 ? 'mes' : 'meses'}
-              badge={free.month ? `en ${free.month.year}` : 'Listo'}
+              unit={monthsLeft === 1 ? t('panel.monthOne') : t('panel.monthMany')}
+              badge={free.month ? t('panel.inYear', { year: free.month.year }) : t('panel.ready')}
               pct={free.month ? Math.max(4, 100 - (monthsLeft / 360) * 100) : 100}
               onPress={() => router.navigate('/accounts')}
-              accessibilityLabel={free.month ? `Libre de deudas en ${monthsLeft} meses, ${monthLabel(free.month)}` : 'Ya estás libre de deudas'}
+              accessibilityLabel={t('panel.debtFree')}
             />
             <ActivityTile
               icon="wallet"
-              label="Disponible"
+              label={t('panel.available')}
               value={fmt.hidden ? '••' : fmt.compact(budget.free)}
-              badge={budget.income > 0 ? `${formatPercent((budget.free / budget.income) * 100)} del salario` : undefined}
+              badge={budget.income > 0 ? t('panel.ofIncome', { pct: formatPercent((budget.free / budget.income) * 100) }) : undefined}
               pct={budget.income > 0 ? (budget.free / budget.income) * 100 : 0}
               onPress={() => router.navigate('/analysis')}
-              accessibilityLabel={`Disponible: ${fmt.compact(budget.free)} este mes. Ver análisis`}
+              accessibilityLabel={t('panel.available')}
             />
             <ActivityTile
               icon="cafe"
-              label="Gastos hormiga"
+              label={t('panel.small')}
               value={fmt.hidden ? '••' : fmt.compact(small.monthly)}
-              unit="al mes"
-              badge={`${small.all.length} pagos`}
+              unit={t('panel.perMonth')}
+              badge={t('panel.payments', { count: small.all.length })}
               pct={budget.income > 0 ? (small.monthly / budget.income) * 100 : 0}
-              onPress={() => show({ title: 'Suscripciones y gastos hormiga', subtitle: `Al año suman ${fmt.compact(small.yearly)}.`, rows: small.all, groupBy: 'category', groups: ['category', 'account', 'priority'] })}
-              accessibilityLabel={`Gastos hormiga: ${fmt.compact(small.monthly)} al mes`}
+              onPress={() => show({ title: t('panel.smallTitle'), subtitle: t('panel.smallYear', { amount: fmt.compact(small.yearly) }), rows: small.all, groupBy: 'category', groups: ['category', 'account', 'priority'] })}
+              accessibilityLabel={t('panel.small')}
             />
           </ActivityStrip>
         </View>
@@ -176,21 +162,21 @@ function Body({ data }: { data: PeriodResponse }) {
         <Tap
           onPress={() =>
             show({
-              title: 'A dónde va lo que entra',
-              subtitle: `De ${fmt.compact(budget.income)} de salario, esto es lo que sale este mes. Lo que sobra es tu disponible.`,
+              title: t('panel.where'),
+              subtitle: t('panel.whereSub', { income: fmt.compact(budget.income) }),
               rows: outgoing,
               groupBy: 'kind',
               groups: ['kind', 'account', 'category', 'priority'],
             })
           }
-          accessibilityLabel={`Este mes entra ${fmt.compact(budget.income)} y sale ${fmt.compact(budget.income - budget.free)}. Te queda ${fmt.compact(budget.free)}. Ver a dónde va`}
+          accessibilityLabel={t('panel.where')}
           scale={0.98}>
           <Glass style={{ gap: space.md }}>
             {/* Como la barra de almacenamiento de Ajustes: lo que te queda arriba, grande; debajo una
                 sola barra con lo que sale y lo que queda, y la leyenda con entra y sale. */}
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
               <AppText variant="small" tone="muted">
-                Liquidez este mes
+                {t('panel.liquidity')}
               </AppText>
               <Ionicons name="chevron-forward" size={14} color={colors.subtle} />
             </View>
@@ -199,7 +185,7 @@ function Body({ data }: { data: PeriodResponse }) {
                 {fmt.money(Math.abs(budget.free))}
               </AppText>
               {budget.income > 0 && budget.free > 0 ? (
-                <View style={{ height: 26, paddingHorizontal: 10, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.22)', justifyContent: 'center' }}>
+                <View style={{ height: 26, paddingHorizontal: 10, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.14)', justifyContent: 'center' }}>
                   <AppText style={{ fontFamily: fontFamily.medium, fontSize: 12, lineHeight: 16, color: '#FFFFFF' }}>
                     {formatPercent((budget.free / budget.income) * 100)}
                   </AppText>
@@ -218,8 +204,8 @@ function Body({ data }: { data: PeriodResponse }) {
                   </View>
                   <View style={{ flexDirection: 'row', gap: space.lg }}>
                     {[
-                      { label: 'Entra', value: budget.income, color: colors.income },
-                      { label: 'Sale', value: spent, color: colors.expense },
+                      { label: t('panel.in'), value: budget.income, color: colors.income },
+                      { label: t('panel.out'), value: spent, color: colors.expense },
                     ].map((r) => (
                       <View key={r.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                         <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: r.color }} />
@@ -244,36 +230,50 @@ function Body({ data }: { data: PeriodResponse }) {
         <AntSpending data={data} />
       </Reveal>
 
-      {/* 5. Lo que falta pagar: una fila de lista suelta, como en Ajustes, con separador fino arriba. */}
+      {/* 5. Lo que falta pagar: una fila de lista suelta, como en Ajustes, con separador fino arriba.
+          Con todo pagado deja de ser botón: es un estado en verde, a opacidad completa. */}
       <Reveal index={4}>
-        <Tap
-          onPress={() => show({ title: 'Lo que falta pagar', subtitle: 'Pagos con fecha de aquí a fin de mes.', rows: pending })}
-          accessibilityLabel={pending.length ? `Por pagar: ${pending.length} cargos. Ver detalle` : 'Todo pagado este mes'}
-          disabled={!pending.length}
-          scale={0.98}>
-          <Panel style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-          <Ionicons name={pending.length ? 'time-outline' : 'checkmark-done-outline'} size={22} color={colors.primary} />
-          <View style={{ flex: 1 }}>
-            <AppText variant="label">{pending.length ? 'Por pagar' : 'Todo pagado'}</AppText>
-            <AppText variant="caption" tone="muted">
-              {pending.length ? `${pending.length} ${pending.length === 1 ? 'cargo' : 'cargos'} este mes` : 'No te queda nada este mes'}
-            </AppText>
+        {pending.length ? (
+          <Tap
+            onPress={() => show({ title: t('panel.pendingTitle'), subtitle: t('panel.pendingSub'), rows: pending })}
+            accessibilityLabel={t('panel.pending')}
+            scale={0.98}>
+            <Panel style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+              <Ionicons name="time-outline" size={22} color={colors.primary} />
+              <View style={{ flex: 1 }}>
+                <AppText variant="label">{t('panel.pending')}</AppText>
+                <AppText variant="caption" tone="muted">
+                  {t(pending.length === 1 ? 'panel.pendingOne' : 'panel.pendingMany', { count: pending.length })}
+                </AppText>
+              </View>
+              <AppText variant="label" tabular>
+                {fmt.compact(sum(pending))}
+              </AppText>
+              <Ionicons name="chevron-forward" size={16} color={colors.subtle} />
+            </Panel>
+          </Tap>
+        ) : (
+          <View accessible accessibilityLabel={t('panel.allPaid')}>
+            <Panel style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.incomeSoft, borderRadius: radius.card }}>
+              <Ionicons name="checkmark-done-circle" size={24} color={colors.income} />
+              <View style={{ flex: 1 }}>
+                <AppText variant="label" style={{ color: colors.income }}>
+                  {t('panel.allPaid')}
+                </AppText>
+                <AppText variant="caption" tone="muted">
+                  {t('panel.nothingLeft')}
+                </AppText>
+              </View>
+            </Panel>
           </View>
-          {pending.length ? (
-            <AppText variant="label" tabular>
-              {fmt.compact(sum(pending))}
-            </AppText>
-          ) : null}
-          <Ionicons name="chevron-forward" size={16} color={colors.subtle} />
-          </Panel>
-        </Tap>
+        )}
       </Reveal>
     </>
   );
 }
 
 /** Enlace "Ver más" de los títulos de sección, en blanco sobre el fondo (como la referencia). */
-function SeeMore({ label = 'Ver más', onPress }: { label?: string; onPress: () => void }) {
+function SeeMore({ label, onPress }: { label: string; onPress: () => void }) {
   return (
     <Tap onPress={onPress} accessibilityLabel={label} scale={0.95} hitSlop={10}>
       <AppText variant="small" style={{ color: 'rgba(255,255,255,0.9)' }}>

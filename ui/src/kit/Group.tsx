@@ -54,7 +54,7 @@ export function Row({
 }) {
   const { colors } = useAppTheme();
   const body = (
-    <View style={{ borderRadius: 22, backgroundColor: '#243230', borderWidth: 1, borderColor: colors.hairline }}>
+    <View style={{ borderRadius: 22, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.glassBorder }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56, paddingHorizontal: space.md, paddingVertical: space.sm }}>
         <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
           <Ionicons name={icon} size={17} color={iconColor ?? WHITE} />
