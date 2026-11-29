@@ -26,3 +26,7 @@ Thumbs.db
 # Editor
 .vscode/*
 !.vscode/extensions.json
+
+# Datos locales de DynamoDB (docker-compose) y muestras privadas (estados de cuenta)
+docker/
+docs/muestras/

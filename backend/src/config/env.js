@@ -18,6 +18,12 @@ const envSchema = z.object({
   /** Google AI Studio / Gemini API key (optional â€” AI chat disabled if empty). */
   GEMINI_API_KEY: z.string().optional().default(''),
   GEMINI_MODEL: z.string().optional().default('gemini-flash-lite-latest'),
+  /** De dónde salen los datos: `json` (backend/data, un usuario) o `dynamo` (DynamoDB, multiusuario). */
+  DATA_SOURCE: z.enum(['json', 'dynamo']).default('json'),
+  /** Solo en local: DynamoDB Local en Docker. Vacío = DynamoDB de AWS. */
+  DYNAMO_ENDPOINT: z.string().optional().default(''),
+  DYNAMO_TABLE: z.string().default('orka'),
+  AWS_REGION: z.string().default('us-east-1'),
 })
 
 export const env = envSchema.parse(process.env)

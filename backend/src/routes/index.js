@@ -8,13 +8,16 @@ import { aiRouter } from './ai.routes.js'
 
 export const apiRouter = Router()
 
-apiRouter.get('/v1/me', requireAuth, (req, res) => {
-  const profile = getUserProfile()
-  res.json({
-    userId: req.userId,
-    mode: 'json',
-    nombre: profile.nombre,
-  })
+apiRouter.get('/v1/me', requireAuth, async (req, res, next) => {
+  try {
+    const profile = await getUserProfile(req.userId)
+    res.json({
+      userId: req.userId,
+      nombre: profile.nombre,
+    })
+  } catch (error) {
+    next(error)
+  }
 })
 
 apiRouter.use('/v1/finance', financeRouter)

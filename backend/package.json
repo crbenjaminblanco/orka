@@ -8,9 +8,14 @@
     "dev:daemon": "nodemon",
     "start": "node src/server.js",
     "lint": "npm run lint --prefix .. -- backend",
-    "lint:fix": "npm run lint:fix --prefix .. -- backend"
+    "lint:fix": "npm run lint:fix --prefix .. -- backend",
+    "db:init": "node scripts/dynamo-init.js",
+    "db:migrate": "node scripts/migrate-json.js",
+    "db:verify": "node scripts/verify-v2.js"
   },
   "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.700.0",
+    "@aws-sdk/lib-dynamodb": "^3.700.0",
     "cors": "^2.8.5",
     "dotenv": "^16.6.1",
     "express": "^4.21.2",

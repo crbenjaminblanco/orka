@@ -14,7 +14,12 @@
     "dev:ui": "npm run web --prefix ui",
     "dev:legacy": "concurrently -k -n api,web -c blue,green \"npm run dev:daemon --prefix backend\" \"npm run dev --prefix frontend\"",
     "lint:ui": "npm run lint --prefix ui",
-    "typecheck:ui": "npm run typecheck --prefix ui"
+    "typecheck:ui": "npm run typecheck --prefix ui",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:init": "npm run db:init --prefix backend",
+    "db:migrate": "npm run db:migrate --prefix backend --",
+    "db:verify": "npm run db:verify --prefix backend"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

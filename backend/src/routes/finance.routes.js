@@ -7,9 +7,9 @@ export const financeRouter = Router()
 
 financeRouter.use(requireAuth)
 
-financeRouter.get('/revision', async (_req, res, next) => {
+financeRouter.get('/revision', async (req, res, next) => {
   try {
-    res.json({ revision: getDataRevision() })
+    res.json({ revision: await getDataRevision(req.userId) })
   } catch (error) {
     next(error)
   }
@@ -17,7 +17,7 @@ financeRouter.get('/revision', async (_req, res, next) => {
 
 financeRouter.get('/period', async (req, res, next) => {
   try {
-    res.json(await getFinancePeriod(req.query))
+    res.json(await getFinancePeriod(req.query, req.userId))
   } catch (error) {
     next(error)
   }
@@ -25,7 +25,7 @@ financeRouter.get('/period', async (req, res, next) => {
 
 financeRouter.get('/summary', async (req, res, next) => {
   try {
-    const period = await getFinancePeriod(req.query)
+    const period = await getFinancePeriod(req.query, req.userId)
     res.json({
       filter: period.filter,
       fx: period.fx,
@@ -38,41 +38,41 @@ financeRouter.get('/summary', async (req, res, next) => {
   }
 })
 
-financeRouter.get('/', async (_req, res, next) => {
+financeRouter.get('/', async (req, res, next) => {
   try {
-    res.json(getFinanceBundle())
+    res.json(await getFinanceBundle(req.userId))
   } catch (error) {
     next(error)
   }
 })
 
-financeRouter.get('/accounts', async (_req, res, next) => {
+financeRouter.get('/accounts', async (req, res, next) => {
   try {
-    res.json(getFinanceBundle().accounts)
+    res.json((await getFinanceBundle(req.userId)).accounts)
   } catch (error) {
     next(error)
   }
 })
 
-financeRouter.get('/expenses', async (_req, res, next) => {
+financeRouter.get('/expenses', async (req, res, next) => {
   try {
-    res.json(getFinanceBundle().expenses)
+    res.json((await getFinanceBundle(req.userId)).expenses)
   } catch (error) {
     next(error)
   }
 })
 
-financeRouter.get('/income', async (_req, res, next) => {
+financeRouter.get('/income', async (req, res, next) => {
   try {
-    res.json(getFinanceBundle().income)
+    res.json((await getFinanceBundle(req.userId)).income)
   } catch (error) {
     next(error)
   }
 })
 
-financeRouter.get('/loans', async (_req, res, next) => {
+financeRouter.get('/loans', async (req, res, next) => {
   try {
-    res.json(getFinanceBundle().loans)
+    res.json((await getFinanceBundle(req.userId)).loans)
   } catch (error) {
     next(error)
   }

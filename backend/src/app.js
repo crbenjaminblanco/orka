@@ -15,15 +15,18 @@ export function createApp() {
   app.use(express.json({ limit: '1mb' }))
   app.use(requestLogger)
 
-  app.get('/health', (_req, res) => {
-    const data = getDataStatus()
-    res.status(data.ok ? 200 : 503).json({
-      status: data.ok ? 'ok' : 'degraded',
-      service: 'orka-api',
-      source: 'json',
-      dataDir: data.dataDir,
-      missing: data.missing,
-    })
+  app.get('/health', async (_req, res, next) => {
+    try {
+      const data = await getDataStatus()
+      res.status(data.ok ? 200 : 503).json({
+        status: data.ok ? 'ok' : 'degraded',
+        service: 'orka-api',
+        source: data.source,
+        ...data.detail,
+      })
+    } catch (error) {
+      next(error)
+    }
   })
 
   app.use(createAppRouter())

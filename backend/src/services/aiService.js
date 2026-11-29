@@ -177,12 +177,12 @@ async function generateContent({ locale, contents }) {
   return { payload, model }
 }
 
-async function runToolCalls(calls, locale) {
+async function runToolCalls(calls, locale, userId) {
   const parts = []
   for (const call of calls) {
     let result
     try {
-      result = await executeAiTool(call.name, call.args, { locale })
+      result = await executeAiTool(call.name, call.args, { locale, userId })
     } catch (error) {
       result = { error: error?.message || 'Error al ejecutar la herramienta' }
     }
@@ -197,7 +197,7 @@ async function runToolCalls(calls, locale) {
   return parts
 }
 
-async function runAgentLoop({ locale, contents }) {
+async function runAgentLoop({ locale, contents, userId }) {
   let model = geminiModel()
 
   for (let round = 0; round < MAX_TOOL_ROUNDS; round += 1) {
@@ -224,7 +224,7 @@ async function runAgentLoop({ locale, contents }) {
     })
     contents.push({
       role: 'user',
-      parts: await runToolCalls(calls, locale),
+      parts: await runToolCalls(calls, locale, userId),
     })
   }
 
@@ -233,7 +233,7 @@ async function runAgentLoop({ locale, contents }) {
 
 // ——— Public API ———
 
-export async function chatWithGemini(rawBody) {
+export async function chatWithGemini(rawBody, userId) {
   if (!isAiConfigured()) {
     throw new AiConfigError('GEMINI_API_KEY is not configured')
   }
@@ -248,5 +248,5 @@ export async function chatWithGemini(rawBody) {
     }),
   ]
 
-  return runAgentLoop({ locale: body.locale, contents })
+  return runAgentLoop({ locale: body.locale, contents, userId })
 }

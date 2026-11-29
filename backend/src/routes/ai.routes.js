@@ -20,7 +20,7 @@ aiRouter.get('/status', (_req, res) => {
 
 aiRouter.post('/chat', async (req, res, next) => {
   try {
-    const result = await chatWithGemini(req.body)
+    const result = await chatWithGemini(req.body, req.userId)
     res.json(result)
   } catch (error) {
     if (error instanceof AiConfigError || error instanceof AiUpstreamError) {
