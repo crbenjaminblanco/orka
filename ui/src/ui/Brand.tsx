@@ -49,8 +49,8 @@ const CENTER = { x: 512, y: 500 };
  * El mouse aparta a los drones: dentro de un radio, cada luz se corre lejos del puntero
  * (más cuanto más cerca) y vuelve sola al irse. Unidades del cuadro de 640 del velero.
  */
-const REPEL_RADIUS = 170;
-const REPEL_PUSH = 110;
+const REPEL_RADIUS = 95;
+const REPEL_PUSH = 60;
 function repel(x: number, y: number, pointer: Pointer) {
   'worklet';
   if (pointer.on.value <= 0.001) return { x, y };

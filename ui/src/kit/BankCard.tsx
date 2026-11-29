@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { View } from 'react-native';
 
 import { translate } from '@/i18n';
@@ -7,7 +8,7 @@ import { shortDate } from '@/lib/dates';
 import { depth } from '@/theme/depth';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { fontFamily, radius, space } from '@/theme/tokens';
-import { AppText } from '@/ui/Text';
+import { AppText, GLOWS } from '@/ui/Text';
 import { Frost } from './Surfaces';
 import { useFmt } from './Amount';
 
@@ -45,11 +46,15 @@ export function BankCard({ bank, type, debt, month, schedule, width, selected, c
         width,
         borderRadius: radius.card,
         overflow: 'hidden',
-        opacity: selected === false ? 0.55 : 1,
-        transform: [{ scale: selected === false ? 0.97 : 1 }],
+        // Las otras apenas bajan; la elegida se marca sola: borde de luz, brillo azul y franja de degradado.
+        opacity: selected === false ? 0.85 : 1,
         ...depth(colors, name, 2),
+        ...(selected ? { boxShadow: '0 0 0 1.5px rgba(124,140,255,0.85), 0 14px 40px -14px rgba(36,131,255,0.55)' } : null),
       }}>
       <Frost radius={radius.card} />
+      {selected ? (
+        <LinearGradient colors={[...GLOWS.aurora]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 3 }} />
+      ) : null}
       <View style={{ padding: space.lg, gap: space.lg }}>
         <View>
           <AppText style={{ fontFamily: fontFamily.semibold, fontSize: 17, lineHeight: 22 }} numberOfLines={1}>
