@@ -2,7 +2,7 @@ import { fg, ink, liquid, onFg } from '@/theme/ink';
 import { Ionicons } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Modal, Platform, Pressable, TextInput, useWindowDimensions, View } from 'react-native';
+import { Modal, Pressable, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useMe } from '@/api/hooks';
@@ -64,6 +64,8 @@ function AccountSheet({ open, name, onClose }: { open: boolean; name: string; on
   const [changing, setChanging] = useState(false);
   const [languageOpen, setLanguageOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
+  // Cerrar sesión se confirma dentro del menú (no con window.confirm, que muchos navegadores bloquean en silencio).
+  const [confirmOut, setConfirmOut] = useState(false);
   const theme = useAppTheme();
   const [previous, setPrevious] = useState('');
   const [next, setNext] = useState('');
@@ -74,6 +76,7 @@ function AccountSheet({ open, name, onClose }: { open: boolean; name: string; on
   const close = () => {
     setChanging(false);
     setLanguageOpen(false);
+    setConfirmOut(false);
     setPrevious('');
     setNext('');
     setError('');
@@ -87,18 +90,9 @@ function AccountSheet({ open, name, onClose }: { open: boolean; name: string; on
   };
 
   const signOut = () => {
-    const run = () => {
-      close();
-      auth.signOut();
-    };
-    if (Platform.OS === 'web') {
-      if (window.confirm(t('account.signOutBody'))) run();
-      return;
-    }
-    Alert.alert(t('account.signOutTitle'), t('account.signOutDetail'), [
-      { text: t('account.cancel'), style: 'cancel' },
-      { text: t('account.signOut'), style: 'destructive', onPress: run },
-    ]);
+    setConfirmOut(false);
+    close();
+    auth.signOut();
   };
 
   const savePassword = async () => {
@@ -216,9 +210,34 @@ function AccountSheet({ open, name, onClose }: { open: boolean; name: string; on
                 ) : null}
               </>
             ) : null}
-            <View style={{ marginTop: space.sm, borderTopWidth: 0.5, borderTopColor: colors.hairline, paddingTop: space.sm }}>
-              <Row icon="log-out-outline" title={t('account.signOut')} onPress={signOut} danger />
-            </View>
+            {AUTH_ENABLED ? (
+              <View style={{ marginTop: space.sm, borderTopWidth: 0.5, borderTopColor: colors.hairline, paddingTop: space.sm, gap: space.sm }}>
+                {confirmOut ? (
+                  <View style={{ gap: space.sm, paddingHorizontal: space.xs }} accessibilityLiveRegion="polite">
+                    <AppText variant="label">{t('account.signOutBody')}</AppText>
+                    <AppText variant="small" tone="muted">
+                      {t('account.signOutDetail')}
+                    </AppText>
+                    <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.xs }}>
+                      <Tap onPress={() => setConfirmOut(false)} accessibilityLabel={t('account.cancel')} style={{ flex: 1 }}>
+                        <View style={{ height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', ...liquid() }}>
+                          <AppText variant="label">{t('account.cancel')}</AppText>
+                        </View>
+                      </Tap>
+                      <Tap onPress={signOut} accessibilityLabel={t('account.signOut')} style={{ flex: 1 }}>
+                        <View style={{ height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.expense }}>
+                          <AppText variant="label" style={{ color: '#FFFFFF' }}>
+                            {t('account.signOut')}
+                          </AppText>
+                        </View>
+                      </Tap>
+                    </View>
+                  </View>
+                ) : (
+                  <Row icon="log-out-outline" title={t('account.signOut')} onPress={() => setConfirmOut(true)} danger />
+                )}
+              </View>
+            ) : null}
           </View>
         </View>
         </View>
