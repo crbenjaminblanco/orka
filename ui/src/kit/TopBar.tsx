@@ -78,7 +78,7 @@ export function TopBar() {
         </View>
 
         <View style={{ flex: 1 }} />
-        <AccountButton size={36} />
+        <AccountButton size={32} />
       </View>
     </View>
   );

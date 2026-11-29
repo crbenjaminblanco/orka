@@ -32,7 +32,7 @@ function strong(password: string) {
 /** Nombre de cada opción de tema: Sistema sigue al teléfono o la computadora. */
 const THEME_LABEL: Record<ThemePref, MessageKey> = { system: 'account.themeSystem', light: 'account.themeLight', dark: 'account.themeDark' };
 
-export function AccountButton({ size = 40 }: { size?: number }) {
+export function AccountButton({ size = 32 }: { size?: number }) {
   const me = useMe();
   const auth = useAuth();
   const { t } = useI18n();
@@ -43,7 +43,7 @@ export function AccountButton({ size = 40 }: { size?: number }) {
 
   return (
     <>
-      <Tap onPress={() => setOpen(true)} accessibilityLabel={t('account.title')} scale={0.92}>
+      <Tap onPress={() => setOpen(true)} accessibilityLabel={t('account.title')} scale={0.92} hitSlop={6}>
         <Avatar initials={initial} image={uri} size={size} />
       </Tap>
       <AccountSheet open={open} name={name} onClose={() => setOpen(false)} />

@@ -364,9 +364,9 @@ export default function Assistant({ embedded = false, height }: { embedded?: boo
                     </View>
                   </Tap>
                   {enabled && !embedded ? <View style={{ alignSelf: 'stretch', marginTop: 16 }}>{askBar}</View> : null}
-                  {/* Preguntas listas para tocar, como atajos: escribir es opcional. */}
-                  {enabled ? (
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.sm, marginTop: embedded ? 4 : 2 }}>
+                  {/* En el teléfono estas pastillas empujan el saludo. En el panel del sitio sí caben. */}
+                  {enabled && embedded ? (
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.sm, marginTop: 4 }}>
                       {(['assistant.suggest1', 'assistant.suggest2', 'assistant.suggest3'] as const).map((key) => (
                         <Tap key={key} onPress={() => send(t(key))} accessibilityLabel={t(key)} scale={0.96}>
                           <View style={{ height: 32, paddingHorizontal: 12, borderRadius: 16, justifyContent: 'center', ...liquid() }}>
