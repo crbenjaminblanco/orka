@@ -112,7 +112,7 @@ function seeded(n: number) {
  * Los drones forman el velero: llegan dispersos, se juntan en la silueta y la recorren.
  * Detrás queda un trazo tenue del velero, como holograma. El foque va en dorado.
  */
-export function DroneO({ size = 28, pad = 0, compact = false }: { size?: number; pad?: number; /** Logo chico: sin los drones lejanos que orbitan. */ compact?: boolean }) {
+export function DroneO({ size = 28, pad = 0 }: { size?: number; pad?: number }) {
   const reduced = useReducedMotion();
   const sail = useCruise(22000, reduced);
   const far = useCruise(14000, reduced);
@@ -129,7 +129,7 @@ export function DroneO({ size = 28, pad = 0, compact = false }: { size?: number;
           <Path d={HULL} fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.22)" strokeWidth={3} strokeLinejoin="round" />
         </Svg>
       </Animated.View>
-      {compact ? null : Array.from({ length: FAR_COUNT }, (_, index) => (
+      {Array.from({ length: FAR_COUNT }, (_, index) => (
         <OrbitDrone key={`far-${index}`} index={index} count={FAR_COUNT} turn={far} pulse={pulse} size={size} pad={pad} radius={300 + seeded(index + 900) * 120} />
       ))}
       {SHAPES.map(({ shape, count, speed }, s) =>
@@ -362,11 +362,49 @@ export function OrkaLockup({ size = 32 }: { size?: number }) {
 }
 
 /** En Orka IA no hay marca sólida: el velero es la formación de drones. */
-/** El logo de Orka en vivo: el velero de drones, en chico (barra de arriba, botón del chat). */
+/** Puntas del velero (fracción del PNG): ahí se posan los drones del logo chico. */
+const MARK_SPARKS = [
+  { x: 0.513, y: 0.04, delay: 0, gold: false },
+  { x: 0.475, y: 0.15, delay: 700, gold: true },
+  { x: 0.22, y: 0.72, delay: 1400, gold: true },
+  { x: 0.73, y: 0.72, delay: 2100, gold: false },
+  { x: 0.16, y: 0.79, delay: 2800, gold: false },
+  { x: 0.84, y: 0.79, delay: 3500, gold: false },
+];
+
+/** Un drone posado que titila (quieto si pides menos movimiento). */
+function Spark({ x, y, delay, gold, size, reduced }: { x: number; y: number; delay: number; gold: boolean; size: number; reduced: boolean }) {
+  const t = useSharedValue(reduced ? 0.6 : 0.15);
+  useEffect(() => {
+    if (reduced) return;
+    t.value = withDelay(delay, withRepeat(withSequence(withTiming(1, { duration: 900, easing: Easing.inOut(Easing.quad) }), withTiming(0.15, { duration: 1300, easing: Easing.inOut(Easing.quad) })), -1));
+  }, [delay, reduced, t]);
+  const style = useAnimatedStyle(() => ({ opacity: t.value, transform: [{ scale: 0.7 + t.value * 0.5 }] }));
+  const core = Math.max(2, size / 14);
+  const color = gold ? GOLD : '#FFFFFF';
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[{ position: 'absolute', left: x * size - core * 1.5, top: y * size - core * 1.5, width: core * 3, height: core * 3, alignItems: 'center', justifyContent: 'center' }, style]}>
+      <View style={{ position: 'absolute', width: core * 3, height: core * 3, borderRadius: core * 1.5, backgroundColor: color, opacity: 0.25 }} />
+      <View style={{ width: core, height: core, borderRadius: core / 2, backgroundColor: color, boxShadow: `0 0 ${core * 2}px ${color}` } as object} />
+    </Animated.View>
+  );
+}
+
+/**
+ * El logo de Orka en chico (barra de arriba, botón del chat): el velero sólido, que se lee a
+ * cualquier tamaño, con drones posados en sus puntas que titilan. La formación completa de drones
+ * queda para los tamaños grandes (Orka IA, entrar).
+ */
 export function DroneMark({ size = 32 }: { size?: number }) {
+  const reduced = useReducedMotion();
   return (
     <View accessibilityLabel="Orka" style={{ width: size, height: size }}>
-      <DroneO size={size} compact />
+      <Image source={ORKA_MARK} accessibilityIgnoresInvertColors resizeMode="contain" style={{ width: size, height: size }} />
+      {MARK_SPARKS.map((spark) => (
+        <Spark key={`${spark.x}-${spark.y}`} {...spark} size={size} reduced={reduced} />
+      ))}
     </View>
   );
 }
