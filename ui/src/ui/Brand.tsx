@@ -339,7 +339,7 @@ function DroneBody({ style, core, color, glow }: { style: object; core: number; 
 
 export function OrkaTile({ size = 36 }: { size?: number }) {
   return (
-    <View style={{ width: size, height: size, borderRadius: size * 0.223, backgroundColor: '#134640', alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <WhaleO size={size * 0.72} />
     </View>
   );
