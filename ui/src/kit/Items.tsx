@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
+import { translate } from '@/i18n';
 import type { MonthKey } from '@/api/client';
 import type { Loan } from '@/api/types';
 import { categoryMeta } from '@/lib/categories';
@@ -40,7 +41,7 @@ export function MovementItem({ row, monthKey, onOpen }: { row: Row; monthKey?: M
       subtitle={sub}
       amount={`${income ? '+' : '−'}${fmt.money(row.monto, row.tipo_moneda)}`}
       amountColor={income ? colors.income : colors.text}
-      status={settled ? (income ? 'Recibido' : 'Pagado') : income ? 'Por recibir' : 'Pendiente'}
+      status={translate(settled ? (income ? 'status.received' : 'status.paid') : income ? 'status.toReceive' : 'status.pending')}
       statusColor={settled ? colors.income : colors.subtle}
       statusIcon={settled ? 'checkmark-circle' : 'time-outline'}
       onPress={() => {
@@ -64,7 +65,7 @@ export function LoanItem({ loan, balance, monthKey, first }: { loan: LoanRow; ba
   const rate = loan.porcentaje_interes_anual ? `${formatPercent(loan.porcentaje_interes_anual, 1)} anual` : 'Tasa 0';
   const end = monthYear(loan.fecha_fin);
   return (
-    <Tap onPress={() => openDetail(loan, monthKey ?? current)} scale={0.985} accessibilityLabel={`${movementTitle(loan)}, cuota ${fmt.money(loan.monto, loan.tipo_moneda)}, ${done} de ${total}`} style={{ paddingVertical: 11, gap: 8 }}>
+    <Tap onPress={() => openDetail(loan, monthKey ?? current)} scale={0.985} accessibilityLabel={translate('loan.rowLabel', { title: movementTitle(loan), amount: fmt.money(loan.monto, loan.tipo_moneda), done, total })} style={{ paddingVertical: 11, gap: 8 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
         <Avatar icon={categoryMeta(loan.categoria).icon} />
         <View style={{ flex: 1, gap: 2 }}>
@@ -73,7 +74,7 @@ export function LoanItem({ loan, balance, monthKey, first }: { loan: LoanRow; ba
           </AppText>
           <AppText variant="caption" tone="muted" numberOfLines={1}>
             {rate}
-            {end ? ` · hasta ${end}` : ''}
+            {end ? translate('loan.until', { date: end }) : ''}
           </AppText>
         </View>
         <View style={{ alignItems: 'flex-end', gap: 2 }}>
@@ -83,7 +84,7 @@ export function LoanItem({ loan, balance, monthKey, first }: { loan: LoanRow; ba
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
             <Ionicons name={first ? 'calendar-outline' : settled ? 'checkmark-circle' : 'time-outline'} size={11} color={first ? colors.debt : settled ? colors.income : colors.subtle} />
             <AppText variant="caption" style={{ color: first ? colors.debt : settled ? colors.income : colors.subtle, fontFamily: fontFamily.semibold }}>
-              {first ? `Empieza ${shortDate(loan.fecha_pago)}` : settled ? `Pagada ${shortDate(loan.fecha_pago)}` : `Vence ${shortDate(loan.fecha_pago)}`}
+              {translate(first ? 'loan.starts' : settled ? 'loan.paidOn' : 'loan.due', { date: shortDate(loan.fecha_pago) })}
             </AppText>
           </View>
         </View>
@@ -115,14 +116,14 @@ export function MonthPill({ compact }: { compact?: boolean } = {}) {
   );
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', backgroundColor: colors.surface, borderRadius: 999, paddingHorizontal: 2, height: 38 }}>
-      {arrow('chevron-back', prev, 'Mes anterior')}
-      <Tap onPress={reset} disabled={false} accessibilityLabel={isCurrent ? monthLabel(month) : `${monthLabel(month)}, volver al mes actual`} scale={1}>
+      {arrow('chevron-back', prev, translate('month.prev'))}
+      <Tap onPress={reset} disabled={false} accessibilityLabel={isCurrent ? monthLabel(month) : translate('month.labelBack', { month: monthLabel(month) })} scale={1}>
         <AppText variant="small" style={{ fontFamily: fontFamily.bold, paddingHorizontal: 4 }} accessibilityLiveRegion="polite">
           {name}
           {!isCurrent ? ' · hoy' : ''}
         </AppText>
       </Tap>
-      {arrow('chevron-forward', next, 'Mes siguiente')}
+      {arrow('chevron-forward', next, translate('month.next'))}
     </View>
   );
 }

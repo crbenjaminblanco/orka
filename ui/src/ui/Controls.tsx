@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, ScrollView, View } from 'react-native';
 
+import { translate } from '@/i18n';
 import { monthLabel } from '@/lib/dates';
 import { useMonth } from '@/state/MonthProvider';
 import { useAppTheme } from '@/theme/ThemeProvider';
@@ -120,15 +121,15 @@ export function MonthSwitcher() {
           {monthLabel(month)}
         </AppText>
         {!isCurrent && (
-          <Pressable onPress={reset} accessibilityRole="button" accessibilityLabel="Volver al mes actual" hitSlop={8}>
+          <Pressable onPress={reset} accessibilityRole="button" accessibilityLabel={translate('month.backToCurrent')} hitSlop={8}>
             <AppText variant="caption" style={{ color: colors.brand, fontFamily: fontFamily.bold }}>
-              Volver a hoy
+              {translate('month.backToToday')}
             </AppText>
           </Pressable>
         )}
       </View>
-      {arrow('chevron-back', prev, 'Mes anterior')}
-      {arrow('chevron-forward', next, 'Mes siguiente')}
+      {arrow('chevron-back', prev, translate('month.prev'))}
+      {arrow('chevron-forward', next, translate('month.next'))}
     </View>
   );
 }

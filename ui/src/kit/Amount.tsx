@@ -1,5 +1,6 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { translate } from '@/i18n';
 import type { Currency } from '@/api/types';
 import { formatCompact, formatMoney } from '@/lib/format';
 import { usePrivacy } from '@/state/Privacy';
@@ -54,7 +55,7 @@ export function Amount({ amount, currency = 'CRC', size = 'lg', color, softColor
     <View
       style={[{ flexDirection: 'row', alignItems: 'center' }, style]}
       accessible
-      accessibilityLabel={hidden ? 'Monto oculto' : `${sign === '−' ? 'menos ' : ''}${formatMoney(value, currency)}`}>
+      accessibilityLabel={hidden ? translate('common.hiddenAmount') : sign === '−' ? translate('common.minus', { amount: formatMoney(value, currency) }) : formatMoney(value, currency)}>
       {/* Símbolo centrado con los números (no pegado abajo). */}
       <AppText style={{ fontFamily: fontFamily.semibold, fontSize: s.soft, color: soft, marginRight: 4 }}>
         {sign}

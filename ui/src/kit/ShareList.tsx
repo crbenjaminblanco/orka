@@ -32,10 +32,10 @@ const PRIORITY_KEY: Record<string, MessageKey> = {
   other: 'priority.other',
 };
 
-const KIND: Record<string, { label: string; icon: IconName }> = {
-  expense: { label: 'Gastos', icon: 'receipt-outline' },
-  loan: { label: 'Cuotas de préstamos', icon: 'card-outline' },
-  income: { label: 'Ingresos', icon: 'cash-outline' },
+const KIND: Record<string, { label: MessageKey; icon: IconName }> = {
+  expense: { label: 'kind.expense', icon: 'receipt-outline' },
+  loan: { label: 'kind.loan', icon: 'card-outline' },
+  income: { label: 'kind.income', icon: 'cash-outline' },
 };
 
 function keyOf(row: Row, lens: ShareLens) {
@@ -48,9 +48,9 @@ function keyOf(row: Row, lens: ShareLens) {
 
 function labelOf(key: string, lens: ShareLens) {
   if (lens === 'account') return bankLabel(key);
-  if (lens === 'kind') return KIND[key]?.label ?? key;
+  if (lens === 'kind') return KIND[key] ? translate(KIND[key].label) : key;
   if (lens === 'priority') return PRIORITY_KEY[key] ? translate(PRIORITY_KEY[key]) : key;
-  if (lens === 'group') return key;
+  if (lens === 'group') return key === 'Personal' ? translate('group.personal') : key;
   return categoryMeta(key).label;
 }
 
@@ -104,14 +104,14 @@ export function ShareList({ rows, lens, measure }: { rows: Row[]; lens: ShareLen
         const expanded = openKey === group.key;
         const share = total ? (group.total / total) * 100 : 0;
         const label = labelOf(group.key, lens);
-        const payments = `${group.items.length} ${group.items.length === 1 ? 'pago' : 'pagos'}`;
+        const payments = group.items.length === 1 ? translate('share.payOne') : translate('share.payMany', { count: group.items.length });
         return (
           <View key={group.key} style={{ borderTopWidth: index === 0 ? 0 : 0.5, borderTopColor: colors.border }}>
             <Tap
               onPress={() => setOpenKey(expanded ? null : group.key)}
               scale={1}
               accessibilityState={{ expanded }}
-              accessibilityLabel={`${label}: ${fmt.compact(group.total)}, ${formatPercent(share, 1)}. ${expanded ? 'Ocultar' : 'Ver'} descripción`}
+              accessibilityLabel={translate(expanded ? 'share.rowHide' : 'share.rowShow', { label, amount: fmt.compact(group.total), pct: formatPercent(share, 1) })}
               style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 14 }}>
               {lens === 'account' ? (
                 <Avatar initials={bankInitials(group.key)} color={bankColor(group.key)} size={40} />

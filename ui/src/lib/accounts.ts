@@ -1,3 +1,5 @@
+import { translate } from '@/i18n';
+import type { MessageKey } from '@/i18n/messages';
 import type { Account } from '@/api/types';
 
 /**
@@ -6,28 +8,32 @@ import type { Account } from '@/api/types';
  */
 export function bankOf(cuenta?: string) {
   const base = (cuenta ?? '').replace(/\s+(colones|usd|d[oó]lares)$/i, '').trim();
-  return base || 'Sin cuenta';
+  return base || NO_ACCOUNT;
 }
+
+/** Clave de los movimientos sin cuenta (se muestra traducida con bankLabel). */
+const NO_ACCOUNT = 'Sin cuenta';
 
 /** Clave de la vista "todas las cuentas" en Cuentas. */
 export const ALL_BANKS = '__all';
 
 export function bankLabel(bank: string) {
-  if (bank === ALL_BANKS) return 'Todas tus cuentas';
-  return bank === 'Cash' ? 'Efectivo' : bank;
+  if (bank === ALL_BANKS) return translate('account.all');
+  if (bank === NO_ACCOUNT) return translate('account.none');
+  return bank === 'Cash' ? translate('account.cash') : bank;
 }
 
-const TYPE_LABEL: Record<string, string> = {
-  credito: 'Tarjeta de crédito',
-  debito: 'Cuenta bancaria',
-  efectivo: 'Efectivo',
+const TYPE_LABEL: Record<string, MessageKey> = {
+  credito: 'account.credit',
+  debito: 'account.debit',
+  efectivo: 'account.cash',
 };
 
 export function accountSummary(account?: Account) {
   if (!account) return '';
-  const type = TYPE_LABEL[account.tipo] ?? account.tipo;
+  const type = TYPE_LABEL[account.tipo] ? translate(TYPE_LABEL[account.tipo]) : account.tipo;
   if (account.tipo === 'credito' && account.fecha_pago) {
-    return `${type}, corte el ${account.fecha_corte} y pago el ${account.fecha_pago}`;
+    return translate('account.creditSummary', { type, cut: account.fecha_corte ?? '', pay: account.fecha_pago });
   }
   return type;
 }
@@ -52,6 +58,9 @@ const ISSUERS: Record<string, Issuer> = {
 const CARD_ISSUER: Record<string, string> = { Cashback: 'BAC', Millas: 'BAC' };
 
 export function issuerOf(bank: string): Issuer {
+  const issuer = ISSUERS[CARD_ISSUER[bank] ?? bank];
+  // Efectivo y "todas" se nombran en el idioma de la app.
+  if (issuer && (bank === 'Cash' || bank === ALL_BANKS)) return { ...issuer, name: translate(bank === 'Cash' ? 'account.cash' : 'account.allShort') };
   return ISSUERS[CARD_ISSUER[bank] ?? bank] ?? { name: bank, mark: bank.slice(0, 2).toUpperCase(), color: '#3D6585', accent: '#A9C6D8', deep: '#0B2240' };
 }
 
@@ -63,3 +72,4 @@ export function bankColor(bank: string) {
 export function bankInitials(bank: string) {
   return issuerOf(bank).mark;
 }
+

@@ -1,3 +1,5 @@
+import { translate } from '@/i18n';
+import type { MessageKey } from '@/i18n/messages';
 /**
  * Cliente mínimo de Cognito (API pública de user pools, sin SDK ni navegador externo).
  * Todo va por HTTPS a cognito-idp; no requiere credenciales de AWS, solo el id del cliente de la app.
@@ -18,19 +20,19 @@ export class AuthError extends Error {
   }
 }
 
-const MESSAGES: Record<string, string> = {
-  NotAuthorizedException: 'Correo o contraseña incorrectos.',
-  UserNotFoundException: 'Correo o contraseña incorrectos.',
-  UserNotConfirmedException: 'Confirma tu correo con el código que te enviamos.',
-  UsernameExistsException: 'Ya hay una cuenta con ese correo. Entra o recupera tu contraseña.',
-  CodeMismatchException: 'Ese código no es correcto.',
-  ExpiredCodeException: 'El código venció. Pide uno nuevo.',
-  InvalidPasswordException: 'La contraseña necesita 10 caracteres o más, con mayúscula, minúscula y número.',
-  InvalidParameterException: 'Revisa los datos: falta algo o no tiene el formato correcto.',
-  LimitExceededException: 'Demasiados intentos. Espera unos minutos y vuelve a intentar.',
-  TooManyRequestsException: 'Demasiados intentos. Espera unos minutos y vuelve a intentar.',
-  TooManyFailedAttemptsException: 'Demasiados intentos. Espera unos minutos y vuelve a intentar.',
-  CodeDeliveryFailureException: 'No pudimos enviar el correo. Inténtalo de nuevo.',
+const MESSAGES: Record<string, MessageKey> = {
+  NotAuthorizedException: 'authErr.wrong',
+  UserNotFoundException: 'authErr.wrong',
+  UserNotConfirmedException: 'authErr.unconfirmed',
+  UsernameExistsException: 'authErr.exists',
+  CodeMismatchException: 'authErr.code',
+  ExpiredCodeException: 'authErr.expired',
+  InvalidPasswordException: 'authErr.password',
+  InvalidParameterException: 'authErr.invalid',
+  LimitExceededException: 'authErr.tooMany',
+  TooManyRequestsException: 'authErr.tooMany',
+  TooManyFailedAttemptsException: 'authErr.tooMany',
+  CodeDeliveryFailureException: 'authErr.delivery',
 };
 
 async function call<T>(operation: string, body: Record<string, unknown>): Promise<T> {
@@ -45,12 +47,12 @@ async function call<T>(operation: string, body: Record<string, unknown>): Promis
       body: JSON.stringify(body),
     });
   } catch {
-    throw new AuthError('network', 'Sin conexión. Revisa tu internet e inténtalo de nuevo.');
+    throw new AuthError('network', translate('authErr.network'));
   }
   const payload = (await response.json().catch(() => ({}))) as Record<string, unknown>;
   if (!response.ok) {
     const type = String(payload.__type ?? '').split('#').pop() ?? 'Unknown';
-    throw new AuthError(type, MESSAGES[type] ?? 'No se pudo completar. Inténtalo de nuevo.');
+    throw new AuthError(type, translate(MESSAGES[type] ?? 'authErr.generic'));
   }
   return payload as T;
 }
@@ -69,7 +71,7 @@ export async function signIn(email: string, password: string): Promise<SignInRes
     });
     if (out.AuthenticationResult) return { kind: 'done', tokens: toTokens(out.AuthenticationResult) };
     if (out.ChallengeName === 'NEW_PASSWORD_REQUIRED' && out.Session) return { kind: 'newPassword', session: out.Session };
-    throw new AuthError('challenge', 'Este paso de inicio de sesión todavía no está disponible en la app.');
+    throw new AuthError('challenge', translate('authErr.challenge'));
   } catch (e) {
     if (e instanceof AuthError && e.code === 'UserNotConfirmedException') return { kind: 'confirm' };
     throw e;

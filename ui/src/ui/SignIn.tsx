@@ -109,9 +109,12 @@ export function SignInScreen() {
       </View>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: space.xl }}>
         <View style={{ width: '100%', maxWidth: layout.appMax, alignSelf: 'center', gap: space.lg, alignItems: 'center' }}>
-          <Drift>
-            <AiOrb size={168} />
-          </Drift>
+          {/* El velero pegado al saludo: el lienzo de luces trae aire propio abajo. */}
+          <View style={{ marginBottom: -28 }}>
+            <Drift>
+              <AiOrb size={168} />
+            </Drift>
+          </View>
 
           <View style={{ gap: 8, alignItems: 'center', alignSelf: 'stretch' }}>
             <AppText accessibilityRole="header" style={{ fontFamily: fontFamily.light, fontSize: 40, lineHeight: 46, letterSpacing: -0.8, textAlign: 'center' }}>

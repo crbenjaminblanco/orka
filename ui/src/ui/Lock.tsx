@@ -1,3 +1,4 @@
+import { translate } from '@/i18n';
 import { useEffect, useState } from 'react';
 import { TextInput, View } from 'react-native';
 
@@ -26,7 +27,7 @@ export function LockScreen() {
     setError('');
     const ok = await unlock(passphrase.trim());
     setBusy(false);
-    if (!ok) setError(vaultReady() ? 'Esa clave no abre la vista.' : 'Esta vista todavía no está armada.');
+    if (!ok) setError(translate(vaultReady() ? 'lock.wrong' : 'lock.notReady'));
   };
 
   return (
@@ -35,9 +36,9 @@ export function LockScreen() {
       <View style={{ width: '100%', maxWidth: layout.appMax, gap: space.lg }}>
         <OrkaLockup size={36} />
         <View style={{ gap: 6 }}>
-          <AppText variant="title">Tu clave</AppText>
+          <AppText variant="title">{translate('lock.title')}</AppText>
           <AppText variant="small" tone="muted">
-            Los números de esta vista están cifrados. Escribe la clave para verlos en este teléfono.
+            {translate('lock.body')}
           </AppText>
         </View>
         <TextInput
@@ -46,11 +47,11 @@ export function LockScreen() {
           secureTextEntry
           autoCapitalize="none"
           autoCorrect={false}
-          placeholder="Clave"
+          placeholder={translate('lock.placeholder')}
           placeholderTextColor={colors.subtle}
           onSubmitEditing={enter}
           editable={!busy}
-          accessibilityLabel="Clave para ver tus finanzas"
+          accessibilityLabel={translate('lock.label')}
           style={{
             height: 52,
             borderRadius: radius.control,
@@ -70,10 +71,10 @@ export function LockScreen() {
         <Tap
           onPress={enter}
           disabled={busy || !passphrase.trim()}
-          accessibilityLabel="Entrar"
+          accessibilityLabel={translate('lock.enter')}
           style={{ height: 52, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
           <AppText variant="label" style={{ color: colors.onPrimary }}>
-            {busy ? 'Abriendo…' : 'Entrar'}
+            {translate(busy ? 'lock.opening' : 'lock.enter')}
           </AppText>
         </Tap>
       </View>

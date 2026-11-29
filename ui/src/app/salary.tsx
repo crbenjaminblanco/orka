@@ -1,3 +1,4 @@
+import { translate , useI18n } from '@/i18n';
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
@@ -12,7 +13,6 @@ import { radius, space } from '@/theme/tokens';
 import { Card } from '@/ui/Card';
 import { Divider, KeyValue } from '@/ui/Data';
 import { NumberField } from '@/ui/NumberField';
-import { useI18n } from '@/i18n';
 import { Screen } from '@/ui/Screen';
 import { ErrorState, Loading } from '@/ui/StateView';
 import { Glass } from '@/kit/Surfaces';
@@ -57,6 +57,7 @@ function SalaryEditor({ initial }: { initial: SalaryInputs }) {
   const [calcError, setCalcError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [noticeOk, setNoticeOk] = useState(false);
   const [editing, setEditing] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -88,8 +89,10 @@ function SalaryEditor({ initial }: { initial: SalaryInputs }) {
       await api.saveSalaryProfile(inputs);
       setSaved(inputs);
       invalidateAll();
-      setNotice('Guardado. Tus ingresos ya usan este salario.');
+      setNoticeOk(true);
+      setNotice(translate('salary.saved'));
     } catch (err) {
+      setNoticeOk(false);
       setNotice((err as Error).message);
     } finally {
       setSaving(false);
@@ -102,7 +105,7 @@ function SalaryEditor({ initial }: { initial: SalaryInputs }) {
     <Screen back title={t('salary.title')} subtitle={t('salary.subtitle')}>
       <Glass>
         <AppText variant="small" tone="muted">
-          Neto al mes
+          {translate('salary.netMonth')}
         </AppText>
         {result ? (
           <AppText variant="hero" tabular>
@@ -114,8 +117,8 @@ function SalaryEditor({ initial }: { initial: SalaryInputs }) {
         {result && (
           <View style={{ flexDirection: 'row', gap: space.lg }}>
             {[
-              { label: `Quincena día ${inputs.firstFortnightPayDay ?? 15}`, value: result.firstFortnight },
-              { label: `Quincena día ${inputs.secondFortnightPayDay ?? 30}`, value: result.secondFortnight },
+              { label: translate('salary.fortnightDay', { day: inputs.firstFortnightPayDay ?? 15 }), value: result.firstFortnight },
+              { label: translate('salary.fortnightDay', { day: inputs.secondFortnightPayDay ?? 30 }), value: result.secondFortnight },
             ].map((q) => (
               <View key={q.label} style={{ flex: 1, gap: 2 }}>
                 <AppText variant="caption" tone="muted">
@@ -133,18 +136,18 @@ function SalaryEditor({ initial }: { initial: SalaryInputs }) {
 
       {result && (
         <Card>
-          <KeyValue label="Salario base mensual" value={formatMoney(result.monthlyBase)} />
-          <KeyValue label="Bruto con extras" value={formatMoney(result.grossTotal)} strong />
+          <KeyValue label={translate('salary.baseMonthly')} value={formatMoney(result.monthlyBase)} />
+          <KeyValue label={translate('salary.gross')} value={formatMoney(result.grossTotal)} strong />
           <Divider />
-          <KeyValue label={`CCSS (${((inputs.cajaRate ?? 0) * 100).toFixed(2).replace('.', ',')}%)`} value={`−${formatMoney(result.caja)}`} tone="expense" />
-          <KeyValue label="Impuesto de renta" value={`−${formatMoney(rent)}`} tone="expense" />
-          {result.taxCredit > 0 && <KeyValue label="Crédito fiscal" value={`+${formatMoney(result.taxCredit)}`} tone="income" />}
-          <KeyValue label="Total de rebajas" value={`−${formatMoney(result.totalDeductions)}`} strong />
+          <KeyValue label={translate('salary.ccss', { pct: ((inputs.cajaRate ?? 0) * 100).toFixed(2).replace('.', ',') })} value={`−${formatMoney(result.caja)}`} tone="expense" />
+          <KeyValue label={translate('salary.incomeTax')} value={`−${formatMoney(rent)}`} tone="expense" />
+          {result.taxCredit > 0 && <KeyValue label={translate('salary.taxCredit')} value={`+${formatMoney(result.taxCredit)}`} tone="income" />}
+          <KeyValue label={translate('salary.totalDeductions')} value={`−${formatMoney(result.totalDeductions)}`} strong />
           <Divider />
-          <KeyValue label="Aguinaldo (diciembre)" value={formatMoney(result.aguinaldo)} strong tone="income" />
+          <KeyValue label={translate('salary.aguinaldo')} value={formatMoney(result.aguinaldo)} strong tone="income" />
           {result.aguinaldoDetail?.periodLabel && (
             <AppText variant="caption" tone="subtle" style={{ marginTop: 2 }}>
-              Periodo {result.aguinaldoDetail.periodLabel} · {result.aguinaldoDetail.law}
+              {translate('salary.period', { period: result.aguinaldoDetail.periodLabel, law: result.aguinaldoDetail.law ?? '' })}
             </AppText>
           )}
         </Card>
@@ -155,27 +158,27 @@ function SalaryEditor({ initial }: { initial: SalaryInputs }) {
         accessibilityRole="button"
         accessibilityState={{ expanded: editing }}
         style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.surface, borderWidth: 0.5, borderColor: colors.hairline, borderRadius: radius.card, padding: space.lg }}>
-        <AppText variant="label">Editar datos del salario</AppText>
+        <AppText variant="label">{translate('salary.edit')}</AppText>
         <Ionicons name={editing ? 'chevron-up' : 'chevron-down'} size={18} color={colors.subtle} />
       </Pressable>
       {editing && (
       <Card style={{ gap: space.lg }}>
-        <NumberField kind="money" label="Salario base anual" value={inputs.annualBaseSalary} onChange={set('annualBaseSalary')} />
-        <NumberField kind="money" label="Monto extra mensual" value={inputs.extraAmount ?? 0} onChange={set('extraAmount')} />
+        <NumberField kind="money" label={translate('salary.baseYearly')} value={inputs.annualBaseSalary} onChange={set('annualBaseSalary')} />
+        <NumberField kind="money" label={translate('salary.extraMonthly')} value={inputs.extraAmount ?? 0} onChange={set('extraAmount')} />
         <View style={{ flexDirection: 'row', gap: space.md }}>
           <View style={{ flex: 1 }}>
-            <NumberField kind="money" label="Horas extra" value={inputs.overtime ?? 0} onChange={set('overtime')} />
+            <NumberField kind="money" label={translate('salary.overtime')} value={inputs.overtime ?? 0} onChange={set('overtime')} />
           </View>
           <View style={{ flex: 1 }}>
-            <NumberField kind="money" label="Bono" value={inputs.bonus ?? 0} onChange={set('bonus')} />
+            <NumberField kind="money" label={translate('salary.bonus')} value={inputs.bonus ?? 0} onChange={set('bonus')} />
           </View>
         </View>
         <View style={{ flexDirection: 'row', gap: space.md }}>
           <View style={{ flex: 1 }}>
-            <NumberField kind="day" label="Pago 1ra quincena (día)" value={inputs.firstFortnightPayDay ?? 15} onChange={set('firstFortnightPayDay')} />
+            <NumberField kind="day" label={translate('salary.pay1')} value={inputs.firstFortnightPayDay ?? 15} onChange={set('firstFortnightPayDay')} />
           </View>
           <View style={{ flex: 1 }}>
-            <NumberField kind="day" label="Pago 2da quincena (día)" value={inputs.secondFortnightPayDay ?? 30} onChange={set('secondFortnightPayDay')} />
+            <NumberField kind="day" label={translate('salary.pay2')} value={inputs.secondFortnightPayDay ?? 30} onChange={set('secondFortnightPayDay')} />
           </View>
         </View>
         <View style={{ flexDirection: 'row', gap: space.md }}>
@@ -183,22 +186,22 @@ function SalaryEditor({ initial }: { initial: SalaryInputs }) {
             <NumberField kind="percent" label="CCSS" value={inputs.cajaRate ?? 0} onChange={set('cajaRate')} />
           </View>
           <View style={{ flex: 1 }}>
-            <NumberField kind="percent" label="Peso 1ra quincena" value={inputs.firstFortnightRate ?? 0.5} onChange={set('firstFortnightRate')} />
+            <NumberField kind="percent" label={translate('salary.weight1')} value={inputs.firstFortnightRate ?? 0.5} onChange={set('firstFortnightRate')} />
           </View>
         </View>
         <View style={{ flexDirection: 'row', gap: space.md }}>
           <View style={{ flex: 1 }}>
-            <NumberField kind="money" label="Crédito fiscal" value={inputs.taxCredit ?? 0} onChange={set('taxCredit')} />
+            <NumberField kind="money" label={translate('salary.taxCredit')} value={inputs.taxCredit ?? 0} onChange={set('taxCredit')} />
           </View>
           <View style={{ flex: 1 }}>
-            <NumberField kind="count" label="Meses para aguinaldo" value={inputs.aguinaldoMonthsWorked ?? 12} onChange={set('aguinaldoMonthsWorked')} />
+            <NumberField kind="count" label={translate('salary.aguinaldoMonths')} value={inputs.aguinaldoMonthsWorked ?? 12} onChange={set('aguinaldoMonthsWorked')} />
           </View>
         </View>
       </Card>
       )}
 
       {notice && (
-        <AppText variant="small" tone={notice.startsWith('Guardado') ? 'income' : 'expense'} accessibilityLiveRegion="polite">
+        <AppText variant="small" tone={noticeOk ? 'income' : 'expense'} accessibilityLiveRegion="polite">
           {notice}
         </AppText>
       )}
@@ -221,7 +224,7 @@ function SalaryEditor({ initial }: { initial: SalaryInputs }) {
           <ActivityIndicator color={colors.onPrimary} />
         ) : (
           <AppText variant="label" style={{ color: dirty ? colors.onPrimary : colors.subtle }}>
-            Guardar cambios
+            {translate('salary.saveChanges')}
           </AppText>
         )}
       </Pressable>

@@ -61,7 +61,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       },
     });
   } catch {
-    throw new ApiError('No se pudo conectar con la API. ¿Está corriendo el backend?', 0, 'network');
+    throw new ApiError(translate('apiErr.localDown'), 0, 'network');
   }
   const payload = await response.json().catch(() => ({}));
   if (response.status === 401 && payload?.code === 'unauthenticated') onUnauthorized?.();
@@ -99,7 +99,7 @@ export async function chatStream(body: unknown, { onDelta, onStatus, signal }: C
     });
   } catch (e) {
     if (signal?.aborted) throw e;
-    throw new ApiError('No se pudo conectar con Orka. Revisa tu conexión.', 0, 'network');
+    throw new ApiError(translate('apiErr.network'), 0, 'network');
   }
   if (!response.ok || !response.body) {
     const payload = (await response.json().catch(() => ({}))) as { error?: string; code?: string };
@@ -173,7 +173,7 @@ export const api = {
     if (!published) return request<PeriodResponse>(`/api/v1/finance/period?${periodQuery(key)}`);
     return view().then((snapshot) => {
       const hit = snapshot.periods[`${key.year}-${key.month}`];
-      if (!hit) throw new ApiError('Ese mes no está en esta vista.', 404);
+      if (!hit) throw new ApiError(translate('apiErr.monthMissing'), 404);
       return hit;
     });
   },
@@ -185,26 +185,26 @@ export const api = {
   },
   salaryProfile: () => (published ? view().then((snapshot) => snapshot.salary) : request<SalaryInputs>('/api/v1/salary/profile')),
   saveSalaryProfile: (inputs: SalaryInputs) => {
-    if (published) return Promise.reject(new ApiError('En el teléfono el salario no se guarda. Cámbialo desde la computadora.', 0));
+    if (published) return Promise.reject(new ApiError(translate('apiErr.salaryPhone'), 0));
     return request<SalaryInputs>('/api/v1/salary/profile', { method: 'PUT', body: JSON.stringify(inputs) });
   },
   calculateSalary: (inputs: SalaryInputs) => {
     if (!published) return request<SalaryResult>('/api/v1/salary/calculate', { method: 'POST', body: JSON.stringify(inputs) });
     return view().then((saved) => {
       if (saved.salaryResult && sameSalary(inputs, saved.salary)) return saved.salaryResult;
-      throw new ApiError('En el teléfono se muestra el salario que ya guardaste.', 0);
+      throw new ApiError(translate('apiErr.salaryShown'), 0);
     });
   },
   aiStatus: () => (published ? Promise.resolve({ configured: false }) : request<{ configured: boolean }>('/api/v1/ai/status')),
   chatStream: (message: string, history: ChatTurn[], key: MonthKey, handlers: ChatStreamHandlers) => {
-    if (published) return Promise.reject(new ApiError('El chat no está en esta vista.', 0));
+    if (published) return Promise.reject(new ApiError(translate('apiErr.chatOff'), 0));
     return chatStream(
       { message, history: history.slice(-16), filter: { granularity: 'month', year: key.year, month: key.month }, locale: 'es' },
       handlers,
     );
   },
   chat: (message: string, history: ChatTurn[], key: MonthKey) => {
-    if (published) return Promise.reject(new ApiError('El chat no está en esta vista.', 0));
+    if (published) return Promise.reject(new ApiError(translate('apiErr.chatOff'), 0));
     return request<{ reply: string }>('/api/v1/ai/chat', {
       method: 'POST',
       body: JSON.stringify({

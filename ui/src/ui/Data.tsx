@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, View } from 'react-native';
 
+import { translate } from '@/i18n';
 import type { IconName } from '@/lib/categories';
 import type { Slice } from '@/lib/finance';
 import { formatCompact, formatPercent } from '@/lib/format';
@@ -25,7 +26,7 @@ export function BarList({ slices, color, limit, onPress }: { slices: Slice[]; co
   const shown = limit ? slices.slice(0, limit) : slices;
   const rest = limit ? slices.slice(limit) : [];
   const restValue = rest.reduce((s, x) => s + x.value, 0);
-  const rows = restValue > 0 ? [...shown, { key: '__rest', label: `${rest.length} más`, value: restValue, count: 0 }] : shown;
+  const rows = restValue > 0 ? [...shown, { key: '__rest', label: translate('common.more', { count: rest.length }), value: restValue, count: 0 }] : shown;
   return (
     <View style={{ gap: space.md }}>
       {rows.map((slice) => {

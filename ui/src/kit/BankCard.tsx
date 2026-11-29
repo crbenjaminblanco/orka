@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 
+import { translate } from '@/i18n';
 import type { Account } from '@/api/types';
 import { bankLabel } from '@/lib/accounts';
 import { shortDate } from '@/lib/dates';
@@ -33,9 +34,9 @@ export function BankCard({ bank, type, debt, month, schedule, width, selected, c
   const { colors, name } = useAppTheme();
 
   const stats = [
-    balance ? { label: 'Financiamientos', value: debt > 0 ? fmt.compact(debt) : 'Nada' } : null,
-    { label: 'Este mes', value: fmt.compact(month) },
-    schedule ? { label: 'Corte y pago', value: schedule } : null,
+    balance ? { label: translate('bank.financing'), value: debt > 0 ? fmt.compact(debt) : translate('bank.nothing') } : null,
+    { label: translate('bank.thisMonth'), value: fmt.compact(month) },
+    schedule ? { label: translate('bank.cutAndPay'), value: schedule } : null,
   ].filter(Boolean) as { label: string; value: string }[];
 
   return (
@@ -62,7 +63,7 @@ export function BankCard({ bank, type, debt, month, schedule, width, selected, c
         <View style={{ gap: 10 }}>
           <View>
             <AppText variant="caption" tone="muted">
-              {balance ? `Saldo al ${shortDate(balance.fecha)}` : debt > 0 ? 'Le debes' : 'Sin deudas'}
+              {balance ? translate('bank.balanceAt', { date: shortDate(balance.fecha) }) : debt > 0 ? translate('bank.youOwe') : translate('bank.noDebt')}
             </AppText>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.sm }}>
               <AppText tabular numberOfLines={1} adjustsFontSizeToFit style={{ flexShrink: 1, fontFamily: fontFamily.semibold, fontSize: 32, lineHeight: 38, letterSpacing: -0.8 }}>

@@ -1,3 +1,4 @@
+import { translate } from '@/i18n';
 import type { Loan, Movement, MovementKind, PeriodResponse, Priority } from '@/api/types';
 import { categoryMeta } from './categories';
 import { dayKey, parseDay, startOfToday } from './dates';
@@ -50,25 +51,6 @@ export function budgetOf(period: PeriodResponse) {
   return { income, expense, loan, free, rate, status };
 }
 
-export const STATUS_COPY: Record<Status, { label: string; coach: string }> = {
-  deficit: {
-    label: 'En rojo',
-    coach: 'Este mes sale más de lo que entra. Revisa los gustos y las cuotas que puedes mover.',
-  },
-  thin: {
-    label: 'Justo',
-    coach: 'Te queda poco margen. Un gasto imprevisto te pondría en rojo.',
-  },
-  ok: {
-    label: 'Bien',
-    coach: 'Vas con sobrante, pero debajo de la meta del 20%.',
-  },
-  great: {
-    label: 'Excelente',
-    coach: 'Llegas a la meta del 20%. Buen mes.',
-  },
-};
-
 export type Slice = { key: string; label: string; value: number; count: number };
 
 export function groupBy(rows: Row[], keyOf: (row: Row) => string, labelOf: (key: string) => string) {
@@ -91,7 +73,7 @@ export function byPriority(rows: Row[]) {
   return groupBy(
     rows,
     (r) => r.prioridad ?? 'other',
-    (k) => ({ must: 'Imprescindible', need: 'Necesario', want: 'Gusto' })[k as Priority] ?? 'Sin prioridad',
+    (k) => translate(({ must: 'priority.must', need: 'priority.need', want: 'priority.want' } as const)[k as Priority] ?? 'priority.other'),
   );
 }
 
@@ -100,7 +82,7 @@ export function byAccount(rows: Row[]) {
 }
 
 export function byGroup(rows: Row[]) {
-  return groupBy(rows, (r) => r.label || 'Personal', (k) => k);
+  return groupBy(rows, (r) => r.label || 'Personal', (k) => (k === 'Personal' ? translate('group.personal') : k));
 }
 
 export function sortByDate(rows: Row[]) {
@@ -303,3 +285,4 @@ export function smallSpending(period: PeriodResponse) {
   const yearly = catalog.filter((r) => isSubscription(r) || isAnt(r)).reduce((total, row) => total + annualCost(row), 0) + sum(oneOff);
   return { subscriptions, ants, all, monthly: sum(all), yearly };
 }
+

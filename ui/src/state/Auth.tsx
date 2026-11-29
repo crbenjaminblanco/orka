@@ -1,3 +1,4 @@
+import { translate } from '@/i18n';
 import * as SecureStore from 'expo-secure-store';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
@@ -138,7 +139,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (result.kind === 'done') await apply(result.tokens);
       },
       changePassword: async (previous, next) => {
-        if (!session.current) throw new cognito.AuthError('signedOut', 'Vuelve a iniciar sesión.');
+        if (!session.current) throw new cognito.AuthError('signedOut', translate('authErr.signedOut'));
         await cognito.changePassword(session.current.accessToken, previous, next);
       },
       signOut: async () => {

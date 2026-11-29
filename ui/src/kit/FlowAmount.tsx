@@ -1,6 +1,7 @@
 import { NumberFlow } from 'number-flow-react-native';
 import { View } from 'react-native';
 
+import { translate } from '@/i18n';
 import { formatMoney } from '@/lib/format';
 import { usePrivacy } from '@/state/Privacy';
 import { useAppTheme } from '@/theme/ThemeProvider';
@@ -22,7 +23,7 @@ export function FlowAmount({ amount, color, size = 52 }: { amount: number; color
     <View
       style={{ flexDirection: 'row', alignItems: 'center' }}
       accessible
-      accessibilityLabel={hidden ? 'Monto oculto' : `${sign ? 'menos ' : ''}${formatMoney(value, 'CRC')}`}>
+      accessibilityLabel={hidden ? translate('common.hiddenAmount') : sign ? translate('common.minus', { amount: formatMoney(value, 'CRC') }) : formatMoney(value, 'CRC')}>
       {/* El símbolo va centrado a la altura de los números, más chico y suave. */}
       <AppText style={{ fontFamily: fontFamily.semibold, fontSize: size * 0.56, lineHeight: size * 0.7, color: colors.muted, marginRight: 6 }}>
         {sign}₡

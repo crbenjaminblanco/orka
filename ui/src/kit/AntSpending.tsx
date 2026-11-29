@@ -3,6 +3,7 @@ import { MotiView } from 'moti';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { translate } from '@/i18n';
 import type { PeriodResponse } from '@/api/types';
 import { categoryMeta } from '@/lib/categories';
 import { movementTitle, smallSpending, type Row } from '@/lib/finance';
@@ -47,10 +48,10 @@ export function AntSpending({ data }: { data: PeriodResponse }) {
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.md }}>
         <View style={{ flex: 1, gap: 2 }}>
           <AppText variant="heading" accessibilityRole="header">
-            Gastos <Em>hormiga</Em>
+            {translate('ant.titleA')}<Em>{translate('ant.titleEm')}</Em>
           </AppText>
           <AppText variant="caption" tone="muted">
-            {small.subscriptions.length} suscripciones · {small.ants.length} pagos chicos
+            {translate('ant.counts', { subs: small.subscriptions.length, ants: small.ants.length })}
           </AppText>
         </View>
         <View style={{ alignItems: 'flex-end' }}>
@@ -58,13 +59,13 @@ export function AntSpending({ data }: { data: PeriodResponse }) {
             {fmt.compact(small.yearly)}
           </AppText>
           <AppText variant="caption" tone="muted">
-            al año
+            {translate('ant.perYear')}
           </AppText>
         </View>
       </View>
 
       <AppText variant="small" tone="muted">
-        Toca para simular qué dejarías
+        {translate('ant.tapToSimulate')}
       </AppText>
 
       <View>
@@ -78,7 +79,7 @@ export function AntSpending({ data }: { data: PeriodResponse }) {
               onPress={() => toggle(k)}
               accessibilityRole="checkbox"
               accessibilityState={{ selected: on }}
-              accessibilityLabel={`${movementTitle(r)}, ${fmt.compact(r.crc)} al mes. ${on ? 'Marcado para dejar' : 'Tocar para dejar'}`}
+              accessibilityLabel={translate(on ? 'ant.rowMarked' : 'ant.rowTap', { title: movementTitle(r), amount: fmt.compact(r.crc) })}
               scale={0.98}
               style={{
                 flexDirection: 'row',
@@ -115,7 +116,7 @@ export function AntSpending({ data }: { data: PeriodResponse }) {
       {saved > 0 ? (
         <View style={{ backgroundColor: colors.incomeSoft, borderRadius: 16, padding: space.lg, gap: 2 }}>
           <AppText variant="small" style={{ color: colors.income, fontFamily: fontFamily.bold }}>
-            Te ahorrarías al año
+            {translate('ant.saved')}
           </AppText>
           <FlowAmount amount={saved} size={30} color={colors.income} />
         </View>
@@ -124,18 +125,18 @@ export function AntSpending({ data }: { data: PeriodResponse }) {
       <Tap
         onPress={() =>
           show({
-            title: 'Suscripciones y gastos hormiga',
-            subtitle: `Pagos chicos que se repiten. Al año suman ${fmt.compact(small.yearly)}.`,
+            title: translate('ant.sheetTitle'),
+            subtitle: translate('ant.sheetSub', { amount: fmt.compact(small.yearly) }),
             rows: small.all,
             groupBy: 'category',
             groups: ['category', 'account', 'priority'],
           })
         }
-        accessibilityLabel={`Ver los ${small.all.length} gastos hormiga`}
+        accessibilityLabel={translate('ant.seeAllLabel', { count: small.all.length })}
         scale={0.97}
         style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, height: 32 }}>
         <AppText variant="small" tone="muted" style={{ fontFamily: fontFamily.medium }}>
-          Ver los {small.all.length}
+          {translate('ant.seeAll', { count: small.all.length })}
         </AppText>
         <Ionicons name="chevron-forward" size={13} color={colors.muted} />
       </Tap>

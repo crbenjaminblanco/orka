@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { translate } from '@/i18n';
 import { Backdrop } from '@/kit/Ambient';
 import { OnBg, useAppTheme } from '@/theme/ThemeProvider';
 import { dockClearance, hitSize, layout, space } from '@/theme/tokens';
@@ -42,7 +43,7 @@ export function Screen({ title, subtitle, back, right, header, children, refresh
             <Pressable
               onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
               accessibilityRole="button"
-              accessibilityLabel="Volver"
+              accessibilityLabel={translate('common.back')}
               hitSlop={8}
               style={{
                 width: hitSize,

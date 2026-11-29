@@ -16,6 +16,7 @@ import { Stat } from '@/kit/Stat';
 import { Tap } from '@/kit/Tap';
 import { Panel, Sheet } from '@/kit/Surfaces';
 import { translate, useI18n } from '@/i18n';
+import { useSite } from '@/ui/useWide';
 import { ALL_BANKS, bankColor, bankInitials, bankLabel, bankOf } from '@/lib/accounts';
 import { isSettled, rowsOf, startingNext, sum, type LoanRow, type Row } from '@/lib/finance';
 import { formatPercent, plural, toCrc } from '@/lib/format';
@@ -56,7 +57,9 @@ function Body({ data }: { data: PeriodResponse }) {
   const { next } = useNeighbors(month);
   const accounts = useAccounts().data ?? [];
   const { width } = useWindowDimensions();
-  const cardWidth = Math.min(width, layout.appMax) - space.lg * 2 - 24;
+  const site = useSite();
+  // Teléfono: la tarjeta deja ver la siguiente. Computadora: tres por fila.
+  const cardWidth = site ? (Math.min(width, layout.siteMax) - space.xxl * 2 - space.md * 2) / 3 : Math.min(width, layout.appMax) - space.lg * 2 - 24;
   const [index, setIndex] = useState(0);
   const carousel = useRef<ScrollViewInstance>(null);
   const rate = data.fx?.venta;
@@ -171,16 +174,9 @@ function Body({ data }: { data: PeriodResponse }) {
       </Reveal>
 
       <Reveal index={1}>
-        <ScrollView
-          ref={carousel}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          snapToInterval={cardWidth + space.md}
-          decelerationRate="fast"
-          onScroll={onScroll}
-          scrollEventThrottle={32}
-          style={{ marginHorizontal: -space.lg }}
-          contentContainerStyle={{ paddingHorizontal: space.lg, gap: space.md }}>
+        {/* En la computadora caben todas: cuadrícula de tarjetas, sin carrusel ni puntos. */}
+        {site ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
           {cards.map((b, i) => {
             const a = accounts.find((x) => x.nombre === b.bank);
             return (
@@ -200,12 +196,46 @@ function Body({ data }: { data: PeriodResponse }) {
               </Tap>
             );
           })}
+          </View>
+        ) : (
+        <ScrollView
+            ref={carousel}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            snapToInterval={cardWidth + space.md}
+            decelerationRate="fast"
+            onScroll={onScroll}
+            scrollEventThrottle={32}
+            style={{ marginHorizontal: -space.lg }}
+            contentContainerStyle={{ paddingHorizontal: space.lg, gap: space.md }}>
+            {cards.map((b, i) => {
+              const a = accounts.find((x) => x.nombre === b.bank);
+              return (
+                <Tap key={b.bank} onPress={() => pick(i)} accessibilityLabel={`Ver ${bankLabel(b.bank)}`} accessibilityState={{ selected: i === index }} scale={0.98}>
+                <BankCard
+                  key={b.bank}
+                  bank={b.bank}
+                  type={b.bank === ALL_BANKS ? `${banks.length} cuentas y tarjetas` : typeLabel(a)}
+                  debt={b.debt}
+                  month={b.month}
+                  schedule={a?.tipo === 'credito' && a.fecha_corte ? `${a.fecha_corte} y ${a.fecha_pago}` : undefined}
+                  width={cardWidth}
+                  selected={i === index}
+                  card={a?.tarjeta}
+                  balance={b.bank === ALL_BANKS ? allBalance : a?.saldo_actual}
+                />
+                </Tap>
+              );
+            })}
         </ScrollView>
+        )}
+        {site ? null : (
         <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: space.md }}>
           {cards.map((b, i) => (
             <View key={b.bank} style={{ width: i === index ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: i === index ? '#FFFFFF' : 'rgba(255,255,255,0.4)' }} />
           ))}
         </View>
+        )}
       </Reveal>
 
       <Reveal index={2}>
@@ -221,7 +251,7 @@ function Body({ data }: { data: PeriodResponse }) {
       <Reveal index={3}>
         <Tap
           onPress={() => show({ title: t('accounts.charges', { bank: bankLabel(sel.bank) }), subtitle: t('accounts.chargesSub'), rows: [...sel.rows, ...sel.loans], groupBy: 'kind', groups: ['kind', 'category'] })}
-          accessibilityLabel={`Ver distribución de ${bankLabel(sel.bank)}`}
+          accessibilityLabel={translate('accounts.seeBreakdown', { bank: bankLabel(sel.bank) })}
           scale={0.98}>
         <Panel style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg }}>
           <Ring value={pct} center={formatPercent(pct * 100)} sub="pagado" color={colors.income} />
@@ -232,7 +262,7 @@ function Body({ data }: { data: PeriodResponse }) {
             </AppText>
             {sel.month - sel.paid > 0 ? (
               <AppText variant="small" style={{ color: colors.text }}>
-                Falta {fmt.compact(sel.month - sel.paid)}
+                {translate('accounts.missing', { amount: fmt.compact(sel.month - sel.paid) })}
               </AppText>
             ) : (
               <AppText variant="small" tone="income">

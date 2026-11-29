@@ -1,3 +1,4 @@
+import { translate , useI18n } from '@/i18n';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -8,7 +9,6 @@ import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, w
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { api } from '@/api/client';
-import { useI18n } from '@/i18n';
 import type { MessageKey } from '@/i18n/messages';
 import { useAiStatus, useMe, useNeighbors, usePeriod } from '@/api/hooks';
 import type { ChatTurn } from '@/api/types';
@@ -318,7 +318,8 @@ export default function Assistant({ embedded = false, height }: { embedded?: boo
 
             {!chatOpen && !tipsOpen && (
               <View style={{ height: embedded ? windowHeight - space.md - bottom - (enabled ? 56 + 28 : 24) - 4 : Math.max(560, windowHeight - insets.top - space.md - bottom - 36), justifyContent: 'center' }}>
-                <View pointerEvents="none" style={{ alignItems: 'center', marginBottom: 20 }}>
+                {/* El velero queda pegado a la pregunta: el lienzo de luces trae aire propio abajo. */}
+                <View pointerEvents="none" style={{ alignItems: 'center', marginBottom: -18 }}>
                   <Drift>
                     <AiOrb size={embedded ? 120 : 176} />
                   </Drift>
@@ -444,7 +445,7 @@ export default function Assistant({ embedded = false, height }: { embedded?: boo
             ) : null}
             {error ? (
               <AppText variant="small" style={{ color: WHITE }}>
-                No pudimos responder: {error}
+                {translate('assistant.replyFailed', { error })}
               </AppText>
             ) : null}
           </View>

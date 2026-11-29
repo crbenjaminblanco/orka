@@ -4,6 +4,8 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import { Modal, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { translate } from '@/i18n';
+import type { MessageKey } from '@/i18n/messages';
 import { Amount } from '@/kit/Amount';
 import { Chips } from '@/kit/Buttons';
 import { StackBar } from '@/kit/Charts';
@@ -32,7 +34,7 @@ const Ctx = createContext<(req: BreakdownRequest) => void>(() => {});
 /** Abre la hoja de distribución de un total: `const show = useBreakdown(); show({ title, rows })`. */
 export const useBreakdown = () => useContext(Ctx);
 
-const LABEL: Record<GroupBy, string> = { account: 'Cuenta', category: 'Categoría', kind: 'Tipo', priority: 'Prioridad' };
+const LABEL: Record<GroupBy, MessageKey> = { account: 'breakdown.account', category: 'breakdown.category', kind: 'breakdown.kind', priority: 'breakdown.priority' };
 
 export function BreakdownProvider({ children }: { children: ReactNode }) {
   const [req, setReq] = useState<BreakdownRequest | null>(null);
@@ -55,7 +57,7 @@ function BreakdownSheet({ req, onClose }: { req: BreakdownRequest; onClose: () =
 
   const groups = useMemo(() => {
     const keyOf = (r: Row) =>
-      group === 'account' ? bankOf(r.cuenta) : group === 'category' ? r.categoria || 'Otros' : group === 'kind' ? r.kind : r.prioridad ?? 'other';
+      group === 'account' ? bankOf(r.cuenta) : group === 'category' ? r.categoria || translate('common.other') : group === 'kind' ? r.kind : r.prioridad ?? 'other';
     const map = new Map<string, Row[]>();
     for (const r of req.rows) map.set(keyOf(r), [...(map.get(keyOf(r)) ?? []), r]);
     return [...map.entries()]
@@ -66,7 +68,7 @@ function BreakdownSheet({ req, onClose }: { req: BreakdownRequest; onClose: () =
 
   return (
     <Modal transparent visible animationType="fade" onRequestClose={onClose}>
-      <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Cerrar distribución" style={{ flex: 1, backgroundColor: colors.scrim }} />
+      <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={translate('breakdown.close')} style={{ flex: 1, backgroundColor: colors.scrim }} />
       <MotiView
         from={{ translateY: 40 }}
         animate={{ translateY: 0 }}
@@ -105,7 +107,7 @@ function BreakdownSheet({ req, onClose }: { req: BreakdownRequest; onClose: () =
                 </AppText>
               ) : null}
             </View>
-            <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Cerrar" hitSlop={10} style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}>
+            <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={translate('common.close')} hitSlop={10} style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="close" size={18} color={colors.text} />
             </Pressable>
           </View>
@@ -115,12 +117,12 @@ function BreakdownSheet({ req, onClose }: { req: BreakdownRequest; onClose: () =
               <Amount amount={total} size="lg" />
               <StackBar parts={groups.map((g, i) => ({ key: g.key, value: g.total, color: SHARE_SHADES[i % SHARE_SHADES.length] }))} height={14} />
               <AppText variant="caption" tone="muted">
-                {req.rows.length} {req.rows.length === 1 ? 'movimiento' : 'movimientos'} en {groups.length} {groups.length === 1 ? 'grupo' : 'grupos'}
+                {translate(req.rows.length === 1 ? 'breakdown.summaryOne' : 'breakdown.summaryMany', { rows: req.rows.length, groups: groups.length === 1 ? translate('breakdown.groupOne') : translate('breakdown.groupMany', { count: groups.length }) })}
               </AppText>
             </View>
 
             {options.length > 1 && (
-              <Chips<GroupBy> options={options.map((o) => ({ value: o, label: LABEL[o] }))} value={group} onChange={setGroup} />
+              <Chips<GroupBy> options={options.map((o) => ({ value: o, label: translate(LABEL[o]) }))} value={group} onChange={setGroup} />
             )}
 
             <View style={{ backgroundColor: colors.glass, borderRadius: radius.card, borderWidth: 0.5, borderColor: colors.hairline, paddingHorizontal: space.lg, paddingVertical: space.xs }}>

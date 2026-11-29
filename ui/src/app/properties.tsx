@@ -1,3 +1,4 @@
+import { translate , useI18n } from '@/i18n';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { View } from 'react-native';
@@ -11,7 +12,6 @@ import { Reveal } from '@/kit/Reveal';
 import { Stat } from '@/kit/Stat';
 import { Tap } from '@/kit/Tap';
 import { Glass, Panel } from '@/kit/Surfaces';
-import { useI18n } from '@/i18n';
 import { monthYear } from '@/lib/dates';
 import { debtAvalanche, movementTitle, propertiesOf, rowsOf, type LoanRow, type PropertyPnl } from '@/lib/finance';
 import { formatPercent, toCrc } from '@/lib/format';
@@ -121,8 +121,8 @@ function PropertyCard({ p, rate, topRate }: { p: PropertyPnl; rate?: number; top
           label={t('invest.result')}
           onPress={() =>
             show({
-              title: `Costos de ${p.name}`,
-              subtitle: p.incomeTotal > 0 ? `El alquiler entra ${fmt.compact(p.incomeTotal)}; esto es lo que cuesta tenerla.` : 'Esto es lo que cuesta tenerla este mes.',
+              title: translate('invest.costsOf', { name: p.name }),
+              subtitle: p.incomeTotal > 0 ? translate('invest.costsWithRent', { amount: fmt.compact(p.incomeTotal) }) : translate('invest.costsNoRent'),
               rows: [...p.loans, ...p.costs],
               groupBy: 'kind',
               groups: ['kind', 'category', 'account'],
@@ -173,15 +173,15 @@ function Mortgage({ loan, rate, topRate }: { loan: LoanRow; rate?: number; topRa
   return (
     <View style={{ gap: space.lg, borderRadius: 18, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.glassBorder, padding: space.md }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg }}>
-        <Ring value={done / total} size={84} center={`${done}`} sub={`de ${total}`} />
+        <Ring value={done / total} size={84} center={`${done}`} sub={translate('invest.ofTotal', { total })} />
         <View style={{ flex: 1, gap: 4 }}>
-          <AppText variant="label">Hipoteca</AppText>
+          <AppText variant="label">{translate('invest.mortgage')}</AppText>
           <AppText variant="caption" tone="muted">
-            {formatPercent(annual, 2)} anual con {loan.origen ?? loan.cuenta}
+            {translate('invest.rateWith', { rate: formatPercent(annual, 2), bank: loan.origen ?? loan.cuenta ?? '' })}
           </AppText>
-          <AppText variant="small">Debes {fmt.compact(toCrc(loan.saldo_pendiente ?? 0, loan.tipo_moneda, rate))}</AppText>
+          <AppText variant="small">{translate('invest.owe', { amount: fmt.compact(toCrc(loan.saldo_pendiente ?? 0, loan.tipo_moneda, rate)) })}</AppText>
           <AppText variant="caption" tone="muted">
-            Termina en {monthYear(loan.fecha_fin) ?? '—'}
+            {translate('invest.endsOn', { date: monthYear(loan.fecha_fin) ?? '—' })}
           </AppText>
         </View>
       </View>
@@ -195,10 +195,10 @@ function Mortgage({ loan, rate, topRate }: { loan: LoanRow; rate?: number; topRa
         />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <AppText variant="caption" tone="expense">
-            Interés {fmt.compact(interest)}
+            {translate('invest.interest', { amount: fmt.compact(interest) })}
           </AppText>
           <AppText variant="caption" tone="income">
-            Baja la deuda {fmt.compact(capital)}
+            {translate('invest.capital', { amount: fmt.compact(capital) })}
           </AppText>
         </View>
       </View>
@@ -206,8 +206,8 @@ function Mortgage({ loan, rate, topRate }: { loan: LoanRow; rate?: number; topRa
         <Ionicons name="bulb-outline" size={16} color={colors.warning} style={{ marginTop: 2 }} />
         <AppText variant="small" tone="muted" numberOfLines={3} style={{ flex: 1 }}>
           {topRate && topRate > annual
-            ? `Es tu deuda más barata (${formatPercent(annual, 2)}). Antes de abonarle, termina las de consumo: la más cara cobra ${formatPercent(topRate, 1)}.`
-            : `El ${formatPercent(loan.crc > 0 ? (interest / loan.crc) * 100 : 0)} de la cuota es interés. Un abono extraordinario al principal acorta el plazo.`}
+            ? translate('invest.cheapest', { rate: formatPercent(annual, 2), top: formatPercent(topRate, 1) })
+            : translate('invest.interestShare', { pct: formatPercent(loan.crc > 0 ? (interest / loan.crc) * 100 : 0) })}
         </AppText>
       </View>
     </View>

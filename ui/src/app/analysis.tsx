@@ -1,3 +1,4 @@
+import { translate , useI18n } from '@/i18n';
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -13,7 +14,6 @@ import { Stat } from '@/kit/Stat';
 import { ShareList, type ShareLens } from '@/kit/ShareList';
 import { Tap } from '@/kit/Tap';
 import { Panel, SectionTitle } from '@/kit/Surfaces';
-import { useI18n } from '@/i18n';
 import { monthLabel, monthShort } from '@/lib/dates';
 import { personalBudget, rowsOf, RULE } from '@/lib/finance';
 import { formatPercent } from '@/lib/format';
@@ -63,11 +63,11 @@ function Body({ data, trend, months }: { data: PeriodResponse; trend?: PeriodRes
   // Un solo color (blanco) para la dona: más intenso cuanto más pesa la parte. El nombre y el
   // monto de cada una van en la lista.
   const raw = [
-    { key: 'needs', label: 'Necesidades', value: budget.needs, color: '', goal: `meta ${RULE.needs}%`, rows: budget.expenses.filter((r) => r.prioridad !== 'want') },
-    { key: 'wants', label: 'Gustos', value: budget.wants, color: '', goal: `meta ${RULE.wants}%`, rows: budget.expenses.filter((r) => r.prioridad === 'want') },
-    { key: 'debt', label: 'Cuotas', value: budget.debt, color: '', goal: 'ideal menos de 20%', rows: budget.loans },
-    { key: 'prop', label: 'Propiedades', value: Math.max(0, -budget.propertyNet), color: '', goal: 'lo que pones tú', rows: outRows.filter((r) => !!r.propiedad) },
-    { key: 'free', label: 'Libre', value: Math.max(0, budget.free), color: '', goal: `meta ${RULE.save}%`, rows: [] as typeof outRows },
+    { key: 'needs', label: translate('analysis.needs'), value: budget.needs, color: '', goal: translate('analysis.goal', { pct: RULE.needs }), rows: budget.expenses.filter((r) => r.prioridad !== 'want') },
+    { key: 'wants', label: translate('analysis.wants'), value: budget.wants, color: '', goal: translate('analysis.goal', { pct: RULE.wants }), rows: budget.expenses.filter((r) => r.prioridad === 'want') },
+    { key: 'debt', label: translate('analysis.debt'), value: budget.debt, color: '', goal: translate('analysis.debtGoal'), rows: budget.loans },
+    { key: 'prop', label: translate('analysis.props'), value: Math.max(0, -budget.propertyNet), color: '', goal: translate('analysis.propsGoal'), rows: outRows.filter((r) => !!r.propiedad) },
+    { key: 'free', label: translate('analysis.free'), value: Math.max(0, budget.free), color: '', goal: translate('analysis.goal', { pct: RULE.save }), rows: [] as typeof outRows },
   ].filter((p) => p.value > 0);
   const top = Math.max(1, ...raw.map((p) => p.value));
   // De mayor a menor: la dona arranca arriba con la parte más grande y la lista sigue el mismo orden.
@@ -80,7 +80,7 @@ function Body({ data, trend, months }: { data: PeriodResponse; trend?: PeriodRes
     <Grid max={2}>
       <Reveal index={3}>
         <Panel>
-          <SectionTitle title={<>Cómo se reparte tu <Em>salario</Em></>} />
+          <SectionTitle title={<>{translate('analysis.splitA')}<Em>{translate('analysis.splitEm')}</Em>{translate('analysis.splitB')}</>} />
           <Donut
             parts={parts}
             selected={focus}
@@ -97,7 +97,7 @@ function Body({ data, trend, months }: { data: PeriodResponse; trend?: PeriodRes
               ) : (
                 <>
                   <AppText variant="caption" tone="muted">
-                    Tu salario
+                    {translate('analysis.yourSalary')}
                   </AppText>
                   <AppText style={{ fontFamily: fontFamily.semibold, fontSize: 22, lineHeight: 28, letterSpacing: -0.4 }} tabular numberOfLines={1} adjustsFontSizeToFit>
                     {fmt.compact(budget.income)}
@@ -110,7 +110,7 @@ function Body({ data, trend, months }: { data: PeriodResponse; trend?: PeriodRes
             <Tap
               key={p.key}
               // Tocar una parte la resalta en la dona; un segundo toque abre sus pagos.
-              onPress={() => (focus === p.key && p.rows.length ? show({ title: p.label, subtitle: `${formatPercent((p.value / base) * 100)} de tu salario (${p.goal}).`, rows: p.rows }) : setFocus(focus === p.key ? null : p.key))}
+              onPress={() => (focus === p.key && p.rows.length ? show({ title: p.label, subtitle: translate('analysis.partSub', { pct: formatPercent((p.value / base) * 100), goal: p.goal }), rows: p.rows }) : setFocus(focus === p.key ? null : p.key))}
               accessibilityLabel={`${p.label}: ${formatPercent((p.value / base) * 100)}, ${fmt.compact(p.value)}`}
               accessibilityState={{ selected: focus === p.key }}
               scale={0.98}
@@ -137,19 +137,19 @@ function Body({ data, trend, months }: { data: PeriodResponse; trend?: PeriodRes
       <Reveal index={0}>
         <Panel>
           <View style={{ gap: 4 }}>
-            <Stat label="Lo que entra" onPress={() => show({ title: 'Lo que entra', subtitle: 'Salario y alquileres del mes.', rows: all.income, groups: ['account', 'category'] })}>
+            <Stat label={translate('analysis.in')} onPress={() => show({ title: translate('analysis.in'), subtitle: translate('analysis.inSub'), rows: all.income, groups: ['account', 'category'] })}>
               <Amount amount={b.income} size="lg" />
             </Stat>
             {prev ? <Delta pct={pct(b.income, prev.income)} label={`vs ${prevLabel}`} goodWhenUp /> : null}
           </View>
-          {trend ? <BarChart data={incomeSeries} format={(n) => fmt.compact(n)} /> : <Loading label="Armando tus últimos meses…" />}
+          {trend ? <BarChart data={incomeSeries} format={(n) => fmt.compact(n)} /> : <Loading label={translate('analysis.loadingTrend')} />}
         </Panel>
       </Reveal>
 
       <Reveal index={1}>
         <Panel>
           <View style={{ gap: 4 }}>
-            <Stat label="Lo que sale (gastos y cuotas)" onPress={() => show({ title: 'Lo que sale', subtitle: 'Gastos y cuotas del mes.', rows: outRows, groupBy: 'kind', groups: ['kind', 'account', 'category', 'priority'] })}>
+            <Stat label={translate('analysis.outStat')} onPress={() => show({ title: translate('analysis.out'), subtitle: translate('analysis.outSub'), rows: outRows, groupBy: 'kind', groups: ['kind', 'account', 'category', 'priority'] })}>
               <Amount amount={-out} size="lg" />
             </Stat>
             {prev ? <Delta pct={pct(out, prev.expense + prev.loan)} label={`vs ${prevLabel}`} /> : null}
@@ -161,13 +161,13 @@ function Body({ data, trend, months }: { data: PeriodResponse; trend?: PeriodRes
       <Full>
       <Reveal index={4}>
         <View style={{ gap: space.md }}>
-          <SectionTitle title="En qué se va" />
+          <SectionTitle title={translate('analysis.whereTitle')} />
           <Chips<Lens>
             options={[
-              { value: 'category', label: 'Categoría' },
-              { value: 'account', label: 'Cuenta' },
-              { value: 'priority', label: 'Prioridad' },
-              { value: 'group', label: 'Grupo' },
+              { value: 'category', label: translate('breakdown.category') },
+              { value: 'account', label: translate('breakdown.account') },
+              { value: 'priority', label: translate('breakdown.priority') },
+              { value: 'group', label: translate('analysis.lensGroup') },
             ]}
             value={lens}
             onChange={setLens}
