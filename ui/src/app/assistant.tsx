@@ -1,4 +1,4 @@
-import { fg, ink, liquid, onFg } from '@/theme/ink';
+import { fg, fieldGlass, ink, liquid, onFg } from '@/theme/ink';
 import { translate , useI18n } from '@/i18n';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -214,10 +214,10 @@ export default function Assistant({ embedded = false, height }: { embedded?: boo
         gap: space.sm,
         width: '100%',
         height: 56,
-        borderRadius: 28,
+        borderRadius: 20,
         paddingLeft: 6,
         paddingRight: 6,
-        ...liquid(),
+        ...fieldGlass(),
       }}>
       <View style={{ width: 44, height: 44, borderRadius: 22, ...liquid('soft'), alignItems: 'center', justifyContent: 'center' }}>
         <OrkaAIMark size={18} color={fg()} />

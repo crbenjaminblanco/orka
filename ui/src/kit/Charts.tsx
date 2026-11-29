@@ -1,5 +1,5 @@
 import { fg, ink, onFg } from '@/theme/ink';
-import { useState, type ReactNode } from 'react';
+import { useState, type ReactNode, useId } from 'react';
 import { Pressable, View, type LayoutChangeEvent } from 'react-native';
 import { GLOWS , AppText } from '@/ui/Text';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
@@ -32,6 +32,8 @@ function Tooltip({ x, y, text }: { x: number; y: number; text: string }) {
  */
 export function BarChart({ data, format, height = 150, initial }: { data: Point[]; format: (n: number) => string; height?: number; initial?: number }) {
   const { colors } = useAppTheme();
+  // Id único: con varias pantallas montadas, un id repetido apunta al degradado de otra.
+  const barId = `bar-glow-${useId().replace(/:/g, '')}`;
   const { width, onLayout } = useWidth();
   const [picked, setPicked] = useState(initial ?? data.length - 1);
   const max = Math.max(...data.map((d) => d.value), 1);
@@ -44,7 +46,7 @@ export function BarChart({ data, format, height = 150, initial }: { data: Point[
     <View onLayout={onLayout} style={{ height: height + top }}>
       <Svg width={width} height={height + top}>
         <Defs>
-          <LinearGradient id="bar-glow" x1="0" y1="0" x2="0" y2="1">
+          <LinearGradient id={barId} x1="0" y1="0" x2="0" y2="1">
             {GLOWS.dusk.map((color, n) => (
               <Stop key={color} offset={n / (GLOWS.dusk.length - 1)} stopColor={color} />
             ))}
@@ -63,7 +65,7 @@ export function BarChart({ data, format, height = 150, initial }: { data: Point[
               height={h}
               rx={Math.min(10, bar / 2)}
               // Barras grises apenas visibles; la elegida con el degradado del acento.
-              fill={on ? 'url(#bar-glow)' : ink(0.16)}
+              fill={on ? `url(#${barId})` : ink(0.16)}
               stroke={on ? 'none' : ink(0.22)}
               strokeWidth={1}
             />
@@ -95,6 +97,7 @@ export function BarChart({ data, format, height = 150, initial }: { data: Point[
 /** Curva suave con relleno tenue y el punto elegido marcado, como la de gastos. */
 export function LineChart({ data, format, height = 150, initial }: { data: Point[]; format: (n: number) => string; height?: number; initial?: number }) {
   const { colors } = useAppTheme();
+  const lineId = `line-fill-${useId().replace(/:/g, '')}`;
   const { width, onLayout } = useWidth();
   const [picked, setPicked] = useState(initial ?? data.length - 1);
   const top = 34;
@@ -128,12 +131,12 @@ export function LineChart({ data, format, height = 150, initial }: { data: Point
     <View onLayout={onLayout} style={{ height: height + top }}>
       <Svg width={width} height={height + top}>
         <Defs>
-          <LinearGradient id="line-fill" x1="0" y1="0" x2="0" y2="1">
+          <LinearGradient id={lineId} x1="0" y1="0" x2="0" y2="1">
             <Stop offset="0" stopColor={colors.text} stopOpacity="0.10" />
             <Stop offset="1" stopColor={colors.text} stopOpacity="0" />
           </LinearGradient>
         </Defs>
-        <Path d={area} fill="url(#line-fill)" />
+        <Path d={area} fill={`url(#${lineId})`} />
         <Path d={path} stroke={colors.text} strokeWidth={2.2} fill="none" strokeLinecap="round" />
         {sel && (
           <>

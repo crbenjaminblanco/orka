@@ -1,8 +1,10 @@
+import { Ionicons } from '@expo/vector-icons';
+import { fieldGlass, ink } from '@/theme/ink';
 import { useState } from 'react';
 import { TextInput, View } from 'react-native';
 
 import { useAppTheme } from '@/theme/ThemeProvider';
-import { fontFamily, radius, space, systemFont } from '@/theme/tokens';
+import { fontFamily, space, systemFont } from '@/theme/tokens';
 import { AppText } from './Text';
 
 type Props = {
@@ -39,6 +41,8 @@ function parse(text: string, kind: Props['kind']) {
   return n;
 }
 
+const ICON: Record<Props['kind'], keyof typeof Ionicons.glyphMap> = { money: 'cash-outline', percent: 'stats-chart-outline', day: 'calendar-outline', count: 'layers-outline' };
+
 export function NumberField({ label, value, onChange, kind, hint }: Props) {
   const { colors } = useAppTheme();
   // Mientras se escribe se respeta el texto crudo; al salir se muestra formateado.
@@ -57,14 +61,15 @@ export function NumberField({ label, value, onChange, kind, hint }: Props) {
         style={{
           flexDirection: 'row',
           alignItems: 'center',
-          height: 48,
-          borderRadius: radius.control,
-          borderWidth: 1.5,
-          borderColor: draft !== null ? colors.primary : colors.border,
-          backgroundColor: colors.surfaceAlt,
-          paddingHorizontal: space.md,
-          gap: 4,
+          height: 54,
+          borderRadius: 18,
+          ...fieldGlass(),
+          borderColor: draft !== null ? colors.primary : colors.glassBorder,
+          paddingHorizontal: space.lg,
+          gap: space.sm,
         }}>
+        {/* Como los campos de entrar: ícono a la izquierda según el tipo de número. */}
+        <Ionicons name={ICON[kind]} size={18} color={ink(0.85)} style={{ marginRight: 4 }} />
         {prefix && <AppText variant="label" tone="muted">{prefix}</AppText>}
         <TextInput
           value={text}
@@ -83,7 +88,7 @@ export function NumberField({ label, value, onChange, kind, hint }: Props) {
             minWidth: 0,
             height: '100%',
             color: colors.text,
-            ...systemFont(fontFamily.semibold),
+            ...systemFont(fontFamily.regular),
             fontSize: 16,
             fontVariant: ['tabular-nums'],
             outlineStyle: 'none' as never,

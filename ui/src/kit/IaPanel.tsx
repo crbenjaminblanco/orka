@@ -1,7 +1,9 @@
-import { fg, glassBlur, ink, themeTokens } from '@/theme/ink';
+import { fg, glassBlur, ink, liquid, themeTokens } from '@/theme/ink';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect } from 'react';
+import { MotiView } from 'moti';
+import { useEffect, useState } from 'react';
+import { useReducedMotion } from 'react-native-reanimated';
 import { Pressable, useWindowDimensions, View } from 'react-native';
 
 import Assistant from '@/app/assistant';
@@ -10,6 +12,7 @@ import { useIaPanel } from '@/state/IaPanel';
 import { fontFamily, layout, space } from '@/theme/tokens';
 import { DroneMark } from '@/ui/Brand';
 import { AppText } from '@/ui/Text';
+import { Tap } from './Tap';
 
 const FAB = 60;
 const EDGE = space.xl;
@@ -20,6 +23,98 @@ type Hover = { hovered?: boolean; focused?: boolean; pressed?: boolean };
  * Orka IA en la computadora: botón flotante abajo a la derecha que abre el chat en una ventana
  * sobre la página, como el chat de soporte de un sitio. Esc o × la cierran.
  */
+const INVITE_KEY = 'orka.chatInvite';
+const SUGGESTIONS = ['assistant.suggest1', 'assistant.suggest2', 'assistant.suggest3'] as const;
+
+function inviteDismissed() {
+  try {
+    return window.sessionStorage.getItem(INVITE_KEY) === 'off';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Invitación al chat: a los pocos segundos de entrar, un globo de vidrio junto al botón con una
+ * pregunta de ejemplo que va cambiando, y un pulso suave en el botón. Se va al abrir el chat o con
+ * "Ahora no" (no vuelve en esta visita).
+ */
+function ChatInvite({ onOpen }: { onOpen: () => void }) {
+  const { t } = useI18n();
+  const reduced = useReducedMotion();
+  const [visible, setVisible] = useState(false);
+  const [dismissed, setDismissed] = useState(inviteDismissed);
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (dismissed) return;
+    const show = setTimeout(() => setVisible(true), 2500);
+    return () => clearTimeout(show);
+  }, [dismissed]);
+
+  useEffect(() => {
+    if (!visible || reduced) return;
+    const turn = setInterval(() => setIndex((i) => (i + 1) % SUGGESTIONS.length), 3800);
+    return () => clearInterval(turn);
+  }, [visible, reduced]);
+
+  if (dismissed || !visible) return null;
+
+  const dismiss = () => {
+    setDismissed(true);
+    try {
+      window.sessionStorage.setItem(INVITE_KEY, 'off');
+    } catch {
+      // Sin almacenamiento: solo se cierra en esta pantalla.
+    }
+  };
+
+  return (
+    <>
+      {/* Pulso: un anillo que sale del botón y se apaga, para que el ojo lo encuentre. */}
+      {reduced ? null : (
+        <MotiView
+          pointerEvents="none"
+          from={{ opacity: 0.55, scale: 1 }}
+          animate={{ opacity: 0, scale: 1.6 }}
+          transition={{ type: 'timing', duration: 1800, loop: true, repeatReverse: false } as never}
+          style={{ position: 'absolute', right: EDGE, bottom: EDGE, width: FAB, height: FAB, borderRadius: FAB / 2, borderWidth: 2, borderColor: '#8B7CFF', zIndex: 40 }}
+        />
+      )}
+      <MotiView
+        from={{ opacity: 0, translateY: 10, scale: 0.96 }}
+        animate={{ opacity: 1, translateY: 0, scale: 1 }}
+        transition={{ type: 'timing', duration: 420 } as never}
+        style={{ position: 'absolute', right: EDGE, bottom: EDGE + FAB + space.md, width: 280, zIndex: 41 }}>
+        <View style={{ borderRadius: 20, padding: space.lg, gap: space.sm, ...(liquid('strong') as object) }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+            <Ionicons name="sparkles" size={14} color="#8B7CFF" />
+            <AppText variant="caption" style={{ flex: 1, color: ink(0.72) }}>
+              {t('invite.title')}
+            </AppText>
+            <Pressable onPress={dismiss} accessibilityRole="button" accessibilityLabel={t('invite.dismiss')} hitSlop={8} style={{ cursor: 'pointer' } as object}>
+              <Ionicons name="close" size={16} color={ink(0.6)} />
+            </Pressable>
+          </View>
+          <Tap onPress={onOpen} accessibilityLabel={t(SUGGESTIONS[index])} scale={0.98}>
+            <View style={{ gap: space.sm }}>
+              <MotiView key={index} from={{ opacity: 0, translateY: 6 }} animate={{ opacity: 1, translateY: 0 }} transition={{ type: 'timing', duration: 360 } as never}>
+                <AppText style={{ fontFamily: fontFamily.semibold, fontSize: 16, lineHeight: 21, letterSpacing: -0.3, color: fg() }}>“{t(SUGGESTIONS[index])}”</AppText>
+              </MotiView>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <AppText variant="small" style={{ fontFamily: fontFamily.semibold, color: '#8B7CFF' }}>
+                  {t('invite.cta')}
+                </AppText>
+                <Ionicons name="arrow-forward" size={14} color="#8B7CFF" />
+              </View>
+            </View>
+          </Tap>
+        </View>
+      </MotiView>
+    </>
+  );
+}
+
 export function IaPanel() {
   const { t } = useI18n();
   const { open, setOpen, toggle } = useIaPanel();
@@ -85,6 +180,7 @@ export function IaPanel() {
         </View>
       ) : null}
 
+      {open ? null : <ChatInvite onOpen={() => setOpen(true)} />}
       <Pressable
         onPress={toggle}
         accessibilityRole="button"

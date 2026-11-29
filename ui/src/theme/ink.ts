@@ -34,6 +34,14 @@ export function isLightTheme() {
 /** Desenfoque del fondo para el cristal (solo web; en el teléfono nativo queda la translucidez). */
 export const glassBlur = { backdropFilter: 'blur(24px) saturate(180%)', WebkitBackdropFilter: 'blur(24px) saturate(180%)' } as object;
 
+/**
+ * Campo de texto: el mismo vidrio sereno de la franja "Consejo del día" (relleno del vidrio del
+ * tema, borde fino y desenfoque), sin sombra. Todos los inputs se ven así.
+ */
+export function fieldGlass(): object {
+  return { backgroundColor: active.glass, borderWidth: 1, borderColor: active.glassBorder, ...(glassBlur as object) };
+}
+
 type Strength = 'soft' | 'regular' | 'strong';
 
 /**

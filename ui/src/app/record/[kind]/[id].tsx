@@ -1,4 +1,5 @@
-import { fg, ink, liquid, onFg } from '@/theme/ink';
+import { Ionicons } from '@expo/vector-icons';
+import { fg, fieldGlass, ink, onFg } from '@/theme/ink';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Platform, TextInput, View } from 'react-native';
@@ -276,13 +277,18 @@ function Field({ label, value, onChange, keyboard }: { label: string; value: str
   return (
     <View style={{ gap: 4 }}>
       <AppText variant="caption" tone="muted">{label}</AppText>
-      <TextInput
-        value={value}
-        onChangeText={onChange}
-        keyboardType={keyboard}
-        placeholderTextColor={ink(0.45)}
-        style={{ minHeight: 48, paddingHorizontal: 14, borderRadius: 14, color: fg(), ...liquid(), fontFamily: fontFamily.regular, fontSize: 16 }}
-      />
+      {/* Como los campos de entrar: vidrio, ícono a la izquierda y el texto en la misma fila. */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 54, paddingHorizontal: space.lg, borderRadius: 18, ...fieldGlass() }}>
+        <Ionicons name={keyboard ? 'cash-outline' : 'create-outline'} size={18} color={ink(0.85)} />
+        <TextInput
+          value={value}
+          onChangeText={onChange}
+          keyboardType={keyboard}
+          accessibilityLabel={label}
+          placeholderTextColor={ink(0.6)}
+          style={{ flex: 1, minWidth: 0, height: 54, color: fg(), fontFamily: fontFamily.regular, fontSize: 16, outlineStyle: 'none' as never }}
+        />
+      </View>
     </View>
   );
 }

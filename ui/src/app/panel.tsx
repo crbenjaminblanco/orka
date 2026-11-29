@@ -1,4 +1,4 @@
-import { fg, glassBlur, ink, liquid, onFg } from '@/theme/ink';
+import { fg, glassBlur, ink, liquid } from '@/theme/ink';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { View } from 'react-native';
@@ -30,7 +30,6 @@ import { Screen } from '@/ui/Screen';
 import { AppText, Em } from '@/ui/Text';
 import { Full, Grid } from '@/kit/Grid';
 import { useSite } from '@/ui/useWide';
-import { useIaPanel } from '@/state/IaPanel';
 
 /** "28 de noviembre": la fecha de hoy, como en la referencia. */
 function todayLabel() {
@@ -41,7 +40,6 @@ export default function Home() {
   const { colors } = useAppTheme();
   const { t } = useI18n();
   const site = useSite();
-  const ia = useIaPanel();
   const { month } = useMonth();
   const query = usePeriod(month);
   const me = useMe();
@@ -119,20 +117,6 @@ export default function Home() {
         </View>
         <SeeMore label={t('panel.moreAdvice')} onPress={() => router.navigate('/assistant?consejos=1')} />
       </View>
-      {/* La pregunta vive en Panel: al tocarla se abre la ventana de Orka IA. */}
-      <Tap onPress={() => ia.setOpen(true)} accessibilityLabel={t('panel.ask')} scale={0.99}>
-        <View style={{ height: 56, borderRadius: 28, flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 8, paddingRight: 8, ...liquid() }}>
-          <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', ...liquid('soft') }}>
-            <OrkaAIMark size={20} color={fg()} spark={colors.ember} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <AskPrompt label={t('panel.ask')} />
-          </View>
-          <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: fg() }}>
-            <Ionicons name="arrow-up" size={18} color={onFg()} />
-          </View>
-        </View>
-      </Tap>
     </View>
   );
 

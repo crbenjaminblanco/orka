@@ -1,7 +1,7 @@
 import { fg, ink, liquid } from '@/theme/ink';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Children, createContext, useContext, type ReactNode } from 'react';
+import { Children, createContext, useContext, type ReactNode, useId } from 'react';
 import { ScrollView, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient as SvgGradient, Stop } from 'react-native-svg';
 
@@ -121,7 +121,7 @@ export function ActivityTile({
 /** Círculo con el ícono en una variación del degradado y, alrededor, un anillo fino que marca el avance. */
 function RingIcon({ icon, pct, glow }: { icon: IconName; pct: number; glow: Glow }) {
   const stops = GLOWS[glow];
-  const id = `ring-${glow}`;
+  const id = `ring-${glow}-${useId().replace(/:/g, '')}`;
   const r = RING / 2 - 2;
   const c = 2 * Math.PI * r;
   const p = Math.min(100, Math.max(0, pct)) / 100;

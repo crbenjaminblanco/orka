@@ -8,20 +8,20 @@ import { Tap } from '@/kit/Tap';
 import { fontFamily } from '@/theme/tokens';
 import { AppText } from './Text';
 
-const OPTIONS: { code: Locale; label: string; short: string }[] = [
+export const LANGUAGES: { code: Locale; label: string; short: string }[] = [
   { code: 'es', label: 'Español', short: 'ES' },
   { code: 'en', label: 'English', short: 'EN' },
 ];
 
 export function languageName(locale: Locale) {
-  return OPTIONS.find((option) => option.code === locale)?.label ?? OPTIONS[0].label;
+  return LANGUAGES.find((option) => option.code === locale)?.label ?? LANGUAGES[0].label;
 }
 
 /** Cerrado muestra ES o EN. `names` usa la palabra completa (dentro de Ajustes). */
 export function LanguageMenu({ align = 'end', names = false }: { align?: 'start' | 'end'; names?: boolean }) {
   const { locale, setLocale, t } = useI18n();
   const [open, setOpen] = useState(false);
-  const current = OPTIONS.find((option) => option.code === locale) ?? OPTIONS[0];
+  const current = LANGUAGES.find((option) => option.code === locale) ?? LANGUAGES[0];
   const start = align === 'start';
 
   return (
@@ -55,7 +55,7 @@ export function LanguageMenu({ align = 'end', names = false }: { align?: 'start'
             ...liquid('strong'),
             zIndex: 30,
           }}>
-          {OPTIONS.map((option) => {
+          {LANGUAGES.map((option) => {
             const selected = locale === option.code;
             return (
               <Pressable

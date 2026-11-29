@@ -7,7 +7,17 @@ import { messages, type MessageKey } from './messages';
 export type Locale = keyof typeof messages;
 const KEY = 'orka.locale';
 
-let current: Locale = 'es';
+/** Idioma del teléfono o del navegador, si Orka lo tiene; si no, español. */
+function deviceLocale(): Locale {
+  try {
+    const tag = Platform.OS === 'web' ? navigator.language : Intl.DateTimeFormat().resolvedOptions().locale;
+    return tag?.toLowerCase().startsWith('en') ? 'en' : 'es';
+  } catch {
+    return 'es';
+  }
+}
+
+let current: Locale = deviceLocale();
 
 export function getLocale(): Locale {
   return current;

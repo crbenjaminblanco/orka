@@ -522,6 +522,10 @@ const es = {
   'account.themeSystem': "Sistema",
   'account.themeLight': "Claro",
   'account.themeDark': "Oscuro",
+  'invite.title': "¿Dudas con tu mes?",
+  'invite.cta': "Pregúntale a Orka",
+  'invite.dismiss': "Ahora no",
+  'account.localMode': "Modo local: sin cuenta, no hay sesión que cerrar",
 } as const
 
 export type MessageKey = keyof typeof es
@@ -1050,6 +1054,10 @@ const en: Record<MessageKey, string> = {
   'account.themeSystem': "System",
   'account.themeLight': "Light",
   'account.themeDark': "Dark",
+  'invite.title': "Questions about your month?",
+  'invite.cta': "Ask Orka",
+  'invite.dismiss': "Not now",
+  'account.localMode': "Local mode: no account, no session to close",
 }
 
 export const messages = { es, en }

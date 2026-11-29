@@ -1,4 +1,4 @@
-import { fg, ink, liquid, onFg } from '@/theme/ink';
+import { fg, fieldGlass, ink, liquid, onFg } from '@/theme/ink';
 import { Ionicons } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
@@ -6,7 +6,7 @@ import { Modal, Pressable, TextInput, useWindowDimensions, View } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useMe } from '@/api/hooks';
-import { useI18n } from '@/i18n';
+import { useI18n, type Locale } from '@/i18n';
 import { Avatar } from '@/kit/Rows';
 import { Tap } from '@/kit/Tap';
 import { AuthError } from '@/lib/cognito';
@@ -17,7 +17,7 @@ import type { MessageKey } from '@/i18n/messages';
 import { useAppTheme, type ThemePref } from '@/theme/ThemeProvider';
 import { fontFamily, layout, radius, space } from '@/theme/tokens';
 import { AppText } from '@/ui/Text';
-import { LanguageMenu, languageName } from '@/ui/LanguageMenu';
+import { LANGUAGES, languageName } from '@/ui/LanguageMenu';
 import { useSite } from '@/ui/useWide';
 
 /** Contraseña de Cognito: 10+, mayúscula, minúscula y número. */
@@ -54,7 +54,7 @@ export function AccountButton({ size = 40 }: { size?: number }) {
 function AccountSheet({ open, name, onClose }: { open: boolean; name: string; onClose: () => void }) {
   const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
-  const { t, locale } = useI18n();
+  const { t, locale, setLocale } = useI18n();
   // En la computadora: menú desplegable bajo tu avatar, alineado al borde del contenido.
   const site = useSite();
   const { width: screenWidth } = useWindowDimensions();
@@ -165,8 +165,16 @@ function AccountSheet({ open, name, onClose }: { open: boolean; name: string; on
             <View style={{ zIndex: 5 }}>
               <Row icon="language-outline" title={t('common.language')} body={languageName(locale)} onPress={() => setLanguageOpen((value) => !value)} />
               {languageOpen ? (
+                // Al tocar Idioma aparecen las opciones directamente, como en Tema.
                 <View style={{ paddingLeft: 36, paddingBottom: space.xs }}>
-                  <LanguageMenu align="start" names />
+                  <Chips<Locale>
+                    options={LANGUAGES.map((language) => ({ value: language.code, label: language.label }))}
+                    value={locale}
+                    onChange={(value) => {
+                      setLanguageOpen(false);
+                      setLocale(value);
+                    }}
+                  />
                 </View>
               ) : null}
             </View>
@@ -237,7 +245,12 @@ function AccountSheet({ open, name, onClose }: { open: boolean; name: string; on
                   <Row icon="log-out-outline" title={t('account.signOut')} onPress={() => setConfirmOut(true)} danger />
                 )}
               </View>
-            ) : null}
+            ) : (
+              // Sin inicio de sesión (modo local): el botón se ve, apagado, y dice por qué.
+              <View style={{ marginTop: space.sm, borderTopWidth: 0.5, borderTopColor: colors.hairline, paddingTop: space.sm, opacity: 0.5 }} accessibilityState={{ disabled: true }}>
+                <Row icon="log-out-outline" title={t('account.signOut')} body={t('account.localMode')} onPress={() => {}} danger />
+              </View>
+            )}
           </View>
         </View>
         </View>
@@ -274,17 +287,18 @@ function Secret({ value, onChangeText, placeholder }: { value: string; onChangeT
   const [hidden, setHidden] = useState(true);
   const { t } = useI18n();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 48, paddingHorizontal: space.md, borderRadius: 14, ...liquid() }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 54, paddingHorizontal: space.lg, borderRadius: 18, ...fieldGlass() }}>
+      <Ionicons name="lock-closed-outline" size={18} color={ink(0.85)} />
       <TextInput
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor={ink(0.55)}
+        placeholderTextColor={ink(0.6)}
         secureTextEntry={hidden}
         autoCapitalize="none"
         autoCorrect={false}
         textContentType="password"
-        style={{ flex: 1, height: 48, color: fg(), fontFamily: fontFamily.regular, fontSize: 16, outlineStyle: 'none' as never }}
+        style={{ flex: 1, minWidth: 0, height: 54, color: fg(), fontFamily: fontFamily.regular, fontSize: 16, outlineStyle: 'none' as never }}
       />
       <Tap onPress={() => setHidden((h) => !h)} accessibilityLabel={hidden ? t('common.showPassword') : t('common.hidePassword')} scale={0.9} style={{ padding: 6 }}>
         <Ionicons name={hidden ? 'eye-outline' : 'eye-off-outline'} size={18} color={ink(0.85)} />

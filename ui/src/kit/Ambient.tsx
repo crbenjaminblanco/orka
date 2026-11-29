@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect } from 'react';
+import { useEffect, useId } from 'react';
 import { View } from 'react-native';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
@@ -27,26 +27,28 @@ export function SunsetGlow() {
   }));
 
   const [a, b, c] = colors.aurora;
+  // Ids únicos: con varias pantallas montadas, un id repetido apuntaría al degradado de una oculta.
+  const uid = useId().replace(/:/g, '');
   return (
     <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: -80, left: -80, right: -80, bottom: -80 }, drift]}>
       <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100">
         <Defs>
-          <RadialGradient id="aurora-a" cx="22" cy="8" r="48" gradientUnits="userSpaceOnUse">
+          <RadialGradient id={`aurora-a-${uid}`} cx="22" cy="8" r="48" gradientUnits="userSpaceOnUse">
             <Stop offset="0" stopColor={a.color} stopOpacity={a.opacity} />
             <Stop offset="1" stopColor={a.color} stopOpacity={0} />
           </RadialGradient>
-          <RadialGradient id="aurora-b" cx="86" cy="18" r="42" gradientUnits="userSpaceOnUse">
+          <RadialGradient id={`aurora-b-${uid}`} cx="86" cy="18" r="42" gradientUnits="userSpaceOnUse">
             <Stop offset="0" stopColor={b.color} stopOpacity={b.opacity} />
             <Stop offset="1" stopColor={b.color} stopOpacity={0} />
           </RadialGradient>
-          <RadialGradient id="aurora-c" cx="70" cy="96" r="46" gradientUnits="userSpaceOnUse">
+          <RadialGradient id={`aurora-c-${uid}`} cx="70" cy="96" r="46" gradientUnits="userSpaceOnUse">
             <Stop offset="0" stopColor={c.color} stopOpacity={c.opacity} />
             <Stop offset="1" stopColor={c.color} stopOpacity={0} />
           </RadialGradient>
         </Defs>
-        <Rect x="0" y="0" width="100" height="100" fill="url(#aurora-a)" />
-        <Rect x="0" y="0" width="100" height="100" fill="url(#aurora-b)" />
-        <Rect x="0" y="0" width="100" height="100" fill="url(#aurora-c)" />
+        <Rect x="0" y="0" width="100" height="100" fill={`url(#aurora-a-${uid})`} />
+        <Rect x="0" y="0" width="100" height="100" fill={`url(#aurora-b-${uid})`} />
+        <Rect x="0" y="0" width="100" height="100" fill={`url(#aurora-c-${uid})`} />
       </Svg>
     </Animated.View>
   );

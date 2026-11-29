@@ -122,7 +122,7 @@ function Shell() {
   // En la nube: sin sesión de Cognito no se muestra nada de la app.
   if (AUTH_ENABLED && auth.status !== 'signedIn') {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <View key={`${name}-${locale}`} style={{ flex: 1, backgroundColor: colors.bg }}>
         <StatusBar style="light" />
         <SignInScreen />
       </View>
@@ -144,8 +144,10 @@ function Shell() {
   );
 
   // Un solo árbol para teléfono y sitio: al cruzar 1024 px no se pierde dónde estabas.
+  // Al cambiar de tema o idioma se vuelve a pintar todo (key): así ink()/fg() y translate() se
+  // leen con el valor nuevo, sin reiniciar la sesión ni los datos (viven más arriba).
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+    <View key={`${name}-${locale}`} style={{ flex: 1, backgroundColor: colors.bg }}>
       <StatusBar style={name === 'dark' ? 'light' : 'dark'} />
       {site ? <TopBar /> : null}
       <View style={{ flex: 1 }}>

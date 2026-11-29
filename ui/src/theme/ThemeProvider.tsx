@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createContext, Fragment, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
 
 import { themeColors, type ColorTokens, type ThemeName } from './colors';
@@ -46,12 +46,7 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
     };
   }, [pref, system]);
 
-  // Al cambiar de tema se vuelve a montar la app, así ink()/fg() se leen con el tema nuevo.
-  return (
-    <ThemeContext.Provider value={value}>
-      <Fragment key={value.name}>{children}</Fragment>
-    </ThemeContext.Provider>
-  );
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
 export function useAppTheme() {

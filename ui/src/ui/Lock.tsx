@@ -1,3 +1,5 @@
+import { Ionicons } from '@expo/vector-icons';
+import { fieldGlass, ink } from '@/theme/ink';
 import { translate } from '@/i18n';
 import { useEffect, useState } from 'react';
 import { TextInput, View } from 'react-native';
@@ -41,28 +43,31 @@ export function LockScreen() {
             {translate('lock.body')}
           </AppText>
         </View>
-        <TextInput
-          value={passphrase}
-          onChangeText={setPassphrase}
-          secureTextEntry
-          autoCapitalize="none"
-          autoCorrect={false}
-          placeholder={translate('lock.placeholder')}
-          placeholderTextColor={colors.subtle}
-          onSubmitEditing={enter}
-          editable={!busy}
-          accessibilityLabel={translate('lock.label')}
-          style={{
-            height: 52,
-            borderRadius: radius.control,
-            backgroundColor: colors.surface,
-            paddingHorizontal: space.lg,
-            color: colors.text,
-            ...systemFont(fontFamily.medium),
-            fontSize: 16,
-            outlineStyle: 'none' as never,
-          }}
-        />
+        {/* Como los campos de entrar: vidrio con el ícono a la izquierda. */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 54, paddingHorizontal: space.lg, borderRadius: 18, ...fieldGlass() }}>
+          <Ionicons name="key-outline" size={18} color={ink(0.85)} />
+          <TextInput
+            value={passphrase}
+            onChangeText={setPassphrase}
+            secureTextEntry
+            autoCapitalize="none"
+            autoCorrect={false}
+            placeholder={translate('lock.placeholder')}
+            placeholderTextColor={ink(0.6)}
+            onSubmitEditing={enter}
+            editable={!busy}
+            accessibilityLabel={translate('lock.label')}
+            style={{
+              flex: 1,
+              minWidth: 0,
+              height: 54,
+              color: colors.text,
+              ...systemFont(fontFamily.medium),
+              fontSize: 16,
+              outlineStyle: 'none' as never,
+            }}
+          />
+        </View>
         {error ? (
           <AppText variant="small" style={{ color: colors.expense }}>
             {error}
