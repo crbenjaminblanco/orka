@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <!-- viewport-fit=cover: la app usa las zonas seguras del iPhone (muesca y barra de inicio). -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#16314A" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Orka" />
+    <title>Orka</title>
+    <style id="expo-reset">
+      /*
+       * La página no se mueve: solo se desplazan las listas de la app.
+       * En iPhone, html/body al 100 % rebotan y saltan cuando Safari muestra u oculta su barra,
+       * y con ellos se mueve la barra de pestañas. Se fija el documento al alto visible real.
+       */
+      html,
+      body {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        height: 100dvh;
+        margin: 0;
+        overflow: hidden;
+        overscroll-behavior: none;
+        background-color: #16314A;
+        -webkit-text-size-adjust: 100%;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #root {
+        display: flex;
+        flex: 1;
+        height: 100%;
+        overflow: hidden;
+      }
+      /* Las listas internas no arrastran a la página cuando llegan al final. */
+      #root * {
+        overscroll-behavior: contain;
+      }
+    </style>
+  </head>
+
+  <body>
+    <noscript>Activa JavaScript para usar Orka.</noscript>
+    <div id="root"></div>
+  </body>
+</html>
