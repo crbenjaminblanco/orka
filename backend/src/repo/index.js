@@ -2,9 +2,9 @@
  * Repositorio de datos por usuario. Todo el backend pasa por aquí; nadie lee archivos ni tablas directo.
  *
  * Contrato (todas las funciones son async y reciben el id del usuario, el `sub` del token):
- *   loadUser(userId)              → { accounts, expenses, income, loans, propiedades, salary, profile, revision }
- *                                    en la forma vieja que usa el cálculo (ver schema/v2.js)
- *   saveSalary(userId, inputs)    → guarda las entradas del salario (sin el desglose, que se calcula)
+ *   loadUser(userId)              → forma vieja para el cálculo
+ *   listItems / getItem / putItem / deleteItem → un registro v2, siempre en USER#<sub>
+ *   saveSalary(userId, inputs)    → guarda las entradas del salario (sin el desglose)
  *   status()                      → { ok, source, detail }
  *
  * Fuente según `DATA_SOURCE`:

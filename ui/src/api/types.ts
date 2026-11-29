@@ -3,6 +3,8 @@ export type Priority = 'must' | 'need' | 'want';
 export type MovementKind = 'expense' | 'income' | 'loan';
 
 export type Movement = {
+  id?: string;
+  idCuenta?: string;
   cuenta: string;
   tipo_moneda: Currency;
   monto: number;
@@ -102,6 +104,7 @@ export type SalaryResult = {
 };
 
 export type Account = {
+  id?: string;
   nombre: string;
   tipo: 'credito' | 'debito' | 'efectivo' | string;
   fecha_corte: number | null;

@@ -13,6 +13,7 @@ import { Stat } from '@/kit/Stat';
 import { ShareList, type ShareLens } from '@/kit/ShareList';
 import { Tap } from '@/kit/Tap';
 import { Panel, SectionTitle } from '@/kit/Surfaces';
+import { useI18n } from '@/i18n';
 import { monthLabel, monthShort } from '@/lib/dates';
 import { personalBudget, rowsOf, RULE } from '@/lib/finance';
 import { formatPercent } from '@/lib/format';
@@ -28,11 +29,12 @@ import { AppText, Em } from '@/ui/Text';
 type Lens = Exclude<ShareLens, 'kind'>;
 
 export default function Analysis() {
+  const { t } = useI18n();
   const { month } = useMonth();
   const query = usePeriod(month);
   const trend = useTrend(month, 6);
   return (
-    <Screen title="Análisis" header={<MonthPill />} refreshing={query.refreshing} onRefresh={query.refetch}>
+    <Screen title={t('analysis.title')} header={<MonthPill />} refreshing={query.refreshing} onRefresh={query.refetch}>
       <PeriodGate query={query}>{(data) => <Body data={data} trend={trend.data} months={trend.months} />}</PeriodGate>
     </Screen>
   );

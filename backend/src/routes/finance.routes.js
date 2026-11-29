@@ -2,10 +2,12 @@ import { Router } from 'express'
 import { requireAuth } from '../middleware/auth.js'
 import { getFinanceBundle, getDataRevision } from '../services/financeService.js'
 import { getFinancePeriod } from '../services/financeComputeService.js'
+import { recordsRouter } from './records.routes.js'
 
 export const financeRouter = Router()
 
 financeRouter.use(requireAuth)
+financeRouter.use(recordsRouter)
 
 financeRouter.get('/revision', async (req, res, next) => {
   try {

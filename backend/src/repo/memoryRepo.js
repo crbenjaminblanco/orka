@@ -13,7 +13,21 @@ export function createMemoryRepo(itemsByUser = new Map()) {
     },
     async saveSalary(userId, inputs) {
       const rest = itemsOf(userId).filter((it) => it.entidad !== 'salario')
-      itemsByUser.set(userId, [...rest, salaryToV2(inputs)])
+      const prev = itemsOf(userId).find((it) => it.entidad === 'salario')
+      itemsByUser.set(userId, [...rest, salaryToV2({ ...inputs, creado: prev?.creado })])
+    },
+    async listItems(userId) {
+      return itemsOf(userId)
+    },
+    async getItem(userId, sk) {
+      return itemsOf(userId).find((it) => it.sk === sk) ?? null
+    },
+    async putItem(userId, item) {
+      const rest = itemsOf(userId).filter((it) => it.sk !== item.sk)
+      itemsByUser.set(userId, [...rest, item])
+    },
+    async deleteItem(userId, sk) {
+      itemsByUser.set(userId, itemsOf(userId).filter((it) => it.sk !== sk))
     },
     async status() {
       return { ok: true, source: 'memory', detail: { users: itemsByUser.size } }

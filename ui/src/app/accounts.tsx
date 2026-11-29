@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { ScrollView, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
 
@@ -15,6 +15,7 @@ import { Avatar, GroupLabel } from '@/kit/Rows';
 import { Stat } from '@/kit/Stat';
 import { Tap } from '@/kit/Tap';
 import { Panel, Sheet } from '@/kit/Surfaces';
+import { translate, useI18n } from '@/i18n';
 import { ALL_BANKS, bankColor, bankInitials, bankLabel, bankOf } from '@/lib/accounts';
 import { isSettled, rowsOf, startingNext, sum, type LoanRow, type Row } from '@/lib/finance';
 import { formatPercent, plural, toCrc } from '@/lib/format';
@@ -29,15 +30,16 @@ import { AppText } from '@/ui/Text';
 const done = (l: LoanRow) => !!l.cancelado || (l.saldo_pendiente ?? 0) <= 0.01 || (!!l.cuotas_totales && l.cuota_numero === l.cuotas_totales);
 
 function typeLabel(a?: Account) {
-  if (!a) return 'Cuenta';
-  return a.tipo === 'credito' ? 'Tarjeta de crédito' : a.tipo === 'debito' ? 'Cuenta bancaria' : 'Efectivo';
+  if (!a) return translate('record.account');
+  return a.tipo === 'credito' ? translate('accounts.credit') : a.tipo === 'debito' ? translate('accounts.debit') : translate('accounts.cash');
 }
 
 export default function Accounts() {
+  const { t } = useI18n();
   const { month } = useMonth();
   const query = usePeriod(month);
   return (
-    <Screen title="Cuentas" header={<MonthPill />} refreshing={query.refreshing} onRefresh={query.refetch}>
+    <Screen title={t('accounts.title')} header={<MonthPill />} refreshing={query.refreshing} onRefresh={query.refetch}>
       <PeriodGate query={query}>{(data) => <Body data={data} />}</PeriodGate>
     </Screen>
   );
@@ -46,6 +48,7 @@ export default function Accounts() {
 type Bank = { bank: string; rows: Row[]; loans: LoanRow[]; starting: LoanRow[]; month: number; paid: number; debt: number };
 
 function Body({ data }: { data: PeriodResponse }) {
+  const { t } = useI18n();
   const { colors } = useAppTheme();
   const fmt = useFmt();
   const show = useBreakdown();
@@ -123,18 +126,24 @@ function Body({ data }: { data: PeriodResponse }) {
 
   return (
     <>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <AddChip label={t('record.expense')} href="/record/expenses/new" />
+        <AddChip label={t('record.income')} href="/record/income/new" />
+        <AddChip label={t('record.loan')} href="/record/loans/new" />
+        <AddChip label={t('record.accountNew')} href={account?.id && !isAll ? `/record/accounts/${account.id}` : '/record/accounts/new'} />
+      </View>
       <Reveal index={0}>
         {/* Cifras directo sobre el fondo: en blanco para que se lean. */}
         <OnBg>
         <View style={{ flexDirection: 'row', gap: space.lg, paddingHorizontal: 2 }}>
           {withBalance.length > 0 && (
             <Stat
-              label="En tarjetas"
+              label={t('accounts.onCards')}
               style={{ flex: 1 }}
               onPress={() =>
                 show({
-                  title: 'Lo que cobran tus tarjetas',
-                  subtitle: `Saldo según cada banco: ${withBalance.map((a) => `${bankLabel(a.nombre)} ${fmt.compact((a.saldo_actual?.CRC ?? 0) + toCrc(a.saldo_actual?.USD ?? 0, 'USD', rate))}`).join(', ')}. Ya incluye los cobros automáticos del corte; abajo, en qué se va este mes.`,
+                  title: t('accounts.cardsTitle'),
+                  subtitle: t('accounts.cardsSub', { list: withBalance.map((a) => `${bankLabel(a.nombre)} ${fmt.compact((a.saldo_actual?.CRC ?? 0) + toCrc(a.saldo_actual?.USD ?? 0, 'USD', rate))}`).join(', ') }),
                   rows: [...rows.expenses, ...rows.loans].filter((r) => withBalance.some((a) => a.nombre === bankOf(r.cuenta))),
                   groups: ['account', 'kind', 'category'],
                 })
@@ -143,12 +152,12 @@ function Body({ data }: { data: PeriodResponse }) {
             </Stat>
           )}
           <Stat
-            label="Financiamientos"
+            label={t('accounts.financing')}
             style={{ flex: 1 }}
             onPress={() =>
               show({
-                title: 'Deudas de consumo',
-                subtitle: 'Lo que debes en tarjetas y préstamos (sin la hipoteca), por saldo pendiente.',
+                title: t('accounts.consumerTitle'),
+                subtitle: t('accounts.consumerSub'),
                 rows: banks.flatMap((b) => [...b.loans.filter((l) => !done(l) && !l.propiedad), ...b.starting]),
                 measure: (r) => balance(r as LoanRow),
                 groups: ['account', 'category'],
@@ -202,22 +211,22 @@ function Body({ data }: { data: PeriodResponse }) {
       <Reveal index={2}>
         <OnBg>
         <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
-          <QuickAction icon="receipt-outline" label="Gastos" badge={String(sel.rows.length)} />
-          <QuickAction icon="card-outline" label="Préstamos" badge={String(active.length + sel.starting.length)} />
-          <QuickAction icon="analytics-outline" label="Análisis" onPress={() => router.navigate('/analysis')} />
+          <QuickAction icon="receipt-outline" label={t('accounts.expenses')} badge={String(sel.rows.length)} />
+          <QuickAction icon="card-outline" label={t('accounts.loans')} badge={String(active.length + sel.starting.length)} />
+          <QuickAction icon="analytics-outline" label={t('analysis.title')} onPress={() => router.navigate('/analysis')} />
         </View>
         </OnBg>
       </Reveal>
 
       <Reveal index={3}>
         <Tap
-          onPress={() => show({ title: `Cobros de ${bankLabel(sel.bank)}`, subtitle: 'Gastos y cuotas de esta cuenta en el mes.', rows: [...sel.rows, ...sel.loans], groupBy: 'kind', groups: ['kind', 'category'] })}
+          onPress={() => show({ title: t('accounts.charges', { bank: bankLabel(sel.bank) }), subtitle: t('accounts.chargesSub'), rows: [...sel.rows, ...sel.loans], groupBy: 'kind', groups: ['kind', 'category'] })}
           accessibilityLabel={`Ver distribución de ${bankLabel(sel.bank)}`}
           scale={0.98}>
         <Panel style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg }}>
           <Ring value={pct} center={formatPercent(pct * 100)} sub="pagado" color={colors.income} />
           <View style={{ flex: 1, gap: 4 }}>
-            <AppText variant="label">{isAll ? 'Todas tus cuentas' : account ? typeLabel(account) : bankLabel(sel.bank)}</AppText>
+            <AppText variant="label">{isAll ? t('accounts.all') : account ? typeLabel(account) : bankLabel(sel.bank)}</AppText>
             <AppText variant="small" tone="muted">
               {fmt.compact(sel.paid)} de {fmt.compact(sel.month)}
             </AppText>
@@ -227,7 +236,7 @@ function Body({ data }: { data: PeriodResponse }) {
               </AppText>
             ) : (
               <AppText variant="small" tone="income">
-                Al día
+                {t('accounts.upToDate')}
               </AppText>
             )}
           </View>
@@ -237,7 +246,7 @@ function Body({ data }: { data: PeriodResponse }) {
       </Reveal>
 
       {(active.length > 0 || sel.starting.length > 0) && (
-        <Sheet title="Préstamos" right={<AppText variant="small" tone="muted">{plural(active.length + sel.starting.length, 'activo', 'activos')}</AppText>}>
+        <Sheet title={t('accounts.loans')} right={<AppText variant="small" tone="muted">{plural(active.length + sel.starting.length, t('accounts.activeOne'), t('accounts.activeMany'))}</AppText>}>
           {grouped(
             [...active.map((l) => ({ l, first: false })), ...sel.starting.map((l) => ({ l, first: true }))],
             (x) => x.l.cuenta,
@@ -256,7 +265,7 @@ function Body({ data }: { data: PeriodResponse }) {
       )}
 
       {sel.rows.length > 0 && (
-        <Sheet title="Gastos" right={<AppText variant="label" tabular>{fmt.money(sum(sel.rows))}</AppText>}>
+        <Sheet title={t('accounts.expenses')} right={<AppText variant="label" tabular>{fmt.money(sum(sel.rows))}</AppText>}>
           {grouped(sel.rows, (r) => r.cuenta, (r) => r.crc).map((g) => (
             <View key={g.bank}>
               {isAll && <BankLabelRow bank={g.bank} total={g.total} />}
@@ -272,10 +281,20 @@ function Body({ data }: { data: PeriodResponse }) {
 
       {paidLoans.length > 0 && (
         <AppText variant="small" tone="muted" style={{ textAlign: 'center' }}>
-          {plural(paidLoans.length, 'préstamo ya pagado', 'préstamos ya pagados')} {isAll ? 'este mes' : 'en esta cuenta'}.
+          {plural(paidLoans.length, t('accounts.paidOne'), t('accounts.paidMany'))} {isAll ? t('accounts.thisMonth') : t('accounts.onThis')}.
         </AppText>
       )}
     </>
+  );
+}
+
+function AddChip({ label, href }: { label: string; href: string }) {
+  return (
+    <Link href={href as never}>
+      <View style={{ minHeight: 36, paddingHorizontal: 14, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.14)' }}>
+        <AppText variant="label">{label}</AppText>
+      </View>
+    </Link>
   );
 }
 

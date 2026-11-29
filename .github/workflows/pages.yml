@@ -23,23 +23,18 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: |
-            ui/package-lock.json
-            backend/package-lock.json
-      - run: npm ci
-        working-directory: backend
+          cache-dependency-path: ui/package-lock.json
       - run: npm ci
         working-directory: ui
-      # Sin .env: no hay token de Gemini. La vista se cifra con ORKA_PAGE_KEY y no queda un JSON legible.
-      - run: node scripts/snapshot.mjs
-        working-directory: backend
-        env:
-          ORKA_PAGE_KEY: ${{ secrets.ORKA_PAGE_KEY }}
+      # La web publicada entra con Cognito y lee la API. Estos valores son públicos: el cliente de Cognito no tiene secreto.
       - run: npx expo export --platform web
         working-directory: ui
         env:
           EXPO_BASE_PATH: /orka
-          EXPO_PUBLIC_STATIC: '1'
+          EXPO_PUBLIC_API_URL: https://327i3km3ojkkgxmgetlilckjam0uqeds.lambda-url.us-east-1.on.aws
+          EXPO_PUBLIC_COGNITO_REGION: us-east-1
+          EXPO_PUBLIC_COGNITO_CLIENT_ID: 4us2g39hdl7aju9nfjts9g3qde
+          EXPO_PUBLIC_COGNITO_DOMAIN: https://orka-finanzas.auth.us-east-1.amazoncognito.com
       - run: cp dist/index.html dist/404.html && touch dist/.nojekyll
         working-directory: ui
       - uses: actions/upload-pages-artifact@v3

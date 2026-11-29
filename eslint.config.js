@@ -5,6 +5,7 @@ import globals from 'globals'
 export default [
   {
     ignores: [
+      'infra/aws/.build/**',
       '**/node_modules/**',
       '**/dist/**',
       'frontend/dist/**',

@@ -60,6 +60,8 @@ export function buildAiSystemPrompt(locale = 'es') {
     '=== Estilo ===',
     '- Concepto = titulo. Nunca “label — nota”.',
     '- Formato: el más legible en móvil (prosa o viñetas; tabla solo si aporta). Cifras en **negrita**.',
+    '- Breve: responde primero en 1 frase y luego máximo 5 viñetas cortas. Agrupa lo parecido en vez de listar todo.',
+    '- Montos en colones sin decimales y con espacio de miles (**₡677 040**); dólares con 2 decimales (**$170,78**).',
     '- Sin # headings, sin HTML, sin relleno. Sin consejo legal/fiscal vinculante.',
     lang,
   ].join('\n')

@@ -4,6 +4,7 @@
  */
 import { getRepo } from '../repo/index.js'
 import { enrichLoans } from '../lib/loanCompute.js'
+import { HttpError } from '../lib/httpError.js'
 import { buildSalaryBreakdown, calculateSalary, DEFAULT_SALARY_INPUTS } from '../lib/salary.js'
 
 const SALARY_INPUT_KEYS = Object.keys(DEFAULT_SALARY_INPUTS)
@@ -47,11 +48,29 @@ export async function saveSalaryProfile(userId, input) {
   return withBreakdown(inputs)
 }
 
-/** Perfil para el saludo (nombre, etc.). */
+/** Perfil para el saludo (nombre) y la foto, si está guardada. */
 export async function getUserProfile(userId) {
   const repo = await getRepo()
   const { profile } = await repo.loadUser(userId)
-  return { nombre: String(profile?.nombre || '').trim() }
+  return { nombre: String(profile?.nombre || '').trim(), foto: profile?.foto || null }
+}
+
+const PHOTO_MAX = 150_000
+
+/** Guarda o quita la foto del perfil en la partición del usuario. */
+export async function saveUserPhoto(userId, foto) {
+  if (foto != null && (typeof foto !== 'string' || !/^data:image\/(jpeg|png);base64,/.test(foto) || foto.length > PHOTO_MAX)) {
+    throw new HttpError(400, 'La foto no es válida.', 'invalid')
+  }
+  const repo = await getRepo()
+  const existing = (await repo.getItem(userId, 'PROFILE')) || {}
+  const { pk: _pk, ...rest } = existing
+  const now = new Date().toISOString()
+  const item = { ...rest, sk: 'PROFILE', entidad: rest.entidad || 'perfil', creado: rest.creado || now, actualizado: now }
+  if (foto) item.foto = foto
+  else delete item.foto
+  await repo.putItem(userId, item)
+  return { nombre: String(item.nombre || '').trim(), foto: foto || null }
 }
 
 export async function getDataStatus() {

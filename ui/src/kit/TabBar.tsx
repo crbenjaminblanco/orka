@@ -8,6 +8,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { SFSymbol } from 'sf-symbols-typescript';
 
+import { useI18n } from '@/i18n';
+import type { MessageKey } from '@/i18n/messages';
 import type { IconName } from '@/lib/categories';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { fontFamily, layout, space } from '@/theme/tokens';
@@ -16,15 +18,15 @@ import { AppText } from '@/ui/Text';
 import { AppIcon } from './Icon';
 import { Tap } from './Tap';
 
-type Item = { href: Href; path: string; label: string; icon: IconName; active: IconName; sf: SFSymbol; sfActive: SFSymbol };
+type Item = { href: Href; path: string; label: MessageKey; icon: IconName; active: IconName; sf: SFSymbol; sfActive: SFSymbol };
 
 const LEFT: Item[] = [
-  { href: '/panel', path: '/panel', label: 'Panel', icon: 'grid-outline', active: 'grid', sf: 'square.grid.2x2', sfActive: 'square.grid.2x2.fill' },
-  { href: '/accounts', path: '/accounts', label: 'Cuentas', icon: 'card-outline', active: 'card', sf: 'creditcard', sfActive: 'creditcard.fill' },
+  { href: '/panel', path: '/panel', label: 'tabs.panel', icon: 'grid-outline', active: 'grid', sf: 'square.grid.2x2', sfActive: 'square.grid.2x2.fill' },
+  { href: '/accounts', path: '/accounts', label: 'tabs.accounts', icon: 'card-outline', active: 'card', sf: 'creditcard', sfActive: 'creditcard.fill' },
 ];
 const RIGHT: Item[] = [
-  { href: '/analysis', path: '/analysis', label: 'Análisis', icon: 'stats-chart-outline', active: 'stats-chart', sf: 'chart.bar', sfActive: 'chart.bar.fill' },
-  { href: '/properties', path: '/properties', label: 'Inversión', icon: 'business-outline', active: 'business', sf: 'building.2', sfActive: 'building.2.fill' },
+  { href: '/analysis', path: '/analysis', label: 'tabs.analysis', icon: 'stats-chart-outline', active: 'stats-chart', sf: 'chart.bar', sfActive: 'chart.bar.fill' },
+  { href: '/properties', path: '/properties', label: 'tabs.invest', icon: 'business-outline', active: 'business', sf: 'building.2', sfActive: 'building.2.fill' },
 ];
 const AI_PATH = '/';
 const AI_ALIASES = new Set(['/', '/assistant']);
@@ -47,6 +49,7 @@ export function OrkaAIMark({ size = 24 }: { size?: number; color?: string; spark
  */
 export function TabBar() {
   const { colors } = useAppTheme();
+  const { t } = useI18n();
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
   const reduced = useReducedMotion();
@@ -64,7 +67,7 @@ export function TabBar() {
           onPress={() => !active && router.navigate(item.href)}
           accessibilityRole="tab"
           accessibilityState={{ selected: active }}
-          accessibilityLabel={item.label}
+          accessibilityLabel={t(item.label)}
           scale={0.92}>
           <View style={{ height: BAR_HEIGHT - PAD * 2, alignItems: 'center', justifyContent: 'center' }}>
             <MotiView
@@ -75,7 +78,7 @@ export function TabBar() {
             />
             <AppIcon ios={active ? item.sfActive : item.sf} fallback={active ? item.active : item.icon} size={21} color={color} />
             <AppText numberOfLines={1} style={{ marginTop: 3, fontSize: 10, lineHeight: 13, color, fontFamily: active ? fontFamily.semibold : fontFamily.medium }}>
-              {item.label}
+              {t(item.label)}
             </AppText>
           </View>
         </Tap>
@@ -111,7 +114,7 @@ export function TabBar() {
             onPress={() => !aiActive && router.navigate(AI_PATH)}
             accessibilityRole="tab"
             accessibilityState={{ selected: aiActive }}
-            accessibilityLabel="Orka IA"
+            accessibilityLabel={t('tabs.ai')}
             scale={0.9}>
             <View
               style={{

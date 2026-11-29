@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import type { MonthKey } from '@/api/client';
+import { translate } from '@/i18n';
+import type { MessageKey } from '@/i18n/messages';
 import { useFmt } from '@/kit/Amount';
 import { Avatar } from '@/kit/Rows';
 import { Tap } from '@/kit/Tap';
@@ -23,7 +25,12 @@ export type ShareLens = 'category' | 'account' | 'priority' | 'kind' | 'group';
 /** Categorías en orden fijo: tonos claros que se leen sobre el teal (sin morados ni verdes oscuros); van con nombre y monto al lado. */
 export const SHARE_SHADES = ['#FFFFFF', '#FF9F5A', '#7FE0B0', '#FFD86B', '#8CC8F0', '#C9E3A1', '#B8C9C4'];
 
-const PRIORITY_LABEL: Record<string, string> = { must: 'Imprescindible', need: 'Necesario', want: 'Gusto', other: 'Sin prioridad' };
+const PRIORITY_KEY: Record<string, MessageKey> = {
+  must: 'priority.must',
+  need: 'priority.need',
+  want: 'priority.want',
+  other: 'priority.other',
+};
 
 const KIND: Record<string, { label: string; icon: IconName }> = {
   expense: { label: 'Gastos', icon: 'receipt-outline' },
@@ -42,7 +49,7 @@ function keyOf(row: Row, lens: ShareLens) {
 function labelOf(key: string, lens: ShareLens) {
   if (lens === 'account') return bankLabel(key);
   if (lens === 'kind') return KIND[key]?.label ?? key;
-  if (lens === 'priority') return PRIORITY_LABEL[key] ?? key;
+  if (lens === 'priority') return PRIORITY_KEY[key] ? translate(PRIORITY_KEY[key]) : key;
   if (lens === 'group') return key;
   return categoryMeta(key).label;
 }

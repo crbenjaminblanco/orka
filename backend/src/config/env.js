@@ -19,11 +19,14 @@ const envSchema = z.object({
   GEMINI_API_KEY: z.string().optional().default(''),
   GEMINI_MODEL: z.string().optional().default('gemini-flash-lite-latest'),
   /** De dónde salen los datos: `json` (backend/data, un usuario) o `dynamo` (DynamoDB, multiusuario). */
-  DATA_SOURCE: z.enum(['json', 'dynamo']).default('json'),
+  DATA_SOURCE: z.enum(['json', 'dynamo']).default('dynamo'),
   /** Solo en local: DynamoDB Local en Docker. Vacío = DynamoDB de AWS. */
   DYNAMO_ENDPOINT: z.string().optional().default(''),
   DYNAMO_TABLE: z.string().default('orka'),
   AWS_REGION: z.string().default('us-east-1'),
+  /** Solo en AWS: user pool y cliente de Cognito para verificar el token (ver middleware/auth.js). */
+  COGNITO_USER_POOL_ID: z.string().optional().default(''),
+  COGNITO_CLIENT_ID: z.string().optional().default(''),
 })
 
 export const env = envSchema.parse(process.env)

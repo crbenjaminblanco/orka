@@ -91,7 +91,7 @@ export function legacyToV2(bundle) {
   const now = new Date().toISOString()
 
   // Perfil y salario
-  items.push({ sk: SK.profile, entidad: 'perfil', nombre: String(bundle.usuario?.nombre || '').trim(), monedaBase: 'CRC', idioma: 'es', actualizado: now })
+  items.push({ sk: SK.profile, entidad: 'perfil', nombre: String(bundle.usuario?.nombre || '').trim(), monedaBase: 'CRC', idioma: 'es', creado: now, actualizado: now })
   if (bundle.salary) {
     const s = bundle.salary
     items.push(
@@ -108,6 +108,7 @@ export function legacyToV2(bundle) {
         creditoFiscal: s.taxCredit,
         diaPrimeraQuincena: s.firstFortnightPayDay,
         diaSegundaQuincena: s.secondFortnightPayDay,
+        creado: now,
         actualizado: now,
       }),
     )
@@ -131,6 +132,7 @@ export function legacyToV2(bundle) {
         saldo: a.saldo_actual ? { CRC: toCents(a.saldo_actual.CRC), USD: toCents(a.saldo_actual.USD), fecha: a.saldo_actual.fecha } : undefined,
         color: a.color,
         archivada: a.activo === false ? true : undefined,
+        creado: now,
         actualizado: now,
       }),
     )
@@ -150,7 +152,7 @@ export function legacyToV2(bundle) {
   for (const p of bundle.propiedades || []) {
     const id = ulid()
     properties.set(p.id, id)
-    items.push(clean({ sk: SK.property(id), entidad: 'propiedad', id, slug: p.id, nombre: p.nombre, uso: p.uso, actualizado: now }))
+    items.push(clean({ sk: SK.property(id), entidad: 'propiedad', id, slug: p.id, nombre: p.nombre, uso: p.uso, creado: now, actualizado: now }))
   }
   const propertyId = (slug, where) => {
     if (!slug) return undefined
@@ -182,6 +184,7 @@ export function legacyToV2(bundle) {
       cuotas: row.cuotas_totales,
       recurrencia: recurrenceFromLegacy(row),
       archivado: row.activo === false ? true : undefined,
+      creado: now,
       actualizado: now,
     })
   }
@@ -189,12 +192,14 @@ export function legacyToV2(bundle) {
   ;(bundle.expenses || []).forEach((row, i) => {
     const where = `gastos[${i}]`
     const item = movement(row, 'gasto', where)
-    items.push({ sk: SK.expense(item.id), ...item, legado: extraFields(row, MOVEMENT_KEYS, report, where) })
+    extraFields(row, MOVEMENT_KEYS, report, where)
+    items.push({ sk: SK.expense(item.id), ...item })
   })
   ;(bundle.income || []).forEach((row, i) => {
     const where = `ingresos[${i}]`
     const item = movement(row, 'ingreso', where)
-    items.push({ sk: SK.income(item.id), ...item, legado: extraFields(row, MOVEMENT_KEYS, report, where) })
+    extraFields(row, MOVEMENT_KEYS, report, where)
+    items.push({ sk: SK.income(item.id), ...item })
   })
   ;(bundle.loans || []).forEach((row, i) => {
     const where = `prestamos[${i}]`
@@ -221,9 +226,9 @@ export function legacyToV2(bundle) {
         autoPago: autoPago ? undefined : false,
         // Con pago automático el API calcula la última cuota; solo se guarda cuando es manual.
         ultimaCuota: autoPago ? undefined : row.fecha_ultima_cuota,
-        legado: extraFields(row, LOAN_KEYS, report, where),
       }),
     )
+    extraFields(row, LOAN_KEYS, report, where)
   })
 
   return { items, report }
@@ -240,6 +245,7 @@ export function v2ToLegacy(items) {
 
   const accounts = accountsV2.map((a) =>
     clean({
+      id: a.id,
       nombre: a.nombre,
       tipo: a.tipo,
       fecha_corte: a.tarjeta?.corte ?? null,
@@ -278,6 +284,7 @@ export function v2ToLegacy(items) {
       activo: !m.archivado,
       // Ids nuevos: la app los va a usar para editar en lugar de la posición en la lista.
       id: m.id,
+      idCuenta: m.idCuenta,
       ...(m.legado || {}),
     })
 
@@ -321,7 +328,7 @@ export function v2ToLegacy(items) {
           secondFortnightPayDay: salaryV2.diaSegundaQuincena,
         })
       : null,
-    profile: { nombre: profile?.nombre || '' },
+    profile: { nombre: profile?.nombre || '', ...(profile?.foto ? { foto: profile.foto } : {}) },
     revision: items.reduce((max, it) => (it.actualizado && it.actualizado > max ? it.actualizado : max), '') + `:${items.length}`,
   }
 }
@@ -341,6 +348,7 @@ export function salaryToV2(inputs) {
     creditoFiscal: inputs.taxCredit,
     diaPrimeraQuincena: inputs.firstFortnightPayDay,
     diaSegundaQuincena: inputs.secondFortnightPayDay,
+    creado: inputs.creado,
     actualizado: new Date().toISOString(),
   })
 }

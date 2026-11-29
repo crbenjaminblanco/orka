@@ -30,3 +30,6 @@ Thumbs.db
 # Datos locales de DynamoDB (docker-compose) y muestras privadas (estados de cuenta)
 docker/
 docs/muestras/
+
+# Paquete de la Lambda
+infra/aws/.build/

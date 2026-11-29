@@ -14,7 +14,7 @@ import { getSalaryProfile, getUserProfile } from '../src/services/financeService
 
 // Diferencias aceptadas a propósito (ver docs del plan): ids nuevos, campos que ya no se guardan,
 // y el texto de cuenta normalizado ("Millas colones" → "Millas Colones").
-const IGNORE = new Set(['id', 'porcentaje_interes_adelanto_cuota', '_originalIndex'])
+const IGNORE = new Set(['id', 'idCuenta', 'porcentaje_interes_adelanto_cuota', '_originalIndex'])
 const normCuenta = (s) => String(s || '').replace(/ colones$/i, ' Colones')
 
 function normalize(value, key) {

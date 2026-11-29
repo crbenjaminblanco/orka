@@ -1,11 +1,23 @@
 import type { MonthKey } from '@/api/client';
+import { getLocale, translate } from '@/i18n';
 
-const MONTHS = [
-  'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
-  'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
-];
-const MONTHS_SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-const WEEKDAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const MONTHS = {
+  es: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+};
+const MONTHS_SHORT = {
+  es: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'],
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+};
+const WEEKDAYS = {
+  es: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'],
+  en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+};
+
+export function dayOfMonth(date = new Date()) {
+  const name = MONTHS[getLocale()][date.getMonth()];
+  return getLocale() === 'en' ? `${name} ${date.getDate()}` : `${date.getDate()} de ${name}`;
+}
 
 export function currentMonth(): MonthKey {
   const now = new Date();
@@ -18,13 +30,13 @@ export function shiftMonth({ year, month }: MonthKey, delta: number): MonthKey {
 }
 
 export function monthLabel({ year, month }: MonthKey, withYear = true) {
-  const name = MONTHS[month - 1];
+  const name = MONTHS[getLocale()][month - 1];
   const cap = name.charAt(0).toUpperCase() + name.slice(1);
   return withYear ? `${cap} ${year}` : cap;
 }
 
 export function monthShort({ month }: MonthKey) {
-  return MONTHS_SHORT[month - 1];
+  return MONTHS_SHORT[getLocale()][month - 1];
 }
 
 /** Fecha del API ("2026-11-28T00:00:00" o "2026-11-28") como fecha local. */
@@ -47,15 +59,15 @@ export function startOfToday() {
 /** "Hoy", "Mañana", "Viernes 28", "28 nov 2027". */
 export function dayHeading(value?: string) {
   const date = parseDay(value);
-  if (!date) return 'Sin fecha';
+  if (!date) return translate('common.noDate');
   const today = startOfToday();
   const diff = Math.round((date.getTime() - today.getTime()) / 86_400_000);
-  if (diff === 0) return 'Hoy';
-  if (diff === 1) return 'Mañana';
-  if (diff === -1) return 'Ayer';
-  const weekday = WEEKDAYS[date.getDay()];
+  if (diff === 0) return translate('common.todayWord');
+  if (diff === 1) return translate('common.tomorrow');
+  if (diff === -1) return translate('common.yesterday');
+  const weekday = WEEKDAYS[getLocale()][date.getDay()];
   if (date.getFullYear() !== today.getFullYear()) {
-    return `${date.getDate()} ${MONTHS_SHORT[date.getMonth()]} ${date.getFullYear()}`;
+    return `${date.getDate()} ${MONTHS_SHORT[getLocale()][date.getMonth()]} ${date.getFullYear()}`;
   }
   return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${date.getDate()}`;
 }
@@ -64,19 +76,22 @@ export function dayHeading(value?: string) {
 export function monthYear(value?: string) {
   const date = parseDay(value);
   if (!date) return null;
-  return `${MONTHS_SHORT[date.getMonth()]} ${date.getFullYear()}`;
+  return `${MONTHS_SHORT[getLocale()][date.getMonth()]} ${date.getFullYear()}`;
 }
 
 export function shortDate(value?: string) {
   const date = parseDay(value);
   if (!date) return '—';
-  return `${date.getDate()} ${MONTHS_SHORT[date.getMonth()]}`;
+  return `${date.getDate()} ${MONTHS_SHORT[getLocale()][date.getMonth()]}`;
 }
 
 export function longDate(value?: string) {
   const date = parseDay(value);
   if (!date) return '—';
-  return `${date.getDate()} de ${MONTHS[date.getMonth()]} de ${date.getFullYear()}`;
+  const months = MONTHS[getLocale()];
+  return getLocale() === 'en'
+    ? `${months[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`
+    : `${date.getDate()} de ${months[date.getMonth()]} de ${date.getFullYear()}`;
 }
 
 export function daysUntil(value?: string) {
