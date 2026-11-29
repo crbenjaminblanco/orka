@@ -37,6 +37,7 @@ export function Tap({ onPress, children, style, scale = 0.97, disabled, accessib
       onPressOut={() => setPressed(false)}
       disabled={disabled}
       accessibilityRole={accessibilityRole}
+      style={Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : undefined}
       {...a11y}>
       <MotiView
         animate={{ opacity: disabled ? 0.45 : pressed && reduced ? 0.7 : 1, scale: down ? scale : 1 }}

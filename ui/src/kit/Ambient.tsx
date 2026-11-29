@@ -27,7 +27,7 @@ export function SunsetGlow() {
   return (
     <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: -60, left: -60, right: -60, bottom: 0 }, style]}>
       <LinearGradient
-        colors={[colors.glow, 'rgba(169,189,189,0.18)', 'rgba(169,189,189,0)']}
+        colors={[colors.glow, 'rgba(169,189,201,0.22)', 'rgba(169,189,201,0)']}
         locations={[0, 0.3, 0.6]}
         start={{ x: 1, y: 0 }}
         end={{ x: 0.2, y: 0.55 }}
@@ -38,16 +38,15 @@ export function SunsetGlow() {
 }
 
 /**
- * Fondo de toda la app (como la referencia): diagonal de teal profundo arriba a la izquierda a
- * salvia neblinosa abajo a la derecha, con una franja de luz suave cruzando por el medio.
- * La parte más clara se queda lo bastante oscura para que el texto blanco siga leyéndose.
+ * Fondo de toda la app: diagonal Arctic Harbor, de noche a acero,
+ * con una franja de luz clara cruzando por el medio.
  */
 export function Backdrop() {
   return (
     <>
       <LinearGradient
         pointerEvents="none"
-        colors={['#2F534D', '#4A6D67', '#6E8C86', '#7D9893']}
+        colors={['#08131F', '#16314A', '#2E4F6B', '#5F7F98']}
         locations={[0, 0.38, 0.78, 1]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
@@ -55,7 +54,7 @@ export function Backdrop() {
       />
       <LinearGradient
         pointerEvents="none"
-        colors={['rgba(255,255,255,0)', 'rgba(220,232,229,0.22)', 'rgba(255,255,255,0)']}
+        colors={['rgba(232,239,243,0)', 'rgba(232,239,243,0.22)', 'rgba(232,239,243,0)']}
         locations={[0.2, 0.55, 0.9]}
         start={{ x: 0, y: 0.15 }}
         end={{ x: 1, y: 0.75 }}

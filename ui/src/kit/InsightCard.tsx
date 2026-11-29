@@ -122,10 +122,10 @@ export function InsightRow({ insight }: { insight: Insight }) {
           {action ? (
             <Tap onPress={() => router.navigate(action.href)} accessibilityLabel={action.label} scale={0.96}>
               <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: '#FFFFFF' }}>
-                <AppText variant="small" style={{ fontFamily: fontFamily.medium, color: '#0F3D38' }}>
+                <AppText variant="small" style={{ fontFamily: fontFamily.medium, color: '#08131F' }}>
                   {action.label}
                 </AppText>
-                <Ionicons name="arrow-forward" size={14} color="#0F3D38" />
+                <Ionicons name="arrow-forward" size={14} color="#08131F" />
               </View>
             </Tap>
           ) : null}

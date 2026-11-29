@@ -125,9 +125,9 @@ export function Chips<T extends string>({ options, value, onChange }: { options:
               borderRadius: radius.pill,
               justifyContent: 'center',
               // Chips como la píldora "Ver deudas": blancos con tinta; el activo en teal profundo.
-              backgroundColor: active ? '#0F3D38' : '#FFFFFF',
+              backgroundColor: active ? '#08131F' : '#FFFFFF',
               borderWidth: 1,
-              borderColor: active ? '#0F3D38' : '#FFFFFF',
+              borderColor: active ? '#08131F' : '#FFFFFF',
             }}>
             <AppText variant="small" style={{ color: active ? '#FFFFFF' : '#17302C', fontFamily: fontFamily.medium }}>
               {o.label}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { TextInput, View } from 'react-native';
 
+import { Backdrop } from '@/kit/Ambient';
 import { unlock, unlockStored, vaultReady } from '@/lib/vault';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { fontFamily, layout, radius, space, systemFont } from '@/theme/tokens';
@@ -29,7 +30,8 @@ export function LockScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', padding: space.xl }}>
+    <View style={{ flex: 1, backgroundColor: colors.depthTop, alignItems: 'center', justifyContent: 'center', padding: space.xl }}>
+      <Backdrop />
       <View style={{ width: '100%', maxWidth: layout.appMax, gap: space.lg }}>
         <OrkaLockup size={36} />
         <View style={{ gap: 6 }}>
