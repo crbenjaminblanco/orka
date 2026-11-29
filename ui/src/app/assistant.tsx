@@ -20,7 +20,7 @@ import { OrkaAIMark } from '@/kit/TabBar';
 import { AiOrb } from '@/ui/Brand';
 import { Tap } from '@/kit/Tap';
 import { monthLabel } from '@/lib/dates';
-import { insightsFor, type InsightKind } from '@/lib/insights';
+import { insightsFor, type Insight, type InsightKind } from '@/lib/insights';
 import { useMonth } from '@/state/MonthProvider';
 import { OnBg, useAppTheme } from '@/theme/ThemeProvider';
 import { dock, fontFamily, layout, space } from '@/theme/tokens';
@@ -253,11 +253,7 @@ export default function Assistant() {
                 </View>
                 <Chips<Filter> options={filters} value={filter} onChange={setFilter} />
                 <Reveal index={0}>
-                  <RowGroup>
-                    {shown.map((i) => (
-                      <InsightRow key={i.id} insight={i} />
-                    ))}
-                  </RowGroup>
+                  <TipsUnfold key={filter} tips={shown} />
                 </Reveal>
               </MotiView>
             )}
@@ -362,5 +358,46 @@ export default function Assistant() {
       </View>
       ) : null}
     </KeyboardAvoidingView>
+  );
+}
+
+/** Pausa entre un consejo y el siguiente al desplegarlos. */
+const TIP_STEP_MS = 320;
+
+/**
+ * Los consejos se despliegan de uno en uno: la tarjeta crece con cada fila y cada consejo
+ * entra subiendo un poco. Con "reducir movimiento" aparecen todos juntos y quietos.
+ * Al cambiar de filtro (key) vuelve a desplegarse desde el primero.
+ */
+function TipsUnfold({ tips }: { tips: Insight[] }) {
+  const reduced = useReducedMotion();
+  const [count, setCount] = useState(reduced ? tips.length : 0);
+  useEffect(() => {
+    if (reduced) {
+      setCount(tips.length);
+      return;
+    }
+    setCount(0);
+    let n = 0;
+    const timer = setInterval(() => {
+      n += 1;
+      setCount(n);
+      if (n >= tips.length) clearInterval(timer);
+    }, TIP_STEP_MS);
+    return () => clearInterval(timer);
+  }, [reduced, tips.length]);
+  if (!tips.length) return null;
+  return (
+    <RowGroup>
+      {tips.slice(0, Math.max(count, 1)).map((tip) => (
+        <MotiView
+          key={tip.id}
+          from={reduced ? { opacity: 1, translateY: 0 } : { opacity: 0, translateY: 14 }}
+          animate={{ opacity: 1, translateY: 0 }}
+          transition={{ type: 'timing', duration: reduced ? 0 : 380 } as never}>
+          <InsightRow insight={tip} />
+        </MotiView>
+      ))}
+    </RowGroup>
   );
 }
