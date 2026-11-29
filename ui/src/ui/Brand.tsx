@@ -1,5 +1,5 @@
 import { fg, ink, isLightTheme } from '@/theme/ink';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Image, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
@@ -44,6 +44,50 @@ const BOX_X = 192;
 const BOX_Y = 180;
 const BOX = 640;
 const CENTER = { x: 512, y: 500 };
+
+/**
+ * El mouse aparta a los drones: dentro de un radio, cada luz se corre lejos del puntero
+ * (más cuanto más cerca) y vuelve sola al irse. Unidades del cuadro de 640 del velero.
+ */
+const REPEL_RADIUS = 170;
+const REPEL_PUSH = 110;
+function repel(x: number, y: number, pointer: Pointer) {
+  'worklet';
+  if (pointer.on.value <= 0.001) return { x, y };
+  const dx = x - pointer.x.value;
+  const dy = y - pointer.y.value;
+  const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+  if (dist >= REPEL_RADIUS) return { x, y };
+  const f = 1 - dist / REPEL_RADIUS;
+  const push = f * f * REPEL_PUSH * pointer.on.value;
+  return { x: x + (dx / dist) * push, y: y + (dy / dist) * push };
+}
+
+type Pointer = { x: Shared; y: Shared; on: Shared };
+
+/** Sigue al mouse sobre el velero (solo en la web; en el teléfono no hay puntero). */
+function usePointer(ref: { current: unknown }, size: number, pad: number, reduced: boolean): Pointer {
+  const x = useSharedValue(0);
+  const y = useSharedValue(0);
+  const on = useSharedValue(0);
+  useEffect(() => {
+    if (reduced || typeof window === 'undefined' || !window.addEventListener) return;
+    const move = (e: PointerEvent) => {
+      const el = ref.current as HTMLElement | null;
+      if (!el?.getBoundingClientRect) return;
+      const r = el.getBoundingClientRect();
+      const lx = e.clientX - r.left;
+      const ly = e.clientY - r.top;
+      const near = lx > -40 && ly > -40 && lx < r.width + 40 && ly < r.height + 40;
+      x.value = BOX_X + ((lx - pad) / size) * BOX;
+      y.value = BOX_Y + ((ly - pad) / size) * BOX;
+      on.value = withTiming(near ? 1 : 0, { duration: near ? 160 : 600 });
+    };
+    window.addEventListener('pointermove', move);
+    return () => window.removeEventListener('pointermove', move);
+  }, [ref, size, pad, reduced, x, y, on]);
+  return { x, y, on };
+}
 
 function toPx(x: number, y: number, size: number, pad: number) {
   'worklet';
@@ -147,9 +191,11 @@ export function DroneO({ size = 28, pad = 0 }: { size?: number; pad?: number }) 
   const pulse = useCruise(3600, reduced);
   const assemble = useAssemble(reduced);
   const stage = size + pad * 2;
+  const box = useRef(null);
+  const pointer = usePointer(box, size, pad, reduced);
   const outline = useAnimatedStyle(() => ({ opacity: Math.max(0, assemble.value * 1.4 - 0.4) }));
   return (
-    <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width: stage, height: stage }}>
+    <View ref={box} pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width: stage, height: stage }}>
       <Animated.View style={[{ position: 'absolute', left: pad, top: pad }, outline]}>
         <Svg width={size} height={size} viewBox="192 180 640 640">
           <Path d={SAIL_MAIN} fill={ink(0.05)} stroke={ink(0.22)} strokeWidth={3} strokeLinejoin="round" />
@@ -158,7 +204,7 @@ export function DroneO({ size = 28, pad = 0 }: { size?: number; pad?: number }) 
         </Svg>
       </Animated.View>
       {Array.from({ length: FAR_COUNT }, (_, index) => (
-        <OrbitDrone key={`far-${index}`} index={index} count={FAR_COUNT} turn={far} pulse={pulse} size={size} pad={pad} radius={300 + seeded(index + 900) * 120} />
+        <OrbitDrone key={`far-${index}`} index={index} count={FAR_COUNT} turn={far} pulse={pulse} size={size} pad={pad} radius={300 + seeded(index + 900) * 120} pointer={pointer} />
       ))}
       {SHAPES.map(({ shape, count, speed }, s) =>
         Array.from({ length: count }, (_, index) => (
@@ -175,6 +221,7 @@ export function DroneO({ size = 28, pad = 0 }: { size?: number; pad?: number }) 
             color={droneColor(s)}
             size={size}
             pad={pad}
+            pointer={pointer}
           />
         )),
       )}
@@ -195,6 +242,7 @@ export function DroneO({ size = 28, pad = 0 }: { size?: number; pad?: number }) 
             color={droneColor(s)}
             size={size}
             pad={pad}
+            pointer={pointer}
             ghost
           />
         ));
@@ -252,6 +300,7 @@ function SailDrone({
   color,
   size,
   pad,
+  pointer,
   ghost = false,
 }: {
   shape: Loop;
@@ -265,6 +314,7 @@ function SailDrone({
   color: string;
   size: number;
   pad: number;
+  pointer: Pointer;
   ghost?: boolean;
 }) {
   const angle = seeded(seed) * Math.PI * 2;
@@ -295,7 +345,8 @@ function SailDrone({
     const wobble = Math.sin(k * Math.PI) * 34;
     const x = cx + (target.x - cx) * k + Math.cos(drift) * wobble;
     const y = cy + (target.y - cy) * k + Math.sin(drift) * wobble;
-    const px = toPx(x, y, size, pad);
+    const moved = repel(x, y, pointer);
+    const px = toPx(moved.x, moved.y, size, pad);
     const twinkle = 0.5 + 0.5 * Math.sin((pulse.value + phase) * Math.PI * 2);
     return {
       opacity: (ghost ? (1 - k) * (1 - k) : 0.6 + 0.4 * k) * (bright ? 0.75 + 0.25 * twinkle : 0.4 + 0.45 * twinkle),
@@ -313,6 +364,7 @@ function OrbitDrone({
   size,
   pad,
   radius,
+  pointer,
 }: {
   index: number;
   count: number;
@@ -321,12 +373,14 @@ function OrbitDrone({
   size: number;
   pad: number;
   radius: number;
+  pointer: Pointer;
 }) {
   const phase = seeded(index + 500);
   const style = useAnimatedStyle(() => {
     const theta = -Math.PI / 2 + (index / count) * Math.PI * 2 - turn.value * Math.PI * 2;
     const a = orbit(theta, radius);
-    const px = toPx(a.x, a.y, size, pad);
+    const moved = repel(a.x, a.y, pointer);
+    const px = toPx(moved.x, moved.y, size, pad);
     const twinkle = 0.5 + 0.5 * Math.sin((pulse.value + phase) * Math.PI * 2);
     return {
       opacity: 0.2 + 0.5 * twinkle,
