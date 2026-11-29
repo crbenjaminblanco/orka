@@ -84,13 +84,19 @@ function Shell() {
       document.head.appendChild(meta);
     }
     meta.setAttribute('content', colors.bg);
-    document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"]').forEach((node) => node.remove());
+    document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]').forEach((node) => node.remove());
+    const path = window.location.pathname;
+    const prefix = path.startsWith('/orka-vista') ? '/orka-vista' : path === '/orka' || path.startsWith('/orka/') ? '/orka' : '';
     const icon = document.createElement('link');
     icon.rel = 'icon';
-    icon.type = 'image/svg+xml';
-    const prefix = window.location.pathname.startsWith('/orka') ? '/orka' : '';
-    icon.href = `${prefix}/orka-tile.svg`;
+    icon.type = 'image/png';
+    icon.setAttribute('sizes', '128x128');
+    icon.href = `${prefix}/favicon.png`;
     document.head.appendChild(icon);
+    const apple = document.createElement('link');
+    apple.rel = 'apple-touch-icon';
+    apple.href = `${prefix}/favicon.png`;
+    document.head.appendChild(apple);
   }, [colors.bg, locale, t]);
 
   // En la nube: sin sesión de Cognito no se muestra nada de la app.
