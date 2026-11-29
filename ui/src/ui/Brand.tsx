@@ -1,103 +1,188 @@
 import { useEffect, useId } from 'react';
-import { LinearGradient } from 'expo-linear-gradient';
 import { View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient as SvgGradient, Path, Stop } from 'react-native-svg';
 
 import { AppText } from './Text';
 
-/**
- * La O de antes: anillo parejo y la aleta arriba, en el centro.
- * El blanco baja de hueso a un blanco más frío.
- */
-const FIN = 'M9.23 6.94C9.63 3.94 12.50 1.80 14.90 0.90C14.00 3.50 13.34 4.69 14.04 6.69A7.4 7.4 0 0 0 9.23 6.94Z';
-const RING = 'M3.975 13.800a8.025 8.025 0 1 0 16.050 0a8.025 8.025 0 1 0 -16.050 0ZM5.605 13.420a6.775 6.775 0 1 0 13.550 0a6.775 6.775 0 1 0 -13.550 0Z';
+/** Velero de Orka: vela mayor, foque dorado y casco. Mismo dibujo que el ícono de la app. */
+const SAIL_MAIN = 'M520 200 C 600 330 650 500 660 640 L 520 640 Z';
+const SAIL_JIB = 'M496 270 L 496 640 L 330 640 C 380 520 440 380 496 270 Z';
+const HULL = 'M290 680 L 734 680 C 712 760 650 800 560 800 L 420 800 C 360 800 316 760 290 680 Z';
 
-export function WhaleO({ size = 24 }: { size?: number; color?: string; eye?: string; weight?: number; gold?: boolean }) {
+export function WhaleO({ size = 24, gold = true }: { size?: number; color?: string; eye?: string; weight?: number; gold?: boolean }) {
   const id = `orka-white-${useId().replace(/:/g, '')}`;
   return (
-    <Svg width={size} height={size} viewBox="1.2 0.6 21.6 21.6" accessibilityLabel="Orka">
+    <Svg width={size} height={size} viewBox="192 180 640 640" accessibilityLabel="Orka">
       <Defs>
         <SvgGradient id={id} x1="0.2" y1="0" x2="0.85" y2="1">
           <Stop offset="0" stopColor="#FFFFFF" />
-          <Stop offset="0.48" stopColor="#F3F6F5" />
-          <Stop offset="1" stopColor="#C9D4D0" />
+          <Stop offset="0.48" stopColor="#F3EEE4" />
+          <Stop offset="1" stopColor="#E4DAC3" />
         </SvgGradient>
       </Defs>
-      <Path d={RING} fill={`url(#${id})`} fillRule="evenodd" />
-      <Path d={FIN} fill={`url(#${id})`} />
+      <Path d={SAIL_MAIN} fill={`url(#${id})`} />
+      <Path d={SAIL_JIB} fill={gold ? '#D9BE84' : `url(#${id})`} />
+      <Path d={HULL} fill={`url(#${id})`} />
     </Svg>
   );
 }
 
 const HIT = 28;
-const RING_COUNT = 16;
-const FIN_COUNT = 5;
-const NEAR_COUNT = 7;
-const FAR_COUNT = 5;
-const INNER_COUNT = 4;
+const FAR_COUNT = 6;
+/** Cuántas luces de más tiene la nube respecto al velero formado (1.3 = 130 % extra). */
+const CLOUD_EXTRA = 1.3;
+
+/** El velero vive en un cuadro de 640 (viewBox 192 180 640 640), igual que WhaleO. */
+const BOX_X = 192;
+const BOX_Y = 180;
+const BOX = 640;
+const CENTER = { x: 512, y: 500 };
 
 function toPx(x: number, y: number, size: number, pad: number) {
   'worklet';
   return {
-    x: pad + ((x - 1.2) / 21.6) * size,
-    y: pad + ((y - 0.6) / 21.6) * size,
+    x: pad + ((x - BOX_X) / BOX) * size,
+    y: pad + ((y - BOX_Y) / BOX) * size,
   };
 }
 
-function ringSvg(theta: number, radius = 7.4) {
-  'worklet';
-  return { x: 12 + Math.cos(theta) * radius, y: 13.8 + Math.sin(theta) * radius };
+type Pt = [number, number];
+
+function bezier(p0: Pt, p1: Pt, p2: Pt, p3: Pt, steps = 12): Pt[] {
+  const out: Pt[] = [];
+  for (let i = 1; i <= steps; i += 1) {
+    const t = i / steps;
+    const u = 1 - t;
+    out.push([
+      u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0],
+      u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1],
+    ]);
+  }
+  return out;
 }
 
-/** Espina de la aleta: de la base, arriba en el centro, hasta la punta. */
-function finSvg(t: number) {
-  'worklet';
-  const u = 1 - t;
-  const x = u * u * 11.7 + 2 * u * t * 13.15 + t * t * 14.55;
-  const y = u * u * 6.7 + 2 * u * t * 3.15 + t * t * 1.05;
-  return { x, y };
+/** Contorno cerrado como xs, ys y largo acumulado, listo para recorrerlo en un worklet. */
+function loop(points: Pt[]) {
+  const closed = [...points, points[0]];
+  const xs = closed.map((p) => p[0]);
+  const ys = closed.map((p) => p[1]);
+  const acc = [0];
+  for (let i = 1; i < closed.length; i += 1) {
+    acc.push(acc[i - 1] + Math.hypot(xs[i] - xs[i - 1], ys[i] - ys[i - 1]));
+  }
+  return { xs, ys, acc, total: acc[acc.length - 1] };
 }
 
-/** Ida por un borde de la aleta y vuelta por el otro. En 0 y en 1 coincide, así el loop no salta. */
-function finLoop(p: number) {
+type Loop = ReturnType<typeof loop>;
+
+/** Mismos trazos que SAIL_MAIN, SAIL_JIB y HULL. */
+const MAIN_LOOP = loop([[520, 200], ...bezier([520, 200], [600, 330], [650, 500], [660, 640]), [520, 640]]);
+const JIB_LOOP = loop([[496, 270], [496, 640], [330, 640], ...bezier([330, 640], [380, 520], [440, 380], [496, 270]).slice(0, -1)]);
+const HULL_LOOP = loop([
+  [290, 680],
+  [734, 680],
+  ...bezier([734, 680], [712, 760], [650, 800], [560, 800], 8),
+  [420, 800],
+  ...bezier([420, 800], [360, 800], [316, 760], [290, 680], 8).slice(0, -1),
+]);
+
+const SHAPES: { shape: Loop; count: number; speed: number }[] = [
+  { shape: MAIN_LOOP, count: 18, speed: 1 },
+  { shape: JIB_LOOP, count: 13, speed: -1 },
+  { shape: HULL_LOOP, count: 16, speed: 1 },
+];
+
+function along(shape: Loop, p: number) {
   'worklet';
   const u = p - Math.floor(p);
-  const goingUp = u < 0.5;
-  const t = goingUp ? u * 2 : (1 - u) * 2;
-  const spine = finSvg(t);
-  const side = Math.sin(t * Math.PI) * (goingUp ? -0.42 : 0.42);
-  return { x: spine.x + side, y: spine.y };
+  const d = u * shape.total;
+  let i = 1;
+  while (i < shape.acc.length - 1 && shape.acc[i] < d) i += 1;
+  const seg = shape.acc[i] - shape.acc[i - 1] || 1;
+  const t = (d - shape.acc[i - 1]) / seg;
+  return {
+    x: shape.xs[i - 1] + (shape.xs[i] - shape.xs[i - 1]) * t,
+    y: shape.ys[i - 1] + (shape.ys[i] - shape.ys[i - 1]) * t,
+  };
+}
+
+function orbit(theta: number, radius: number) {
+  'worklet';
+  return { x: CENTER.x + Math.cos(theta) * radius, y: CENTER.y + Math.sin(theta) * radius };
+}
+
+const GOLD = '#E7CF9C';
+
+/** Número pseudoaleatorio estable por drone, para que el despegue no cambie en cada render. */
+function seeded(n: number) {
+  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
 }
 
 /**
- * La O y la aleta siguen siendo drones. Alrededor hay otra tanda, más suelta,
- * unos bien iluminados y otros apenas. Van a distinta velocidad para que el movimiento se note.
+ * Los drones forman el velero: llegan dispersos, se juntan en la silueta y la recorren.
+ * Detrás queda un trazo tenue del velero, como holograma. El foque va en dorado.
  */
 export function DroneO({ size = 28, pad = 0 }: { size?: number; pad?: number }) {
   const reduced = useReducedMotion();
-  const icon = useCruise(6200, reduced);
-  const near = useCruise(6800, reduced);
-  const far = useCruise(7600, reduced);
-  const inner = useCruise(6400, reduced);
+  const sail = useCruise(22000, reduced);
+  const far = useCruise(14000, reduced);
+  const pulse = useCruise(3600, reduced);
+  const assemble = useAssemble(reduced);
   const stage = size + pad * 2;
+  const outline = useAnimatedStyle(() => ({ opacity: Math.max(0, assemble.value * 1.4 - 0.4) }));
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width: stage, height: stage }}>
+      <Animated.View style={[{ position: 'absolute', left: pad, top: pad }, outline]}>
+        <Svg width={size} height={size} viewBox="192 180 640 640">
+          <Path d={SAIL_MAIN} fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.22)" strokeWidth={3} strokeLinejoin="round" />
+          <Path d={SAIL_JIB} fill="rgba(231,207,156,0.07)" stroke="rgba(231,207,156,0.32)" strokeWidth={3} strokeLinejoin="round" />
+          <Path d={HULL} fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.22)" strokeWidth={3} strokeLinejoin="round" />
+        </Svg>
+      </Animated.View>
       {Array.from({ length: FAR_COUNT }, (_, index) => (
-        <OrbitDrone key={`far-${index}`} index={index} count={FAR_COUNT} turn={far} size={size} pad={pad} radius={12.4} reverse light={index % 2 === 0 ? 1 : 0.35} />
+        <OrbitDrone key={`far-${index}`} index={index} count={FAR_COUNT} turn={far} pulse={pulse} size={size} pad={pad} radius={300 + seeded(index + 900) * 120} />
       ))}
-      {Array.from({ length: NEAR_COUNT }, (_, index) => (
-        <OrbitDrone key={`near-${index}`} index={index} count={NEAR_COUNT} turn={near} size={size} pad={pad} radius={10.2} light={index % 3 === 0 ? 1 : 0.5} />
-      ))}
-      {Array.from({ length: INNER_COUNT }, (_, index) => (
-        <OrbitDrone key={`inner-${index}`} index={index} count={INNER_COUNT} turn={inner} size={size} pad={pad} radius={3.5} reverse light={index % 2 === 0 ? 1 : 0.4} />
-      ))}
-      {Array.from({ length: RING_COUNT }, (_, index) => (
-        <RingDrone key={`ring-${index}`} index={index} turn={icon} size={size} pad={pad} />
-      ))}
-      {Array.from({ length: FIN_COUNT }, (_, index) => (
-        <FinDrone key={`fin-${index}`} index={index} turn={icon} size={size} pad={pad} />
-      ))}
+      {SHAPES.map(({ shape, count, speed }, s) =>
+        Array.from({ length: count }, (_, index) => (
+          <SailDrone
+            key={`sail-${s}-${index}`}
+            shape={shape}
+            index={index}
+            count={count}
+            speed={speed}
+            turn={sail}
+            pulse={pulse}
+            assemble={assemble}
+            seed={s * 100 + index}
+            color={s === 1 ? GOLD : '#FFFFFF'}
+            size={size}
+            pad={pad}
+          />
+        )),
+      )}
+      {/* Luces extra que solo viven en la nube: al formarse el velero se funden en el contorno. */}
+      {SHAPES.map(({ shape, count, speed }, s) => {
+        const extra = Math.round(count * CLOUD_EXTRA);
+        return Array.from({ length: extra }, (_, index) => (
+          <SailDrone
+            key={`ghost-${s}-${index}`}
+            shape={shape}
+            index={index + 0.5}
+            count={extra}
+            speed={speed}
+            turn={sail}
+            pulse={pulse}
+            assemble={assemble}
+            seed={500 + s * 100 + index}
+            color={s === 1 ? GOLD : '#FFFFFF'}
+            size={size}
+            pad={pad}
+            ghost
+          />
+        ));
+      })}
     </View>
   );
 }
@@ -115,92 +200,149 @@ function useCruise(duration: number, reduced: boolean) {
   return turn;
 }
 
-function RingDrone({ index, turn, size, pad }: { index: number; turn: { value: number }; size: number; pad: number }) {
-  const flight = useAnimatedStyle(() => {
-    const theta = -Math.PI / 2 + (index / RING_COUNT) * Math.PI * 2 + turn.value * Math.PI * 2;
-    const here = toPx(ringSvg(theta).x, ringSvg(theta).y, size, pad);
-    const next = toPx(ringSvg(theta + 0.18).x, ringSvg(theta + 0.18).y, size, pad);
-    const deg = (Math.atan2(next.y - here.y, next.x - here.x) * 180) / Math.PI;
-    return {
-      transform: [{ translateX: here.x - HIT / 2 }, { translateY: here.y - HIT / 2 }, { rotate: `${deg}deg` }],
-    };
-  });
-  const light = index % 4 === 0 ? 1 : index % 4 === 2 ? 0.72 : 0.4;
-  return <DroneBody flight={flight} core={light > 0.9 ? 4.2 : 3} tail={light > 0.9 ? 9 : 6} light={light} />;
+/** Ciclo continuo: 0 es la nube de luces, 1 el velero formado. Se arma, se sostiene, se deforma y vuelve. */
+function useAssemble(reduced: boolean) {
+  const value = useSharedValue(reduced ? 1 : 0);
+  useEffect(() => {
+    if (reduced) {
+      value.value = 1;
+      return;
+    }
+    value.value = 0;
+    value.value = withRepeat(
+      withSequence(
+        withTiming(1, { duration: 4200, easing: Easing.bezier(0.45, 0, 0.25, 1) }),
+        withDelay(3800, withTiming(0, { duration: 4200, easing: Easing.bezier(0.45, 0, 0.25, 1) })),
+        withDelay(1600, withTiming(0, { duration: 0 })),
+      ),
+      -1,
+      false,
+    );
+  }, [reduced, value]);
+  return value;
 }
 
-function FinDrone({ index, turn, size, pad }: { index: number; turn: { value: number }; size: number; pad: number }) {
-  const flight = useAnimatedStyle(() => {
-    const p = index / FIN_COUNT + turn.value;
-    const here = toPx(finLoop(p).x, finLoop(p).y, size, pad);
-    const next = toPx(finLoop(p + 0.04).x, finLoop(p + 0.04).y, size, pad);
-    const deg = (Math.atan2(next.y - here.y, next.x - here.x) * 180) / Math.PI;
+type Shared = { value: number };
+
+function SailDrone({
+  shape,
+  index,
+  count,
+  speed,
+  turn,
+  pulse,
+  assemble,
+  seed,
+  color,
+  size,
+  pad,
+  ghost = false,
+}: {
+  shape: Loop;
+  index: number;
+  count: number;
+  speed: number;
+  turn: Shared;
+  pulse: Shared;
+  assemble: Shared;
+  seed: number;
+  color: string;
+  size: number;
+  pad: number;
+  ghost?: boolean;
+}) {
+  const angle = seeded(seed) * Math.PI * 2;
+  const reach = 120 + seeded(seed + 7) * 260;
+  const delay = seeded(seed + 13) * 0.4;
+  const drift = seeded(seed + 41) * Math.PI * 2;
+  const phase = seeded(seed + 29);
+  const bright = index % 3 === 0;
+  const style = useAnimatedStyle(() => {
+    // Cada luz arranca a su tiempo y llega con suavidad (smoothstep): ni golpe al salir ni al llegar.
+    const raw = Math.min(1, Math.max(0, (assemble.value - delay) / (1 - delay)));
+    const k = raw * raw * (3 - 2 * raw);
+    const point = along(shape, index / count + speed * turn.value);
+    // Ya formado, el velero se mece apenas, como sobre agua tranquila.
+    const sway = turn.value * Math.PI * 2 * 5;
+    const tilt = Math.sin(sway + 0.9) * 0.035 * k;
+    const bob = Math.sin(sway) * 5 * k;
+    const dx = point.x - 512;
+    const dy = point.y - 740;
+    const target = { x: 512 + dx * Math.cos(tilt) - dy * Math.sin(tilt), y: 740 + dx * Math.sin(tilt) + dy * Math.cos(tilt) + bob };
+    // La nube gira despacio mientras el velero está deshecho.
+    const spin = angle + turn.value * Math.PI * 2;
+    // Usa el reloj largo (múltiplo entero) para que la respiración no salte al reiniciar el loop.
+    const breathe = 1 + 0.06 * Math.sin((turn.value * 3 + phase) * Math.PI * 2);
+    const cx = CENTER.x + Math.cos(spin) * reach * breathe;
+    const cy = CENTER.y + Math.sin(spin) * reach * 0.8 * breathe;
+    // En la transición cada luz se curva un poco hacia su lado, como corriente de agua.
+    const wobble = Math.sin(k * Math.PI) * 34;
+    const x = cx + (target.x - cx) * k + Math.cos(drift) * wobble;
+    const y = cy + (target.y - cy) * k + Math.sin(drift) * wobble;
+    const px = toPx(x, y, size, pad);
+    const twinkle = 0.5 + 0.5 * Math.sin((pulse.value + phase) * Math.PI * 2);
     return {
-      transform: [{ translateX: here.x - HIT / 2 }, { translateY: here.y - HIT / 2 }, { rotate: `${deg}deg` }],
+      opacity: (ghost ? (1 - k) * (1 - k) : 0.6 + 0.4 * k) * (bright ? 0.75 + 0.25 * twinkle : 0.4 + 0.45 * twinkle),
+      transform: [{ translateX: px.x - HIT / 2 }, { translateY: px.y - HIT / 2 }, { scale: 0.85 + 0.25 * twinkle }],
     };
   });
-  const light = index === FIN_COUNT - 1 ? 1 : index % 2 === 0 ? 0.8 : 0.45;
-  return <DroneBody flight={flight} core={light > 0.9 ? 4.4 : 3} tail={7} light={light} />;
+  return <DroneBody style={style} core={bright ? 3.6 : 2.4} color={color} glow={bright} />;
 }
 
 function OrbitDrone({
   index,
   count,
   turn,
+  pulse,
   size,
   pad,
   radius,
-  light,
-  reverse = false,
 }: {
   index: number;
   count: number;
-  turn: { value: number };
+  turn: Shared;
+  pulse: Shared;
   size: number;
   pad: number;
   radius: number;
-  light: number;
-  reverse?: boolean;
 }) {
-  const flight = useAnimatedStyle(() => {
-    const dir = reverse ? -1 : 1;
-    const theta = -Math.PI / 2 + (index / count) * Math.PI * 2 + dir * turn.value * Math.PI * 2;
-    const here = toPx(ringSvg(theta, radius).x, ringSvg(theta, radius).y, size, pad);
-    const next = toPx(ringSvg(theta + dir * 0.2, radius).x, ringSvg(theta + dir * 0.2, radius).y, size, pad);
-    const deg = (Math.atan2(next.y - here.y, next.x - here.x) * 180) / Math.PI;
+  const phase = seeded(index + 500);
+  const style = useAnimatedStyle(() => {
+    const theta = -Math.PI / 2 + (index / count) * Math.PI * 2 - turn.value * Math.PI * 2;
+    const a = orbit(theta, radius);
+    const px = toPx(a.x, a.y, size, pad);
+    const twinkle = 0.5 + 0.5 * Math.sin((pulse.value + phase) * Math.PI * 2);
     return {
-      transform: [{ translateX: here.x - HIT / 2 }, { translateY: here.y - HIT / 2 }, { rotate: `${deg}deg` }],
+      opacity: 0.2 + 0.5 * twinkle,
+      transform: [{ translateX: px.x - HIT / 2 }, { translateY: px.y - HIT / 2 }],
     };
   });
-  return <DroneBody flight={flight} core={light > 0.9 ? 4 : 2.6} tail={light > 0.9 ? 11 : 7} light={light} />;
+  return <DroneBody style={style} core={2} color="#FFFFFF" glow={false} />;
 }
 
-function DroneBody({ flight, core, tail, light }: { flight: object; core: number; tail: number; light: number }) {
+/** Punto nítido con halo suave. Sin cola: lo moderno es el brillo, no el rastro. */
+function DroneBody({ style, core, color, glow }: { style: object; core: number; color: string; glow: boolean }) {
   return (
-    <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: HIT, height: HIT, opacity: 0.4 + light * 0.6 }, flight]}>
-      <LinearGradient
-        colors={['rgba(255,255,255,0)', `rgba(255,255,255,${0.25 + light * 0.7})`]}
-        start={{ x: 0, y: 0.5 }}
-        end={{ x: 1, y: 0.5 }}
-        style={{
-          position: 'absolute',
-          width: tail,
-          height: light > 0.85 ? 2 : 1.4,
-          borderRadius: 1,
-          left: HIT / 2 - tail,
-          top: HIT / 2 - 0.7,
-        }}
-      />
+    <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: HIT, height: HIT, alignItems: 'center', justifyContent: 'center' }, style]}>
+      {glow ? (
+        <View
+          style={{
+            position: 'absolute',
+            width: core * 3,
+            height: core * 3,
+            borderRadius: core * 1.5,
+            backgroundColor: color,
+            opacity: 0.18,
+          }}
+        />
+      ) : null}
       <View
         style={{
-          position: 'absolute',
-          left: HIT / 2 - core / 2,
-          top: HIT / 2 - core / 2,
           width: core,
           height: core,
           borderRadius: core / 2,
-          backgroundColor: '#FFFFFF',
-          boxShadow: light > 0.85 ? '0 0 10px rgba(255,255,255,1)' : '0 0 3px rgba(255,255,255,0.35)',
+          backgroundColor: color,
+          ...(glow ? { boxShadow: `0 0 6px ${color}` } : null),
         }}
       />
     </Animated.View>
@@ -209,7 +351,7 @@ function DroneBody({ flight, core, tail, light }: { flight: object; core: number
 
 export function OrkaTile({ size = 36 }: { size?: number }) {
   return (
-    <View style={{ width: size, height: size, borderRadius: size * 0.223, backgroundColor: '#161918', alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ width: size, height: size, borderRadius: size * 0.223, backgroundColor: '#134640', alignItems: 'center', justifyContent: 'center' }}>
       <WhaleO size={size * 0.72} />
     </View>
   );
@@ -231,7 +373,7 @@ export function OrkaLockup({ size = 32 }: { size?: number }) {
   );
 }
 
-/** En Orka IA no hay marca sólida: la O y la aleta son la formación de drones. */
+/** En Orka IA no hay marca sólida: el velero es la formación de drones. */
 export function AiOrb({ size = 84 }: { size?: number }) {
   const pad = 22;
   const stage = size + pad * 2;

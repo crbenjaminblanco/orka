@@ -45,7 +45,7 @@ const QUESTIONS = [
 const published = process.env.EXPO_PUBLIC_STATIC === '1';
 
 const WHITE = '#FFFFFF';
-const glassPill = { backgroundColor: 'rgba(255,255,255,0.22)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.55)' } as const;
+const glassPill = { backgroundColor: 'rgba(255,255,255,0.14)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.55)' } as const;
 
 /** Los drones suben y bajan despacio, sin tapar el saludo. */
 function Drift({ children }: { children: React.ReactNode }) {
@@ -189,7 +189,7 @@ export default function Assistant() {
                       {QUESTIONS.map(({ q, icon }) => (
                         <Tap key={q} onPress={() => send(q)} accessibilityLabel={q} scale={0.96}>
                           <View style={{ height: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: WHITE, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                            <Ionicons name={icon} size={15} color={colors.ember} />
+                            <Ionicons name={icon} size={15} color={colors.emberOnLight} />
                             <AppText variant="small" style={{ fontFamily: fontFamily.medium, color: '#17302C' }}>
                               {q}
                             </AppText>
@@ -247,7 +247,7 @@ export default function Assistant() {
                   <AppText accessibilityRole="header" style={{ fontFamily: fontFamily.light, fontSize: 34, lineHeight: 40, letterSpacing: -0.8, color: WHITE }}>
                     Consejos
                   </AppText>
-                  <AppText variant="small" style={{ color: 'rgba(255,255,255,0.78)' }}>
+                  <AppText variant="small" style={{ color: colors.subtle }}>
                     Para {monthLabel(month, false).toLowerCase()}
                   </AppText>
                 </View>

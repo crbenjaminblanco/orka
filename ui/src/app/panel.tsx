@@ -23,7 +23,7 @@ import { useBreakdown } from '@/state/Breakdown';
 import { useMonth } from '@/state/MonthProvider';
 import { usePrivacy } from '@/state/Privacy';
 import { useAppTheme } from '@/theme/ThemeProvider';
-import { fontFamily, space } from '@/theme/tokens';
+import { fontFamily, radius, space } from '@/theme/tokens';
 import { OrkaMark } from '@/ui/Brand';
 import { PeriodGate } from '@/ui/PeriodGate';
 import { Screen } from '@/ui/Screen';
@@ -199,7 +199,7 @@ function Body({ data }: { data: PeriodResponse }) {
                 {fmt.money(Math.abs(budget.free))}
               </AppText>
               {budget.income > 0 && budget.free > 0 ? (
-                <View style={{ height: 26, paddingHorizontal: 10, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.22)', justifyContent: 'center' }}>
+                <View style={{ height: 26, paddingHorizontal: 10, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.14)', justifyContent: 'center' }}>
                   <AppText style={{ fontFamily: fontFamily.medium, fontSize: 12, lineHeight: 16, color: '#FFFFFF' }}>
                     {formatPercent((budget.free / budget.income) * 100)}
                   </AppText>
@@ -244,29 +244,43 @@ function Body({ data }: { data: PeriodResponse }) {
         <AntSpending data={data} />
       </Reveal>
 
-      {/* 5. Lo que falta pagar: una fila de lista suelta, como en Ajustes, con separador fino arriba. */}
+      {/* 5. Lo que falta pagar: una fila de lista suelta, como en Ajustes, con separador fino arriba.
+          Con todo pagado deja de ser botón: es un estado en verde, a opacidad completa. */}
       <Reveal index={4}>
-        <Tap
-          onPress={() => show({ title: 'Lo que falta pagar', subtitle: 'Pagos con fecha de aquí a fin de mes.', rows: pending })}
-          accessibilityLabel={pending.length ? `Por pagar: ${pending.length} cargos. Ver detalle` : 'Todo pagado este mes'}
-          disabled={!pending.length}
-          scale={0.98}>
-          <Panel style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-          <Ionicons name={pending.length ? 'time-outline' : 'checkmark-done-outline'} size={22} color={colors.primary} />
-          <View style={{ flex: 1 }}>
-            <AppText variant="label">{pending.length ? 'Por pagar' : 'Todo pagado'}</AppText>
-            <AppText variant="caption" tone="muted">
-              {pending.length ? `${pending.length} ${pending.length === 1 ? 'cargo' : 'cargos'} este mes` : 'No te queda nada este mes'}
-            </AppText>
+        {pending.length ? (
+          <Tap
+            onPress={() => show({ title: 'Lo que falta pagar', subtitle: 'Pagos con fecha de aquí a fin de mes.', rows: pending })}
+            accessibilityLabel={`Por pagar: ${pending.length} cargos. Ver detalle`}
+            scale={0.98}>
+            <Panel style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+              <Ionicons name="time-outline" size={22} color={colors.primary} />
+              <View style={{ flex: 1 }}>
+                <AppText variant="label">Por pagar</AppText>
+                <AppText variant="caption" tone="muted">
+                  {`${pending.length} ${pending.length === 1 ? 'cargo' : 'cargos'} este mes`}
+                </AppText>
+              </View>
+              <AppText variant="label" tabular>
+                {fmt.compact(sum(pending))}
+              </AppText>
+              <Ionicons name="chevron-forward" size={16} color={colors.subtle} />
+            </Panel>
+          </Tap>
+        ) : (
+          <View accessible accessibilityLabel="Todo pagado este mes">
+            <Panel style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.incomeSoft, borderRadius: radius.card }}>
+              <Ionicons name="checkmark-done-circle" size={24} color={colors.income} />
+              <View style={{ flex: 1 }}>
+                <AppText variant="label" style={{ color: colors.income }}>
+                  Todo pagado
+                </AppText>
+                <AppText variant="caption" tone="muted">
+                  No te queda nada este mes
+                </AppText>
+              </View>
+            </Panel>
           </View>
-          {pending.length ? (
-            <AppText variant="label" tabular>
-              {fmt.compact(sum(pending))}
-            </AppText>
-          ) : null}
-          <Ionicons name="chevron-forward" size={16} color={colors.subtle} />
-          </Panel>
-        </Tap>
+        )}
       </Reveal>
     </>
   );

@@ -9,13 +9,16 @@ const API_PORT = 3001;
 /**
  * URL de la API Express.
  * - EXPO_PUBLIC_API_URL manda si está definida.
- * - En web usa el mismo host del navegador.
+ * - En web (desarrollo) usa el mismo origen; Metro hace de proxy hacia la API.
+ * - En web (build) usa el mismo host del navegador en el puerto de la API.
  * - En un teléfono usa la IP de la Mac que sirve Metro (hostUri).
  */
 function resolveApiBase() {
   const fromEnv = process.env.EXPO_PUBLIC_API_URL;
   if (fromEnv) return fromEnv.replace(/\/$/, '');
   if (Platform.OS === 'web' && typeof window !== 'undefined') {
+    // En desarrollo Metro reenvía /api a la API (ver metro.config.js): mismo origen, sin CORS.
+    if (__DEV__) return window.location.origin;
     return `${window.location.protocol}//${window.location.hostname}:${API_PORT}`;
   }
   const host = Constants.expoConfig?.hostUri?.split(':')[0];

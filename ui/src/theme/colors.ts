@@ -33,6 +33,8 @@ export type ColorTokens = {
   onEmber: string;
   /** Brasa para texto sobre fondo claro (la de relleno no alcanza contraste en letras). */
   emberText: string;
+  /** Brasa para íconos y texto sobre blanco (píldoras blancas): 4.6:1. */
+  emberOnLight: string;
   /** Arena: neutro cálido para chips e íconos. */
   sand: string;
   income: string;
@@ -74,16 +76,16 @@ export type ColorTokens = {
 const light: ColorTokens = {
   bg: '#16314A',
   depthTop: '#08131F',
-  depthBottom: '#5F7F98',
-  mist: '#2E4F6B',
-  surface: 'rgba(255,255,255,0.22)',
+  depthBottom: '#1B3449',
+  mist: '#163049',
+  surface: 'rgba(255,255,255,0.14)',
   surfaceAlt: 'rgba(255,255,255,0.10)',
   border: 'rgba(255,255,255,0.4)',
   caustic: 'rgba(255,255,255,0.9)',
   shadow: '#08131F',
   text: '#FFFFFF',
-  muted: 'rgba(255,255,255,0.88)',
-  subtle: 'rgba(255,255,255,0.78)',
+  muted: 'rgba(255,255,255,0.92)',
+  subtle: 'rgba(255,255,255,0.85)',
   primary: '#FFFFFF',
   primarySoft: 'rgba(255,255,255,0.18)',
   onPrimary: '#08131F',
@@ -94,17 +96,19 @@ const light: ColorTokens = {
   ember: '#F2762E',
   onEmber: '#FFFFFF',
   emberText: '#FFD9BF',
+  emberOnLight: '#C2541A',
   sand: 'rgba(255,255,255,0.4)',
-  // Entra y sale se leen sobre el vidrio: verde nítido y naranja firme, no un verde casi negro ni un durazno pálido.
-  income: '#128A52',
-  incomeSoft: 'rgba(18,138,82,0.20)',
-  expense: '#F2762E',
-  expenseSoft: 'rgba(242,118,46,0.20)',
-  debt: '#D4922A',
-  debtSoft: 'rgba(212,146,42,0.20)',
-  warning: '#FFE6A1',
-  warningSoft: 'rgba(255,230,161,0.18)',
-  glass: 'rgba(255,255,255,0.22)',
+  // Estados medidos sobre el vidrio en el punto más claro del fondo (WCAG): menta ≥ 4.7:1,
+  // coral y ámbar ≥ 4.2:1 (se usan en montos grandes y negritas, que piden 3:1). Verde = pagado/entra.
+  income: '#A6F7C9',
+  incomeSoft: 'rgba(166,247,201,0.18)',
+  expense: '#FFD0BA',
+  expenseSoft: 'rgba(255,208,186,0.18)',
+  debt: '#FFD98F',
+  debtSoft: 'rgba(255,217,143,0.18)',
+  warning: '#FFEBB5',
+  warningSoft: 'rgba(255,235,181,0.16)',
+  glass: 'rgba(255,255,255,0.14)',
   glassBorder: 'rgba(255,255,255,0.55)',
   blurTint: 'dark',
   hairline: 'rgba(255,255,255,0.22)',
@@ -113,7 +117,7 @@ const light: ColorTokens = {
   tintBorder: 'rgba(255,255,255,0.4)',
   onTint: '#FFFFFF',
   sheet: 'rgba(8,19,31,0.94)',
-  glow: 'rgba(169,189,201,0.45)',
+  glow: 'rgba(169,189,201,0.12)',
   brand: '#16314A',
   dock: '#08131F',
   scrim: 'rgba(8,19,31,0.55)',
