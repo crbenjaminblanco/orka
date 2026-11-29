@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import type { ReactNode } from 'react';
+import { Children, createContext, useContext, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
@@ -8,10 +8,13 @@ import type { IconName } from '@/lib/categories';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { fontFamily, radius, space } from '@/theme/tokens';
 import { AppText } from '@/ui/Text';
+import { useSite } from '@/ui/useWide';
 import { Frost } from './Surfaces';
 import { Tap } from './Tap';
 
 const TILE_W = 164;
+/** En el sitio los mosaicos se reparten el ancho de la fila. */
+const Fill = createContext(false);
 const TILE_H = 156;
 const RING = 58;
 
@@ -20,6 +23,20 @@ const RING = 58;
  * que se asoma por el borde derecho (invita a deslizar).
  */
 export function ActivityStrip({ children }: { children: ReactNode }) {
+  const site = useSite();
+  // En la computadora caben todos: una fila de mosaicos, sin deslizar.
+  if (site)
+    return (
+      <Fill.Provider value>
+        <View style={{ flexDirection: 'row', gap: space.lg }}>
+          {Children.toArray(children).map((child, i) => (
+            <View key={i} style={{ flex: 1, minWidth: 0 }}>
+              {child}
+            </View>
+          ))}
+        </View>
+      </Fill.Provider>
+    );
   return (
     <ScrollView
       horizontal
@@ -58,9 +75,10 @@ export function ActivityTile({
   accessibilityLabel: string;
 }) {
   const { colors } = useAppTheme();
+  const fill = useContext(Fill);
   return (
     <Tap onPress={onPress} accessibilityLabel={accessibilityLabel} scale={0.97}>
-      <View style={{ width: TILE_W, height: TILE_H, borderRadius: radius.card }}>
+      <View style={{ width: fill ? '100%' : TILE_W, height: TILE_H, borderRadius: radius.card }}>
         <Frost radius={radius.card} />
         <View style={{ flex: 1, padding: space.md + 2, justifyContent: 'space-between' }}>
           <View style={{ gap: 2 }}>

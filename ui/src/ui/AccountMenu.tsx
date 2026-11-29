@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Modal, Platform, Pressable, TextInput, View } from 'react-native';
+import { Alert, Modal, Platform, Pressable, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useMe } from '@/api/hooks';
@@ -15,6 +15,7 @@ import { useAppTheme } from '@/theme/ThemeProvider';
 import { fontFamily, layout, radius, space } from '@/theme/tokens';
 import { AppText } from '@/ui/Text';
 import { LanguageMenu, languageName } from '@/ui/LanguageMenu';
+import { useSite } from '@/ui/useWide';
 
 /** Contraseña de Cognito: 10+, mayúscula, minúscula y número. */
 function strong(password: string) {
@@ -48,6 +49,10 @@ function AccountSheet({ open, name, onClose }: { open: boolean; name: string; on
   const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
   const { t, locale } = useI18n();
+  // En la computadora: menú desplegable bajo tu avatar, alineado al borde del contenido.
+  const site = useSite();
+  const { width: screenWidth } = useWindowDimensions();
+  const dropRight = (screenWidth - Math.min(screenWidth, layout.siteMax)) / 2 + space.xxl;
   const auth = useAuth();
   const photo = useAvatarPhoto();
   const [changing, setChanging] = useState(false);
@@ -108,23 +113,26 @@ function AccountSheet({ open, name, onClose }: { open: boolean; name: string; on
 
   return (
     <Modal transparent visible={open} animationType="fade" onRequestClose={close}>
-      <View style={{ flex: 1, justifyContent: 'flex-end' }}>
-        <Pressable onPress={close} accessibilityRole="button" accessibilityLabel={t('account.close')} style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: colors.scrim }} />
-        <View style={{ alignItems: 'center' }}>
+      <View style={{ flex: 1, justifyContent: site ? 'flex-start' : 'flex-end' }}>
+        <Pressable onPress={close} accessibilityRole="button" accessibilityLabel={t('account.close')} style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: site ? 'transparent' : colors.scrim, cursor: 'default' } as object} />
+        <View style={site ? { position: 'absolute', top: layout.topBar + space.sm, right: dropRight } : { alignItems: 'center' }}>
         <View
           accessibilityViewIsModal
           style={{
-            width: '100%',
+            width: site ? 360 : '100%',
             maxWidth: layout.appMax,
             maxHeight: '100%',
             backgroundColor: colors.sheet,
-            borderTopLeftRadius: radius.sheet,
-            borderTopRightRadius: radius.sheet,
+            borderTopLeftRadius: site ? 16 : radius.sheet,
+            borderTopRightRadius: site ? 16 : radius.sheet,
+            borderBottomLeftRadius: site ? 16 : 0,
+            borderBottomRightRadius: site ? 16 : 0,
             borderWidth: 0.5,
             borderColor: colors.hairline,
-            paddingBottom: insets.bottom + space.md,
+            paddingBottom: site ? space.sm : insets.bottom + space.md,
+            ...(site ? { boxShadow: '0 20px 50px -12px rgba(4,12,20,0.7)' } : null),
           }}>
-          <View style={{ alignSelf: 'center', width: 38, height: 4, borderRadius: 2, backgroundColor: colors.border, marginTop: 10 }} />
+          {site ? null : <View style={{ alignSelf: 'center', width: 38, height: 4, borderRadius: 2, backgroundColor: colors.border, marginTop: 10 }} />}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingTop: space.md }}>
             <View style={{ flex: 1, gap: 2 }}>
               <AppText variant="heading" accessibilityRole="header" numberOfLines={1}>

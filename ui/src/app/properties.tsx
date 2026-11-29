@@ -23,6 +23,7 @@ import { PeriodGate } from '@/ui/PeriodGate';
 import { Screen } from '@/ui/Screen';
 import { Empty } from '@/ui/StateView';
 import { AppText } from '@/ui/Text';
+import { Full, Grid } from '@/kit/Grid';
 
 export default function Properties() {
   const { t } = useI18n();
@@ -52,8 +53,10 @@ function Body({ data }: { data: PeriodResponse }) {
   }
 
   return (
-    <>
-      <AddProperty />
+    <Grid>
+      <Full>
+        <AddProperty />
+      </Full>
       <Reveal index={0}>
         <Glass>
           <AppText variant="small" tone="muted">
@@ -70,7 +73,7 @@ function Body({ data }: { data: PeriodResponse }) {
           <PropertyCard p={p} rate={data.fx?.venta} topRate={topRate} />
         </Reveal>
       ))}
-    </>
+    </Grid>
   );
 }
 

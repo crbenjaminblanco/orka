@@ -27,6 +27,8 @@ import { AskPrompt } from '@/ui/AskPrompt';
 import { PeriodGate } from '@/ui/PeriodGate';
 import { Screen } from '@/ui/Screen';
 import { AppText, Em } from '@/ui/Text';
+import { Full, Grid } from '@/kit/Grid';
+import { useSite } from '@/ui/useWide';
 
 /** "28 de noviembre": la fecha de hoy, como en la referencia. */
 function todayLabel() {
@@ -36,6 +38,7 @@ function todayLabel() {
 export default function Home() {
   const { colors } = useAppTheme();
   const { t } = useI18n();
+  const site = useSite();
   const { month } = useMonth();
   const query = usePeriod(month);
   const me = useMe();
@@ -52,7 +55,7 @@ export default function Home() {
           {name ? '\n' : ''}
           {name ? <Em>{name}</Em> : null}
         </AppText>
-        <AccountButton size={64} />
+        {site ? null : <AccountButton size={64} />}
       </View>
       <View style={{ gap: space.md }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -83,8 +86,37 @@ export default function Home() {
     </View>
   );
 
+  // En la computadora: saludo y mes en una línea, el consejo como franja. La pregunta vive en el panel de Orka IA.
+  const siteHeader = (
+    <View style={{ gap: space.xl }}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.lg }}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <AppText variant="small" style={{ color: 'rgba(255,255,255,0.75)' }}>
+            {t('panel.today', { date: todayLabel() })}
+          </AppText>
+          <AppText accessibilityRole="header" style={{ fontFamily: fontFamily.light, fontSize: 32, lineHeight: 40, letterSpacing: -0.8, color: 'rgba(255,255,255,0.92)' }}>
+            {t('panel.hello')}
+            {name ? ', ' : ''}
+            {name ? <Em>{name}</Em> : null}
+          </AppText>
+        </View>
+        <MonthPill compact />
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg, paddingVertical: space.md, paddingHorizontal: space.lg, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' }}>
+        <Ionicons name="bulb-outline" size={20} color={colors.ember} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <AppText variant="caption" style={{ color: 'rgba(255,255,255,0.7)' }}>
+            {t('panel.advice')}
+          </AppText>
+          <AdviceLine insight={advice} text={t('insight.none')} compact />
+        </View>
+        <SeeMore label={t('panel.moreAdvice')} onPress={() => router.navigate('/assistant?consejos=1')} />
+      </View>
+    </View>
+  );
+
   return (
-    <Screen header={header} refreshing={query.refreshing} onRefresh={query.refetch}>
+    <Screen header={site ? siteHeader : header} refreshing={query.refreshing} onRefresh={query.refetch}>
       <PeriodGate query={query}>{(data) => <Body data={data} />}</PeriodGate>
     </Screen>
   );
@@ -108,8 +140,9 @@ function Body({ data }: { data: PeriodResponse }) {
   const small = smallSpending(data);
 
   return (
-    <>
+    <Grid max={2}>
       {/* 1. Tu actividad, lo primero: carrusel de mosaicos con anillo de avance. */}
+      <Full>
       <Reveal index={2}>
         <View style={{ gap: space.md }}>
           <SectionTitle title={t('panel.activity')} action={<SeeMore label={t('panel.seeMore')} onPress={() => router.navigate('/analysis')} />} />
@@ -156,6 +189,7 @@ function Body({ data }: { data: PeriodResponse }) {
           </ActivityStrip>
         </View>
       </Reveal>
+      </Full>
 
       {/* 2. Entra contra sale, y lo que te queda. */}
       <Reveal index={0}>
@@ -268,7 +302,7 @@ function Body({ data }: { data: PeriodResponse }) {
           </View>
         )}
       </Reveal>
-    </>
+    </Grid>
   );
 }
 
@@ -287,12 +321,12 @@ function SeeMore({ label, onPress }: { label: string; onPress: () => void }) {
  * El consejo del día no es una tarjeta: es una frase, entre comillas, dicha por el asesor.
  * El detalle y el resto viven en Orka IA.
  */
-function AdviceLine({ insight, text }: { insight?: Insight; text?: string }) {
+function AdviceLine({ insight, text, compact }: { insight?: Insight; text?: string; compact?: boolean }) {
   const line = insight?.advice ?? text ?? '';
   const go = insight ? () => router.navigate(insight.action ? insight.action.href : '/assistant') : () => router.navigate('/assistant');
   return (
     <Tap onPress={go} accessibilityLabel={line} scale={0.99}>
-      <AppText style={{ fontFamily: fontFamily.light, fontSize: 20, lineHeight: 28, letterSpacing: -0.3, color: '#FFFFFF' }}>{`“${line}”`}</AppText>
+      <AppText style={{ fontFamily: fontFamily.light, fontSize: compact ? 17 : 20, lineHeight: compact ? 24 : 28, letterSpacing: -0.3, color: '#FFFFFF' }}>{`“${line}”`}</AppText>
     </Tap>
   );
 }

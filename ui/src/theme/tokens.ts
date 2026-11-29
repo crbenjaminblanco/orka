@@ -52,9 +52,16 @@ export const dockClearance = dock.height + space.xl;
 export const layout = {
   /** Ancho de lectura: en pantallas grandes la app se compone como app, centrada. */
   appMax: 560,
-  /** Desde este ancho, Inicio y Análisis se arman en dos columnas. */
-  wideFrom: 960,
-  wideMax: 1080,
+  /** En el navegador, desde este ancho Orka se ve como sitio web: barra arriba, contenido a lo ancho. */
+  siteFrom: 1024,
+  /** Tope del contenido en modo sitio. */
+  siteMax: 1200,
+  /** Columna de pantallas secundarias (salario, detalle) en modo sitio. */
+  readMax: 720,
+  /** Barra superior del sitio. */
+  topBar: 64,
+  /** Ventana flotante del chat de Orka IA. */
+  iaPanel: 400,
 } as const;
 
 export const hitSize = 44;

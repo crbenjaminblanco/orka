@@ -25,6 +25,7 @@ import { PeriodGate } from '@/ui/PeriodGate';
 import { Screen } from '@/ui/Screen';
 import { Loading } from '@/ui/StateView';
 import { AppText, Em } from '@/ui/Text';
+import { Full, Grid } from '@/kit/Grid';
 
 type Lens = Exclude<ShareLens, 'kind'>;
 
@@ -76,7 +77,7 @@ function Body({ data, trend, months }: { data: PeriodResponse; trend?: PeriodRes
   const { expenses } = rowsOf(data);
 
   return (
-    <>
+    <Grid max={2}>
       <Reveal index={3}>
         <Panel>
           <SectionTitle title={<>Cómo se reparte tu <Em>salario</Em></>} />
@@ -157,6 +158,7 @@ function Body({ data, trend, months }: { data: PeriodResponse; trend?: PeriodRes
         </Panel>
       </Reveal>
 
+      <Full>
       <Reveal index={4}>
         <View style={{ gap: space.md }}>
           <SectionTitle title="En qué se va" />
@@ -175,6 +177,7 @@ function Body({ data, trend, months }: { data: PeriodResponse; trend?: PeriodRes
           </Panel>
         </View>
       </Reveal>
-    </>
+      </Full>
+    </Grid>
   );
 }

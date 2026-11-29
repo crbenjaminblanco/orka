@@ -1,7 +1,7 @@
 import { Poppins_300Light, Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold } from '@expo-google-fonts/poppins';
 import { Ionicons } from '@expo/vector-icons';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { router, Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -10,6 +10,10 @@ import { Platform, View } from 'react-native';
 import { MonthProvider } from '@/state/MonthProvider';
 import { AppThemeProvider, useAppTheme } from '@/theme/ThemeProvider';
 import { TabBar } from '@/kit/TabBar';
+import { IaPanel } from '@/kit/IaPanel';
+import { TopBar } from '@/kit/TopBar';
+import { IaPanelProvider, useIaPanel } from '@/state/IaPanel';
+import { useSite } from '@/ui/useWide';
 import { BreakdownProvider } from '@/state/Breakdown';
 import { PrivacyProvider } from '@/state/Privacy';
 import { I18nProvider, useI18n } from '@/i18n';
@@ -48,7 +52,9 @@ export default function RootLayout() {
       <MonthProvider>
         <PrivacyProvider>
           <BreakdownProvider>
-            <Shell />
+            <IaPanelProvider>
+              <Shell />
+            </IaPanelProvider>
           </BreakdownProvider>
         </PrivacyProvider>
       </MonthProvider>
@@ -63,6 +69,20 @@ function Shell() {
   const { colors, name } = useAppTheme();
   const auth = useAuth();
   const { locale, t } = useI18n();
+  const site = useSite();
+  const ia = useIaPanel();
+  const pathname = usePathname();
+  const signedIn = !AUTH_ENABLED || auth.status === 'signedIn';
+
+  // En el sitio, Orka IA vive en el panel lateral: la portada es Panel, con el panel abierto.
+  useEffect(() => {
+    if (!site || !signedIn) return;
+    if (pathname === '/' || pathname === '/assistant') {
+      router.replace('/panel');
+      ia.setOpen(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [site, signedIn, pathname]);
 
   useEffect(() => {
     if (Platform.OS !== 'web') return;
@@ -109,9 +129,7 @@ function Shell() {
     );
   }
 
-  return (
-    <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <StatusBar style={name === 'dark' ? 'light' : 'dark'} />
+  const stack = (
       <Stack
         screenOptions={{
           headerShown: false,
@@ -123,7 +141,18 @@ function Shell() {
         <Stack.Screen name="salary" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="more" options={{ animation: 'slide_from_right' }} />
       </Stack>
-      <TabBar />
+  );
+
+  // Un solo árbol para teléfono y sitio: al cruzar 1024 px no se pierde dónde estabas.
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <StatusBar style={site || name === 'dark' ? 'light' : 'dark'} />
+      {site ? <TopBar /> : null}
+      <View style={{ flex: 1 }}>
+        {stack}
+        {site ? <IaPanel /> : null}
+      </View>
+      {site ? null : <TabBar />}
     </View>
   );
 }

@@ -9,7 +9,7 @@ import { OnBg, useAppTheme } from '@/theme/ThemeProvider';
 import { dockClearance, hitSize, layout, space } from '@/theme/tokens';
 import { AccountButton } from './AccountMenu';
 import { AppText } from './Text';
-import { useWide } from './useWide';
+import { useSite } from './useWide';
 
 type Props = {
   title?: string;
@@ -22,20 +22,20 @@ type Props = {
   refreshing?: boolean;
   onRefresh?: () => void;
   scroll?: boolean;
-  /** La pantalla sabe usar dos columnas en pantallas anchas. */
-  wide?: boolean;
 };
 
-export function Screen({ title, subtitle, back, right, header, children, refreshing, onRefresh, scroll = true, wide }: Props) {
+export function Screen({ title, subtitle, back, right, header, children, refreshing, onRefresh, scroll = true }: Props) {
   const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
-  const isWide = useWide();
-  const maxWidth = wide && isWide ? layout.wideMax : layout.appMax;
+  // En el sitio (computadora) el contenido usa el ancho; las secundarias, una columna de lectura.
+  const site = useSite();
+  const maxWidth = site ? (back ? layout.readMax : layout.siteMax) : layout.appMax;
 
-  const account = title || back ? <AccountButton /> : null;
+  // En el sitio la cuenta ya está en la barra de arriba.
+  const account = !site && (title || back) ? <AccountButton /> : null;
 
   const head = (
-    <View style={{ paddingTop: insets.top + space.md, gap: space.lg }}>
+    <View style={{ paddingTop: site ? space.xl : insets.top + space.md, gap: space.lg }}>
       {title || back || right || account ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: hitSize }}>
           {back && (
@@ -84,9 +84,10 @@ export function Screen({ title, subtitle, back, right, header, children, refresh
         width: '100%',
         maxWidth,
         alignSelf: 'center',
-        paddingHorizontal: space.lg,
+        paddingHorizontal: site ? space.xxl : space.lg,
         gap: space.lg,
-        paddingBottom: back ? insets.bottom + space.xl : dockClearance + insets.bottom,
+        // En el sitio no hay cápsula abajo que esquivar.
+        paddingBottom: site ? space.xxl + space.lg : back ? insets.bottom + space.xl : dockClearance + insets.bottom,
       }}>
       {/* El encabezado va directo sobre el fondo teal: en blanco. El contenido usa tarjetas de vidrio. */}
       <OnBg>{head}</OnBg>

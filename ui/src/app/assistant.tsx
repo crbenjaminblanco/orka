@@ -93,12 +93,18 @@ function NavButton({ icon, label, onPress }: { icon: React.ComponentProps<typeof
   );
 }
 
-/** Orka IA: un asesor que habla de tus números. Consejos filtrables arriba, chat abajo. */
-export default function Assistant() {
+/**
+ * Orka IA: un asesor que habla de tus números. Consejos filtrables arriba, chat abajo.
+ * `embedded`: va dentro del panel lateral del sitio, sin pestañas ni cuenta (ya están en la barra de arriba).
+ */
+export default function Assistant({ embedded = false, height }: { embedded?: boolean; /** Alto de la ventana del chat en el sitio. */ height?: number } = {}) {
   const { colors } = useAppTheme();
   const { t } = useI18n();
-  const insets = useSafeAreaInsets();
-  const { height: windowHeight } = useWindowDimensions();
+  const safe = useSafeAreaInsets();
+  const insets = embedded ? { top: 0, bottom: 0, left: 0, right: 0 } : safe;
+  const { height: screenHeight } = useWindowDimensions();
+  // En la ventana flotante del sitio, la altura útil es la de esa ventana.
+  const windowHeight = embedded && height ? height : screenHeight;
   const reduced = useReducedMotion();
   const { month } = useMonth();
   const period = usePeriod(month);
@@ -197,7 +203,7 @@ export default function Assistant() {
 
   // Borde superior de la barra de pestañas (flota a space.sm del borde seguro): el campo va 12 pt
   // por encima, así nunca la toca.
-  const bottom = insets.bottom + space.sm + BAR_HEIGHT + 12;
+  const bottom = embedded ? space.lg : insets.bottom + space.sm + BAR_HEIGHT + 12;
 
   const askBar = (
     <View
@@ -250,7 +256,7 @@ export default function Assistant() {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       {/* El mismo cielo teal que el resto de la app. */}
       <Backdrop />
-      {!(chatOpen || turns.length > 0) ? (
+      {!embedded && !(chatOpen || turns.length > 0) ? (
         <View pointerEvents="box-none" style={{ position: 'absolute', top: insets.top + space.md, left: 0, right: 0, zIndex: 5, alignItems: 'center' }}>
           <View pointerEvents="box-none" style={{ width: '100%', maxWidth: layout.appMax, paddingHorizontal: space.lg, flexDirection: 'row', justifyContent: 'flex-end' }}>
             <AccountButton />
@@ -302,23 +308,23 @@ export default function Assistant() {
                       } else setChatOpen(true);
                     }}
                   />
-                  <AccountButton />
+                  {embedded ? null : <AccountButton />}
                 </View>
-              ) : (
+              ) : embedded ? null : (
                 <AccountButton />
               )}
             </View>
             ) : null}
 
             {!chatOpen && !tipsOpen && (
-              <View style={{ height: Math.max(560, windowHeight - insets.top - space.md - bottom - 36), justifyContent: 'center' }}>
+              <View style={{ height: embedded ? windowHeight - space.md - bottom - (enabled ? 56 + 28 : 24) - 4 : Math.max(560, windowHeight - insets.top - space.md - bottom - 36), justifyContent: 'center' }}>
                 <View pointerEvents="none" style={{ alignItems: 'center', marginBottom: 20 }}>
                   <Drift>
-                    <AiOrb size={176} />
+                    <AiOrb size={embedded ? 120 : 176} />
                   </Drift>
                 </View>
                 <View style={{ alignItems: 'center', gap: 12, paddingBottom: 4 }}>
-                  <AppText style={{ fontFamily: fontFamily.light, fontSize: 34, lineHeight: 40, letterSpacing: -0.8, textAlign: 'center', color: 'rgba(255,255,255,0.96)' }}>
+                  <AppText style={{ fontFamily: fontFamily.light, fontSize: embedded ? 26 : 34, lineHeight: embedded ? 32 : 40, letterSpacing: -0.8, textAlign: 'center', color: 'rgba(255,255,255,0.96)' }}>
                     {t('assistant.helpA')}<Em>{t('assistant.helpEm')}</Em>{t('assistant.helpB')}{name ? ',' : '?'}
                     {name ? (
                       <>
@@ -353,7 +359,7 @@ export default function Assistant() {
                       </AppText>
                     </View>
                   </Tap>
-                  {enabled ? <View style={{ alignSelf: 'stretch', marginTop: 16 }}>{askBar}</View> : null}
+                  {enabled && !embedded ? <View style={{ alignSelf: 'stretch', marginTop: 16 }}>{askBar}</View> : null}
                 </View>
               </View>
             )}
@@ -467,7 +473,8 @@ export default function Assistant() {
       ) : null}
 
       {/* En el inicio va pegado a «Ver consejos». Al chatear o leer consejos, flota sobre la barra. */}
-      {enabled && (chatOpen || tipsOpen) ? (
+      {/* En la ventana del sitio el campo vive siempre abajo, como en un chat. */}
+      {enabled && (embedded || chatOpen || tipsOpen) ? (
       <View style={{ position: 'absolute', left: 0, right: 0, bottom, paddingHorizontal: space.lg, alignItems: 'center' }}>
         <View style={{ width: '100%', maxWidth: layout.appMax - space.lg * 2 }}>{askBar}</View>
       </View>

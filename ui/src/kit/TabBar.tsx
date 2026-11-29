@@ -18,18 +18,21 @@ import { AppText } from '@/ui/Text';
 import { AppIcon } from './Icon';
 import { Tap } from './Tap';
 
-type Item = { href: Href; path: string; label: MessageKey; icon: IconName; active: IconName; sf: SFSymbol; sfActive: SFSymbol };
+export type TabItem = { href: Href; path: string; label: MessageKey; icon: IconName; active: IconName; sf: SFSymbol; sfActive: SFSymbol };
 
-const LEFT: Item[] = [
+const LEFT: TabItem[] = [
   { href: '/panel', path: '/panel', label: 'tabs.panel', icon: 'grid-outline', active: 'grid', sf: 'square.grid.2x2', sfActive: 'square.grid.2x2.fill' },
   { href: '/accounts', path: '/accounts', label: 'tabs.accounts', icon: 'card-outline', active: 'card', sf: 'creditcard', sfActive: 'creditcard.fill' },
 ];
-const RIGHT: Item[] = [
+const RIGHT: TabItem[] = [
   { href: '/analysis', path: '/analysis', label: 'tabs.analysis', icon: 'stats-chart-outline', active: 'stats-chart', sf: 'chart.bar', sfActive: 'chart.bar.fill' },
   { href: '/properties', path: '/properties', label: 'tabs.invest', icon: 'business-outline', active: 'business', sf: 'building.2', sfActive: 'building.2.fill' },
 ];
 const AI_PATH = '/';
 const AI_ALIASES = new Set(['/', '/assistant']);
+
+/** Las cuatro secciones, en orden: el sitio las muestra como enlaces en la barra de arriba. */
+export const SECTIONS: TabItem[] = [...LEFT, ...RIGHT];
 
 export const TAB_PATHS = new Set([...LEFT, ...RIGHT].map((t) => t.path).concat([...AI_ALIASES]));
 
@@ -58,7 +61,7 @@ export function TabBar() {
   const aiActive = AI_ALIASES.has(pathname);
   const spring = reduced ? { type: 'timing', duration: 0 } : { type: 'spring', damping: 22, stiffness: 260, mass: 0.7 };
 
-  const tab = (item: Item) => {
+  const tab = (item: TabItem) => {
     const active = pathname === item.path;
     const color = active ? colors.onPrimary : 'rgba(255,255,255,0.7)';
     return (

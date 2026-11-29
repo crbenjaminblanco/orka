@@ -1,8 +1,12 @@
-import { useWindowDimensions } from 'react-native';
+import { Platform, useWindowDimensions } from 'react-native';
 
 import { layout } from '@/theme/tokens';
 
-/** Pantalla ancha (escritorio o tableta horizontal): hay espacio para dos columnas. */
-export function useWide() {
-  return useWindowDimensions().width >= layout.wideFrom;
+/**
+ * Modo sitio: navegador de computadora (desde 1024 px). Ahí Orka se ve como sitio web.
+ * En el teléfono, sea navegador o app, y en iPad nativo, sigue siendo la app.
+ */
+export function useSite() {
+  const { width } = useWindowDimensions();
+  return Platform.OS === 'web' && width >= layout.siteFrom;
 }

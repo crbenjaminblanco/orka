@@ -181,24 +181,29 @@ export function SignInScreen() {
             </View>
           ) : null}
 
+          {/* El botón aparece cuando el formulario es válido; mientras, guarda su lugar para que nada salte. */}
           <Pressable
             onPress={submit}
             disabled={!ready || busy}
+            pointerEvents={ready ? 'auto' : 'none'}
+            accessibilityElementsHidden={!ready}
+            importantForAccessibility={ready ? 'auto' : 'no-hide-descendants'}
             accessibilityRole="button"
             accessibilityLabel={t(copy.cta)}
             accessibilityState={{ disabled: !ready || busy }}
+            {...(Platform.OS === 'web' && !ready ? ({ 'aria-hidden': true, tabIndex: -1 } as object) : null)}
             style={({ pressed }) => ({
               alignSelf: 'stretch',
               height: 52,
               borderRadius: 22,
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor: 'rgba(255,255,255,0.14)',
-              borderWidth: 1,
-              borderColor: 'rgba(255,255,255,0.35)',
-              opacity: busy ? 0.7 : pressed && ready ? 0.82 : 1,
+              backgroundColor: '#FFFFFF',
+              opacity: !ready ? 0 : busy ? 0.7 : pressed ? 0.85 : 1,
+              transform: [{ translateY: ready ? 0 : 6 }],
+              ...(Platform.OS === 'web' ? ({ transitionProperty: 'opacity, transform', transitionDuration: '180ms', cursor: 'pointer' } as object) : null),
             })}>
-            <AppText style={{ fontFamily: fontFamily.semibold, fontSize: 17, color: ready ? '#FFFFFF' : 'rgba(255,255,255,0.45)' }}>
+            <AppText style={{ fontFamily: fontFamily.semibold, fontSize: 17, color: '#16314A' }}>
               {busy ? t('auth.wait') : t(copy.cta)}
             </AppText>
           </Pressable>
