@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 import { useI18n } from '@/i18n';
 import { fontFamily, layout, space } from '@/theme/tokens';
 import { AccountButton } from '@/ui/AccountMenu';
-import { WhaleO } from '@/ui/Brand';
+import { DroneMark } from '@/ui/Brand';
 import { AppText } from '@/ui/Text';
 
 import { SECTIONS } from './TabBar';
@@ -64,7 +64,7 @@ export function TopBar() {
           accessibilityRole="link"
           accessibilityLabel="Orka"
           style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginRight: space.xxl, cursor: 'pointer' } as object}>
-          <WhaleO size={26} />
+          <DroneMark size={32} />
           <AppText style={{ fontFamily: fontFamily.bold, fontSize: 20, letterSpacing: -0.6, color: WHITE }}>orka</AppText>
         </Pressable>
 

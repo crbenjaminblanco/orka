@@ -7,7 +7,7 @@ import Assistant from '@/app/assistant';
 import { useI18n } from '@/i18n';
 import { useIaPanel } from '@/state/IaPanel';
 import { fontFamily, layout, space } from '@/theme/tokens';
-import { WhaleO } from '@/ui/Brand';
+import { DroneMark } from '@/ui/Brand';
 import { AppText } from '@/ui/Text';
 
 const WHITE = '#FFFFFF';
@@ -113,7 +113,7 @@ export function IaPanel() {
           } as object;
         }}>
         <LinearGradient colors={['#34353A', '#16171A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
-        {open ? <Ionicons name="close" size={26} color={WHITE} /> : <WhaleO size={32} />}
+        {open ? <Ionicons name="close" size={26} color={WHITE} /> : <DroneMark size={38} />}
       </Pressable>
     </>
   );
