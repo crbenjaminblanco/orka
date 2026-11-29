@@ -84,9 +84,12 @@ function BreakdownSheet({ req, onClose }: { req: BreakdownRequest; onClose: () =
           style={{
             width: '100%',
             maxWidth: layout.appMax,
-            backgroundColor: colors.bg,
+            backgroundColor: colors.sheet,
             borderTopLeftRadius: radius.sheet,
             borderTopRightRadius: radius.sheet,
+            borderWidth: 0.5,
+            borderColor: colors.hairline,
+            overflow: 'hidden',
             paddingBottom: insets.bottom + space.md,
             maxHeight: height * 0.86,
           }}>
@@ -120,7 +123,7 @@ function BreakdownSheet({ req, onClose }: { req: BreakdownRequest; onClose: () =
               <Chips<GroupBy> options={options.map((o) => ({ value: o, label: LABEL[o] }))} value={group} onChange={setGroup} />
             )}
 
-            <View style={{ backgroundColor: colors.surface, borderRadius: radius.card, paddingHorizontal: space.lg, paddingVertical: space.xs }}>
+            <View style={{ backgroundColor: colors.glass, borderRadius: radius.card, borderWidth: 0.5, borderColor: colors.hairline, paddingHorizontal: space.lg, paddingVertical: space.xs }}>
               <ShareList key={group} rows={req.rows} lens={group as ShareLens} measure={req.measure} />
             </View>
           </ScrollView>

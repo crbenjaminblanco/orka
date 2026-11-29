@@ -73,7 +73,7 @@ function Detail({ row, data }: { row: Row; data: PeriodResponse }) {
   return (
     <>
       <Reveal index={0}>
-        <Glass>
+        <Glass tone="paper">
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
             <Avatar icon={meta.icon} size={52} />
             <View style={{ flex: 1 }}>

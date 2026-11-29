@@ -44,26 +44,28 @@ export function Amount({ amount, currency = 'CRC', size = 'lg', color, softColor
   const value = Math.abs(amount);
   const sign = amount < 0 ? '−' : signed && amount > 0 ? '+' : '';
   const units = Math.trunc(value);
-  const cents = currency === 'USD' ? `,${String(Math.round((value - units) * 100)).padStart(2, '0')}` : ',00';
+  // Colones sin céntimos (como en las apps de banca en iOS); dólares con sus dos decimales.
+  const cents = currency === 'USD' ? `,${String(Math.round((value - units) * 100)).padStart(2, '0')}` : '';
   const tint = color ?? colors.text;
   const soft = softColor ?? colors.subtle;
   const symbol = currency === 'USD' ? '$' : '₡';
 
   return (
     <View
-      style={[{ flexDirection: 'row', alignItems: 'baseline' }, style]}
+      style={[{ flexDirection: 'row', alignItems: 'center' }, style]}
       accessible
       accessibilityLabel={hidden ? 'Monto oculto' : `${sign === '−' ? 'menos ' : ''}${formatMoney(value, currency)}`}>
-      <AppText style={{ fontFamily: fontFamily.medium, fontSize: s.soft, color: soft, marginRight: 4 }}>
+      {/* Símbolo centrado con los números (no pegado abajo). */}
+      <AppText style={{ fontFamily: fontFamily.semibold, fontSize: s.soft, color: soft, marginRight: 4 }}>
         {sign}
         {symbol}
       </AppText>
       <AppText style={{ fontFamily: fontFamily.semibold, fontSize: s.number, letterSpacing: s.spacing, color: tint, fontVariant: ['tabular-nums'] }}>
         {hidden ? HIDDEN : whole.format(units)}
       </AppText>
-      {!hidden && (
+      {!hidden && cents ? (
         <AppText style={{ fontFamily: fontFamily.medium, fontSize: s.soft, color: soft, fontVariant: ['tabular-nums'] }}>{cents}</AppText>
-      )}
+      ) : null}
     </View>
   );
 }

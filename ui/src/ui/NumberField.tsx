@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { TextInput, View } from 'react-native';
 
 import { useAppTheme } from '@/theme/ThemeProvider';
-import { fontFamily, radius, space } from '@/theme/tokens';
+import { fontFamily, radius, space, systemFont } from '@/theme/tokens';
 import { AppText } from './Text';
 
 type Props = {
@@ -83,7 +83,7 @@ export function NumberField({ label, value, onChange, kind, hint }: Props) {
             minWidth: 0,
             height: '100%',
             color: colors.text,
-            fontFamily: fontFamily.semibold,
+            ...systemFont(fontFamily.semibold),
             fontSize: 16,
             fontVariant: ['tabular-nums'],
             outlineStyle: 'none' as never,

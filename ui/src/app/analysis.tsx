@@ -6,7 +6,7 @@ import { usePeriod, useTrend } from '@/api/hooks';
 import type { PeriodResponse } from '@/api/types';
 import { Amount, useFmt } from '@/kit/Amount';
 import { Chips, Delta } from '@/kit/Buttons';
-import { BarChart, LineChart, StackBar } from '@/kit/Charts';
+import { BarChart, Donut, LineChart } from '@/kit/Charts';
 import { MonthPill } from '@/kit/Items';
 import { Reveal } from '@/kit/Reveal';
 import { Stat } from '@/kit/Stat';
@@ -19,11 +19,11 @@ import { formatPercent } from '@/lib/format';
 import { useBreakdown } from '@/state/Breakdown';
 import { useMonth } from '@/state/MonthProvider';
 import { useAppTheme } from '@/theme/ThemeProvider';
-import { space } from '@/theme/tokens';
+import { fontFamily, space } from '@/theme/tokens';
 import { PeriodGate } from '@/ui/PeriodGate';
 import { Screen } from '@/ui/Screen';
 import { Loading } from '@/ui/StateView';
-import { AppText } from '@/ui/Text';
+import { AppText, Em } from '@/ui/Text';
 
 type Lens = Exclude<ShareLens, 'kind'>;
 
@@ -43,6 +43,7 @@ function Body({ data, trend, months }: { data: PeriodResponse; trend?: PeriodRes
   const fmt = useFmt();
   const show = useBreakdown();
   const [lens, setLens] = useState<Lens>('category');
+  const [focus, setFocus] = useState<string | null>(null);
   const all = rowsOf(data);
   const outRows = [...all.expenses, ...all.loans];
   const b = data.balanceCombinedCrc.breakdown;
@@ -56,18 +57,80 @@ function Body({ data, trend, months }: { data: PeriodResponse; trend?: PeriodRes
 
   const budget = personalBudget(data);
   const base = Math.max(budget.income, 1);
-  const parts = [
-    { key: 'needs', label: 'Necesidades', value: budget.needs, color: colors.text, goal: `meta ${RULE.needs}%`, rows: budget.expenses.filter((r) => r.prioridad !== 'want') },
-    { key: 'wants', label: 'Gustos', value: budget.wants, color: colors.warning, goal: `meta ${RULE.wants}%`, rows: budget.expenses.filter((r) => r.prioridad === 'want') },
-    { key: 'debt', label: 'Cuotas', value: budget.debt, color: colors.debt, goal: 'ideal menos de 20%', rows: budget.loans },
-    { key: 'prop', label: 'Propiedades', value: Math.max(0, -budget.propertyNet), color: colors.subtle, goal: 'lo que pones tú', rows: outRows.filter((r) => !!r.propiedad) },
-    { key: 'free', label: 'Libre', value: Math.max(0, budget.free), color: colors.income, goal: `meta ${RULE.save}%`, rows: [] as typeof outRows },
+  // Un solo color (blanco) para la dona: más intenso cuanto más pesa la parte. El nombre y el
+  // monto de cada una van en la lista.
+  const raw = [
+    { key: 'needs', label: 'Necesidades', value: budget.needs, color: '', goal: `meta ${RULE.needs}%`, rows: budget.expenses.filter((r) => r.prioridad !== 'want') },
+    { key: 'wants', label: 'Gustos', value: budget.wants, color: '', goal: `meta ${RULE.wants}%`, rows: budget.expenses.filter((r) => r.prioridad === 'want') },
+    { key: 'debt', label: 'Cuotas', value: budget.debt, color: '', goal: 'ideal menos de 20%', rows: budget.loans },
+    { key: 'prop', label: 'Propiedades', value: Math.max(0, -budget.propertyNet), color: '', goal: 'lo que pones tú', rows: outRows.filter((r) => !!r.propiedad) },
+    { key: 'free', label: 'Libre', value: Math.max(0, budget.free), color: '', goal: `meta ${RULE.save}%`, rows: [] as typeof outRows },
   ].filter((p) => p.value > 0);
+  const top = Math.max(1, ...raw.map((p) => p.value));
+  // De mayor a menor: la dona arranca arriba con la parte más grande y la lista sigue el mismo orden.
+  const parts = [...raw].sort((x, y) => y.value - x.value).map((p) => ({ ...p, color: `rgba(255,255,255,${(0.22 + 0.78 * (p.value / top)).toFixed(2)})` }));
+  const focusPart = parts.find((p) => p.key === focus);
 
   const { expenses } = rowsOf(data);
 
   return (
     <>
+      <Reveal index={3}>
+        <Panel>
+          <SectionTitle title={<>Cómo se reparte tu <Em>salario</Em></>} />
+          <Donut
+            parts={parts}
+            selected={focus}
+            center={
+              focusPart ? (
+                <>
+                  <AppText style={{ fontFamily: fontFamily.semibold, fontSize: 30, lineHeight: 36, letterSpacing: -0.6 }} tabular>
+                    {formatPercent((focusPart.value / base) * 100)}
+                  </AppText>
+                  <AppText variant="small" tone="muted" numberOfLines={1}>
+                    {focusPart.label}
+                  </AppText>
+                </>
+              ) : (
+                <>
+                  <AppText variant="caption" tone="muted">
+                    Tu salario
+                  </AppText>
+                  <AppText style={{ fontFamily: fontFamily.semibold, fontSize: 22, lineHeight: 28, letterSpacing: -0.4 }} tabular numberOfLines={1} adjustsFontSizeToFit>
+                    {fmt.compact(budget.income)}
+                  </AppText>
+                </>
+              )
+            }
+          />
+          {parts.map((p) => (
+            <Tap
+              key={p.key}
+              // Tocar una parte la resalta en la dona; un segundo toque abre sus pagos.
+              onPress={() => (focus === p.key && p.rows.length ? show({ title: p.label, subtitle: `${formatPercent((p.value / base) * 100)} de tu salario (${p.goal}).`, rows: p.rows }) : setFocus(focus === p.key ? null : p.key))}
+              accessibilityLabel={`${p.label}: ${formatPercent((p.value / base) * 100)}, ${fmt.compact(p.value)}`}
+              accessibilityState={{ selected: focus === p.key }}
+              scale={0.98}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 44, opacity: focus && focus !== p.key ? 0.55 : 1 }}>
+              <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: p.color }} />
+              <View style={{ flex: 1 }}>
+                <AppText variant="small">{p.label}</AppText>
+                <AppText variant="caption" tone="subtle">
+                  {p.goal}
+                </AppText>
+              </View>
+              <AppText variant="small" tone="muted" tabular>
+                {formatPercent((p.value / base) * 100)}
+              </AppText>
+              <AppText variant="label" tabular style={{ minWidth: 90, textAlign: 'right' }}>
+                {fmt.compact(p.value)}
+              </AppText>
+              <Ionicons name="chevron-forward" size={14} color={p.rows.length ? colors.subtle : 'transparent'} />
+            </Tap>
+          ))}
+        </Panel>
+      </Reveal>
+
       <Reveal index={0}>
         <Panel>
           <View style={{ gap: 4 }}>
@@ -92,38 +155,7 @@ function Body({ data, trend, months }: { data: PeriodResponse; trend?: PeriodRes
         </Panel>
       </Reveal>
 
-      <Reveal index={2}>
-        <Panel>
-          <SectionTitle title="Cómo se reparte tu salario" />
-          <StackBar parts={parts} />
-          {parts.map((p) => (
-            <Tap
-              key={p.key}
-              disabled={p.rows.length === 0}
-              onPress={() => show({ title: p.label, subtitle: `${formatPercent((p.value / base) * 100)} de tu salario (${p.goal}).`, rows: p.rows })}
-              accessibilityLabel={`${p.label}: ${fmt.compact(p.value)}. Ver distribución`}
-              scale={0.98}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, opacity: 1 }}>
-              <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: p.color }} />
-              <View style={{ flex: 1 }}>
-                <AppText variant="small">{p.label}</AppText>
-                <AppText variant="caption" tone="subtle">
-                  {p.goal}
-                </AppText>
-              </View>
-              <AppText variant="small" tone="muted" tabular>
-                {formatPercent((p.value / base) * 100)}
-              </AppText>
-              <AppText variant="label" tabular style={{ minWidth: 90, textAlign: 'right' }}>
-                {fmt.compact(p.value)}
-              </AppText>
-              <Ionicons name="chevron-forward" size={14} color={p.rows.length ? colors.subtle : 'transparent'} />
-            </Tap>
-          ))}
-        </Panel>
-      </Reveal>
-
-      <Reveal index={3}>
+      <Reveal index={4}>
         <View style={{ gap: space.md }}>
           <SectionTitle title="En qué se va" />
           <Chips<Lens>

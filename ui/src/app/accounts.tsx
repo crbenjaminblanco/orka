@@ -20,7 +20,7 @@ import { isSettled, rowsOf, startingNext, sum, type LoanRow, type Row } from '@/
 import { formatPercent, plural, toCrc } from '@/lib/format';
 import { useBreakdown } from '@/state/Breakdown';
 import { useMonth } from '@/state/MonthProvider';
-import { useAppTheme } from '@/theme/ThemeProvider';
+import { OnBg, useAppTheme } from '@/theme/ThemeProvider';
 import { layout, space } from '@/theme/tokens';
 import { PeriodGate } from '@/ui/PeriodGate';
 import { Screen } from '@/ui/Screen';
@@ -89,7 +89,7 @@ function Body({ data }: { data: PeriodResponse }) {
     starting: banks.flatMap((b) => b.starting),
     month: banks.reduce((t, b) => t + b.month, 0),
     paid: banks.reduce((t, b) => t + b.paid, 0),
-    debt: banks.reduce((t, b) => t + b.debt, 0),
+    debt: banks.reduce((t, b) => t + consumerDebt(b), 0),
   };
   const cards = [all, ...banks];
   const sel = cards[Math.min(index, cards.length - 1)];
@@ -106,6 +106,16 @@ function Body({ data }: { data: PeriodResponse }) {
   };
 
   if (!sel) return null;
+  // Saldo real de las tarjetas según el banco (incluye los cobros automáticos del corte).
+  const withBalance = accounts.filter((a) => a.saldo_actual);
+  const cardsTotal = withBalance.reduce((t, a) => t + (a.saldo_actual?.CRC ?? 0) + toCrc(a.saldo_actual?.USD ?? 0, 'USD', rate), 0);
+  const allBalance = withBalance.length
+    ? {
+        CRC: withBalance.reduce((t, a) => t + (a.saldo_actual?.CRC ?? 0), 0),
+        USD: withBalance.reduce((t, a) => t + (a.saldo_actual?.USD ?? 0), 0),
+        fecha: withBalance.map((a) => a.saldo_actual?.fecha ?? '').sort().pop() ?? '',
+      }
+    : undefined;
   const account = accounts.find((a) => a.nombre === sel.bank);
   const active = sel.loans.filter((l) => !done(l));
   const paidLoans = sel.loans.filter(done);
@@ -114,9 +124,26 @@ function Body({ data }: { data: PeriodResponse }) {
   return (
     <>
       <Reveal index={0}>
+        {/* Cifras directo sobre el fondo: en blanco para que se lean. */}
+        <OnBg>
         <View style={{ flexDirection: 'row', gap: space.lg, paddingHorizontal: 2 }}>
+          {withBalance.length > 0 && (
+            <Stat
+              label="En tarjetas"
+              style={{ flex: 1 }}
+              onPress={() =>
+                show({
+                  title: 'Lo que cobran tus tarjetas',
+                  subtitle: `Saldo según cada banco: ${withBalance.map((a) => `${bankLabel(a.nombre)} ${fmt.compact((a.saldo_actual?.CRC ?? 0) + toCrc(a.saldo_actual?.USD ?? 0, 'USD', rate))}`).join(', ')}. Ya incluye los cobros automáticos del corte; abajo, en qué se va este mes.`,
+                  rows: [...rows.expenses, ...rows.loans].filter((r) => withBalance.some((a) => a.nombre === bankOf(r.cuenta))),
+                  groups: ['account', 'kind', 'category'],
+                })
+              }>
+              <Amount amount={cardsTotal} size="md" />
+            </Stat>
+          )}
           <Stat
-            label="Deudas de consumo"
+            label="Financiamientos"
             style={{ flex: 1 }}
             onPress={() =>
               show({
@@ -129,13 +156,9 @@ function Body({ data }: { data: PeriodResponse }) {
             }>
             <Amount amount={consumer} size="md" color={colors.debt} />
           </Stat>
-          <Stat
-            label="Pagas este mes"
-            style={{ flex: 1 }}
-            onPress={() => show({ title: 'Lo que pagas este mes', rows: [...rows.expenses, ...rows.loans], groups: ['account', 'kind', 'category'] })}>
-            <Amount amount={sum([...rows.expenses, ...rows.loans])} size="md" />
-          </Stat>
+
         </View>
+        </OnBg>
       </Reveal>
 
       <Reveal index={1}>
@@ -162,6 +185,8 @@ function Body({ data }: { data: PeriodResponse }) {
                 schedule={a?.tipo === 'credito' && a.fecha_corte ? `${a.fecha_corte} y ${a.fecha_pago}` : undefined}
                 width={cardWidth}
                 selected={i === index}
+                card={a?.tarjeta}
+                balance={b.bank === ALL_BANKS ? allBalance : a?.saldo_actual}
               />
               </Tap>
             );
@@ -169,17 +194,19 @@ function Body({ data }: { data: PeriodResponse }) {
         </ScrollView>
         <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: space.md }}>
           {cards.map((b, i) => (
-            <View key={b.bank} style={{ width: i === index ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: i === index ? colors.text : colors.border }} />
+            <View key={b.bank} style={{ width: i === index ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: i === index ? '#FFFFFF' : 'rgba(255,255,255,0.4)' }} />
           ))}
         </View>
       </Reveal>
 
       <Reveal index={2}>
+        <OnBg>
         <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
           <QuickAction icon="receipt-outline" label="Gastos" badge={String(sel.rows.length)} />
           <QuickAction icon="card-outline" label="Préstamos" badge={String(active.length + sel.starting.length)} />
           <QuickAction icon="analytics-outline" label="Análisis" onPress={() => router.navigate('/analysis')} />
         </View>
+        </OnBg>
       </Reveal>
 
       <Reveal index={3}>
@@ -192,7 +219,7 @@ function Body({ data }: { data: PeriodResponse }) {
           <View style={{ flex: 1, gap: 4 }}>
             <AppText variant="label">{isAll ? 'Todas tus cuentas' : account ? typeLabel(account) : bankLabel(sel.bank)}</AppText>
             <AppText variant="small" tone="muted">
-              Pagado {fmt.compact(sel.paid)} de {fmt.compact(sel.month)} este mes.
+              {fmt.compact(sel.paid)} de {fmt.compact(sel.month)}
             </AppText>
             {sel.month - sel.paid > 0 ? (
               <AppText variant="small" style={{ color: colors.text }}>
@@ -219,7 +246,7 @@ function Body({ data }: { data: PeriodResponse }) {
             <View key={g.bank}>
               {isAll && <BankLabelRow bank={g.bank} total={g.total} />}
               {g.items.map(({ l, first }, i) => (
-                <View key={`${first}-${l.index}`} style={{ borderTopWidth: i === 0 ? 0 : 1, borderTopColor: colors.border }}>
+                <View key={`${first}-${l.index}`} style={{ borderTopWidth: i === 0 ? 0 : 0.5, borderTopColor: colors.border }}>
                   <LoanItem loan={l} balance={balance(l)} first={first} />
                 </View>
               ))}
@@ -234,7 +261,7 @@ function Body({ data }: { data: PeriodResponse }) {
             <View key={g.bank}>
               {isAll && <BankLabelRow bank={g.bank} total={g.total} />}
               {g.items.map((r, i) => (
-                <View key={r.index} style={{ borderTopWidth: i === 0 ? 0 : 1, borderTopColor: colors.border }}>
+                <View key={r.index} style={{ borderTopWidth: i === 0 ? 0 : 0.5, borderTopColor: colors.border }}>
                   <MovementItem row={r} />
                 </View>
               ))}

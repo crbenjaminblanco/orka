@@ -44,15 +44,15 @@ const ISSUERS: Record<string, Issuer> = {
   'Banco Nacional': { name: 'Banco Nacional', mark: 'BN', color: '#133D8D', accent: '#B0BC22', deep: '#071B3B' },
   BAC: { name: 'BAC Credomatic', mark: 'BAC', color: '#E4002B', accent: '#FF5A6E', deep: '#6B0014' },
   Promerica: { name: 'Promerica', mark: 'P', color: '#00693C', accent: '#69BE28', deep: '#00301B' },
-  Cash: { name: 'Efectivo', mark: '₡', color: '#3B4250', accent: '#A0A7B1', deep: '#0E1116' },
-  [ALL_BANKS]: { name: 'Todas', mark: 'O', color: '#0E1116', accent: '#2DD4BF', deep: '#04131B' },
+  Cash: { name: 'Efectivo', mark: '₡', color: '#2E5A7A', accent: '#8FCFDD', deep: '#0B2240' },
+  [ALL_BANKS]: { name: 'Todas', mark: 'O', color: '#1F3B45', accent: '#B3A27A', deep: '#4F6F78' },
 };
 
 /** Tarjetas que emite cada banco: Cashback y Millas son de BAC. */
 const CARD_ISSUER: Record<string, string> = { Cashback: 'BAC', Millas: 'BAC' };
 
 export function issuerOf(bank: string): Issuer {
-  return ISSUERS[CARD_ISSUER[bank] ?? bank] ?? { name: bank, mark: bank.slice(0, 2).toUpperCase(), color: '#5C6B7A', accent: '#A0A7B1', deep: '#0E1116' };
+  return ISSUERS[CARD_ISSUER[bank] ?? bank] ?? { name: bank, mark: bank.slice(0, 2).toUpperCase(), color: '#3D6585', accent: '#A9C6D8', deep: '#0B2240' };
 }
 
 export function bankColor(bank: string) {

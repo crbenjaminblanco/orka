@@ -1,32 +1,84 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { router, useLocalSearchParams } from 'expo-router';
+import { MotiView } from 'moti';
+import { useEffect, useRef, useState } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, TextInput, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { api } from '@/api/client';
-import { useAiStatus, useNeighbors, usePeriod } from '@/api/hooks';
+import { useAiStatus, useMe, useNeighbors, usePeriod } from '@/api/hooks';
 import type { ChatTurn } from '@/api/types';
+import { Backdrop } from '@/kit/Ambient';
 import { Chips } from '@/kit/Buttons';
-import { InsightCard } from '@/kit/InsightCard';
+import { RowGroup } from '@/kit/Group';
+import { InsightRow } from '@/kit/InsightCard';
 import { Reveal } from '@/kit/Reveal';
 import { SectionTitle } from '@/kit/Surfaces';
+import { OrkaAIMark } from '@/kit/TabBar';
+import { AiOrb } from '@/ui/Brand';
 import { Tap } from '@/kit/Tap';
 import { monthLabel } from '@/lib/dates';
-import { insightsFor } from '@/lib/insights';
+import { insightsFor, type InsightKind } from '@/lib/insights';
 import { useMonth } from '@/state/MonthProvider';
-import { useAppTheme } from '@/theme/ThemeProvider';
-import { dock, fontFamily, layout, radius, space } from '@/theme/tokens';
-import { AppText } from '@/ui/Text';
+import { OnBg, useAppTheme } from '@/theme/ThemeProvider';
+import { dock, fontFamily, layout, space } from '@/theme/tokens';
+import { AppText, Em } from '@/ui/Text';
 
-const QUESTIONS = ['¿Qué deuda pago primero?', '¿Cuánto puedo ahorrar este mes?', '¿Me conviene otro extrafinanciamiento?', '¿Cómo equilibro Fuerteventura?'];
+type Filter = 'all' | InsightKind;
+
+const FILTERS: { value: Filter; label: string }[] = [
+  { value: 'all', label: 'Todos' },
+  { value: 'alert', label: 'Atiende' },
+  { value: 'tip', label: 'Oportunidades' },
+  { value: 'good', label: 'Vas bien' },
+  { value: 'info', label: 'Para saber' },
+];
+
+const QUESTIONS = [
+  { q: '¿Qué deuda pago primero?', icon: 'flame-outline' as const },
+  { q: '¿Cuánto puedo ahorrar este mes?', icon: 'leaf-outline' as const },
+  { q: '¿Me conviene otro extrafinanciamiento?', icon: 'card-outline' as const },
+  { q: '¿Cómo equilibro Fuerteventura?', icon: 'business-outline' as const },
+];
 const published = process.env.EXPO_PUBLIC_STATIC === '1';
 
-/** Orka IA: tus recomendaciones del mes y un chat para preguntar sobre tus números. */
+const WHITE = '#FFFFFF';
+const glassPill = { backgroundColor: 'rgba(255,255,255,0.22)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.55)' } as const;
+
+/** Los drones suben y bajan despacio, sin tapar el saludo. */
+function Drift({ children }: { children: React.ReactNode }) {
+  const reduced = useReducedMotion();
+  const y = useSharedValue(0);
+  useEffect(() => {
+    if (reduced) return;
+    y.value = withRepeat(withTiming(1, { duration: 5200, easing: Easing.inOut(Easing.sin) }), -1, true);
+  }, [reduced, y]);
+  const style = useAnimatedStyle(() => ({ transform: [{ translateY: y.value * 16 - 8 }] }));
+  return <Animated.View style={style}>{children}</Animated.View>;
+}
+
+/** Botón redondo de vidrio para la barra de navegación (como los de la referencia). */
+function NavButton({ icon, label, onPress }: { icon: React.ComponentProps<typeof Ionicons>['name']; label: string; onPress: () => void }) {
+  return (
+    <Tap onPress={onPress} accessibilityLabel={label} scale={0.9}>
+      <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', ...glassPill }}>
+        <Ionicons name={icon} size={20} color={WHITE} />
+      </View>
+    </Tap>
+  );
+}
+
+/** Orka IA: un asesor que habla de tus números. Consejos filtrables arriba, chat abajo. */
 export default function Assistant() {
   const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
+  const reduced = useReducedMotion();
   const { month } = useMonth();
   const period = usePeriod(month);
+  const me = useMe();
   const { prev, next } = useNeighbors(month);
   const status = useAiStatus();
   const enabled = !!status.data?.configured;
@@ -34,14 +86,32 @@ export default function Assistant() {
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [filter, setFilter] = useState<Filter>('all');
+  const [tipsOpen, setTipsOpen] = useState(false);
+  const { consejos } = useLocalSearchParams<{ consejos?: string }>();
+  // Con conversación abierta se ve el chat; "atrás" vuelve a los consejos sin borrar lo conversado.
+  const [chatOpen, setChatOpen] = useState(false);
   const scroll = useRef<ScrollViewInstance>(null);
+  useEffect(() => {
+    if (consejos !== '1') return;
+    setChatOpen(false);
+    setTipsOpen(true);
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  }, [consejos]);
   const insights = period.data ? insightsFor(period.data, next, prev) : [];
+  const shown = filter === 'all' ? insights : insights.filter((i) => i.kind === filter);
+  const filters = FILTERS.filter((f) => f.value === 'all' || insights.some((i) => i.kind === f.value)).map((f) => ({
+    value: f.value,
+    label: f.value === 'all' ? f.label : `${f.label} ${insights.filter((i) => i.kind === f.value).length}`,
+  }));
+  const name = me.data?.nombre ?? '';
 
   const send = async (message: string) => {
     const trimmed = message.trim();
     if (!trimmed || sending || !enabled) return;
     const history = turns;
     setTurns([...history, { role: 'user', text: trimmed }]);
+    setChatOpen(true);
     setText('');
     setError(null);
     setSending(true);
@@ -60,80 +130,194 @@ export default function Assistant() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: bottom + 96 }} keyboardShouldPersistTaps="handled">
-        <View style={{ width: '100%', maxWidth: layout.appMax, alignSelf: 'center', paddingHorizontal: space.lg, paddingTop: insets.top + space.lg, gap: space.lg }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-            <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name="sparkles" size={22} color={colors.onPrimary} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <AppText variant="title" accessibilityRole="header">
-                Orka IA
-              </AppText>
-              <AppText variant="small" tone="muted">
-                Tu asesor para {monthLabel(month, false).toLowerCase()}
-              </AppText>
-            </View>
-          </View>
+      {/* El mismo cielo teal que el resto de la app. */}
+      <Backdrop />
 
-          {turns.length === 0 && (
-            <>
-              <SectionTitle title="Lo que ves en tus números" />
-              {insights.map((i, n) => (
-                <Reveal key={i.id} index={n}>
-                  <InsightCard insight={i} />
-                </Reveal>
-              ))}
-              <SectionTitle title="Pregúntale a Orka" />
-              {enabled ? (
-                <Chips options={QUESTIONS.map((q) => ({ value: q, label: q }))} value={'' as string} onChange={(q) => send(q)} />
+      <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: bottom + 36 }} keyboardShouldPersistTaps="handled">
+        <OnBg>
+          <View style={{ width: '100%', maxWidth: layout.appMax, alignSelf: 'center', paddingHorizontal: space.lg, paddingTop: insets.top + space.md, gap: space.lg }}>
+            {/* Sin título en el inicio: el saludo queda arriba. En el chat sí hay barra, para volver. */}
+            {chatOpen || turns.length > 0 ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 48 }}>
+              {chatOpen ? <NavButton icon="chevron-back" label="Volver a tus consejos" onPress={() => setChatOpen(false)} /> : <View style={{ width: 44 }} />}
+              {chatOpen ? (
+                <AppText accessibilityRole="header" style={{ fontFamily: fontFamily.medium, fontSize: 18, color: WHITE }}>
+                  Conversación
+                </AppText>
               ) : (
-                <View style={{ backgroundColor: colors.surface, borderRadius: radius.card, padding: space.lg, gap: 4 }}>
-                  <AppText variant="label">El chat está apagado</AppText>
-                  <AppText variant="small" tone="muted">
-                    {published
-                      ? 'En esta vista del teléfono el chat no está. Las recomendaciones de arriba sí.'
-                      : 'El chat se enciende desde la computadora. Las recomendaciones de arriba funcionan igual.'}
+                <View style={{ flex: 1 }} />
+              )}
+              {turns.length > 0 ? (
+                <NavButton
+                  icon={chatOpen ? 'create-outline' : 'chatbubble-ellipses-outline'}
+                  label={chatOpen ? 'Nueva conversación' : 'Seguir la conversación'}
+                  onPress={() => {
+                    if (chatOpen) {
+                      setTurns([]);
+                      setChatOpen(false);
+                    } else setChatOpen(true);
+                  }}
+                />
+              ) : (
+                <View style={{ width: 44 }} />
+              )}
+            </View>
+            ) : null}
+
+            {!chatOpen && !tipsOpen && (
+              <View style={{ height: Math.max(560, windowHeight - insets.top - space.md - bottom - 36), justifyContent: 'center' }}>
+                <View pointerEvents="none" style={{ alignItems: 'center', marginBottom: 64 }}>
+                  <Drift>
+                    <AiOrb size={176} />
+                  </Drift>
+                </View>
+                <View style={{ alignItems: 'center', gap: 8, paddingBottom: 4 }}>
+                  <AppText style={{ fontFamily: fontFamily.light, fontSize: 34, lineHeight: 40, letterSpacing: -0.8, textAlign: 'center', color: 'rgba(255,255,255,0.96)' }}>
+                    ¿En qué te <Em>ayudo</Em> hoy{name ? ',' : '?'}
+                    {name ? (
+                      <>
+                        {'\n'}
+                        <Em>{name}</Em>?
+                      </>
+                    ) : null}
+                  </AppText>
+                  <AppText variant="small" style={{ color: 'rgba(255,255,255,0.82)' }}>
+                    Tu asesor financiero
+                  </AppText>
+                  {enabled ? (
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 6, marginHorizontal: -space.lg, alignSelf: 'stretch' }} contentContainerStyle={{ paddingHorizontal: space.lg, gap: space.sm }}>
+                      {QUESTIONS.map(({ q, icon }) => (
+                        <Tap key={q} onPress={() => send(q)} accessibilityLabel={q} scale={0.96}>
+                          <View style={{ height: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: WHITE, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                            <Ionicons name={icon} size={15} color={colors.ember} />
+                            <AppText variant="small" style={{ fontFamily: fontFamily.medium, color: '#17302C' }}>
+                              {q}
+                            </AppText>
+                          </View>
+                        </Tap>
+                      ))}
+                    </ScrollView>
+                  ) : (
+                    <View style={{ marginTop: 6, alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: 22, ...glassPill }}>
+                      <Ionicons name="information-circle-outline" size={20} color={WHITE} />
+                      <AppText variant="small" style={{ flex: 1, color: WHITE }}>
+                        {published ? 'El chat no está en esta vista; tus consejos sí.' : 'El chat se activa desde la computadora.'}
+                      </AppText>
+                    </View>
+                  )}
+                  <Tap
+                    style={{ marginTop: 14 }}
+                    onPress={() => {
+                      setTipsOpen(true);
+                      scroll.current?.scrollTo({ y: 0, animated: false });
+                    }}
+                    accessibilityLabel="Ver consejos"
+                    scale={0.98}>
+                    <View style={{ height: 44, paddingHorizontal: 18, borderRadius: 22, backgroundColor: WHITE, alignItems: 'center', justifyContent: 'center' }}>
+                      <AppText style={{ fontFamily: fontFamily.medium, fontSize: 15, color: '#17302C' }}>Ver consejos</AppText>
+                    </View>
+                  </Tap>
+                </View>
+              </View>
+            )}
+
+            {!chatOpen && tipsOpen && (
+              <MotiView
+                from={reduced ? { opacity: 1, translateY: 0 } : { opacity: 0, translateY: 56 }}
+                animate={{ opacity: 1, translateY: 0 }}
+                transition={{ type: 'timing', duration: reduced ? 0 : 420 } as never}
+                style={{ gap: 22, paddingBottom: 28 }}>
+                <Tap
+                  onPress={() => {
+                    setTipsOpen(false);
+                    if (consejos === '1') {
+                      router.setParams({ consejos: '' });
+                      router.navigate('/panel');
+                    }
+                  }}
+                  accessibilityLabel="Atrás"
+                  scale={0.98}
+                  style={{ alignSelf: 'flex-start', minHeight: 36, justifyContent: 'center' }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+                    <Ionicons name="chevron-back" size={16} color="rgba(255,255,255,0.92)" />
+                    <AppText style={{ fontFamily: fontFamily.regular, fontSize: 16, color: 'rgba(255,255,255,0.92)' }}>Atrás</AppText>
+                  </View>
+                </Tap>
+                <View style={{ gap: 6 }}>
+                  <AppText accessibilityRole="header" style={{ fontFamily: fontFamily.light, fontSize: 34, lineHeight: 40, letterSpacing: -0.8, color: WHITE }}>
+                    Consejos
+                  </AppText>
+                  <AppText variant="small" style={{ color: 'rgba(255,255,255,0.78)' }}>
+                    Para {monthLabel(month, false).toLowerCase()}
                   </AppText>
                 </View>
-              )}
-            </>
-          )}
+                <Chips<Filter> options={filters} value={filter} onChange={setFilter} />
+                <Reveal index={0}>
+                  <RowGroup>
+                    {shown.map((i) => (
+                      <InsightRow key={i.id} insight={i} />
+                    ))}
+                  </RowGroup>
+                </Reveal>
+              </MotiView>
+            )}
 
-          {turns.map((t, i) => {
-            const mine = t.role === 'user';
-            return (
+            {/* Conversación: tus preguntas en burbuja blanca, Orka en vidrio con su avatar. */}
+            {chatOpen &&
+              turns.map((t, i) => {
+                const mine = t.role === 'user';
+                return (
+                  <View key={i} style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.sm, alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '88%' }}>
+                    {!mine ? (
+                      <View style={{ width: 28, height: 28, borderRadius: 14, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
+                        <LinearGradient colors={['#FFA56B', colors.ember]} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
+                        <OrkaAIMark size={15} color={WHITE} />
+                      </View>
+                    ) : null}
+                    <View
+                      style={{
+                        flexShrink: 1,
+                        borderRadius: 22,
+                        borderBottomRightRadius: mine ? 6 : 22,
+                        borderBottomLeftRadius: mine ? 22 : 6,
+                        paddingHorizontal: 16,
+                        paddingVertical: 11,
+                        ...(mine ? { backgroundColor: WHITE } : glassPill),
+                      }}>
+                      <AppText style={{ color: mine ? '#17302C' : WHITE, fontSize: 15.5, lineHeight: 22 }} selectable>
+                        {t.text}
+                      </AppText>
+                    </View>
+                  </View>
+                );
+              })}
+            {chatOpen && sending ? (
               <View
-                key={i}
-                style={{
-                  alignSelf: mine ? 'flex-end' : 'flex-start',
-                  maxWidth: '86%',
-                  backgroundColor: mine ? colors.primary : colors.surface,
-                  borderRadius: 22,
-                  borderBottomRightRadius: mine ? 6 : 22,
-                  borderBottomLeftRadius: mine ? 22 : 6,
-                  paddingHorizontal: 16,
-                  paddingVertical: 11,
-                }}>
-                <AppText style={{ color: mine ? colors.onPrimary : colors.text, fontSize: 15.5, lineHeight: 22 }} selectable>
-                  {t.text}
-                </AppText>
+                style={{ flexDirection: 'row', gap: 5, alignSelf: 'flex-start', paddingHorizontal: 16, paddingVertical: 14, borderRadius: 22, marginLeft: 36, ...glassPill }}
+                accessibilityLabel="Orka está pensando"
+                accessibilityLiveRegion="polite">
+                {[0, 1, 2].map((d) => (
+                  <MotiView
+                    key={d}
+                    from={{ opacity: 0.3 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ type: 'timing', duration: 500, delay: d * 160, loop: true, repeatReverse: true } as never}
+                    style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: WHITE }}
+                  />
+                ))}
               </View>
-            );
-          })}
-          {sending && (
-            <AppText variant="small" tone="muted" accessibilityLiveRegion="polite">
-              Orka está pensando…
-            </AppText>
-          )}
-          {error && (
-            <AppText variant="small" tone="expense">
-              {error}
-            </AppText>
-          )}
-        </View>
+            ) : null}
+            {error ? (
+              <AppText variant="small" style={{ color: WHITE }}>
+                No pudimos responder: {error}
+              </AppText>
+            ) : null}
+          </View>
+        </OnBg>
       </ScrollView>
 
+      {/* Campo flotante como el buscador de la referencia; solo aparece si el chat está encendido. */}
+      {enabled ? (
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: bottom + space.md, paddingHorizontal: space.lg }}>
         <View
           style={{
@@ -143,39 +327,40 @@ export default function Assistant() {
             width: '100%',
             maxWidth: layout.appMax - space.lg * 2,
             alignSelf: 'center',
-            backgroundColor: colors.surface,
-            borderRadius: radius.pill,
-            paddingLeft: space.lg,
-            paddingRight: 6,
             height: 56,
-            shadowColor: '#0E1116',
-            shadowOpacity: 0.08,
-            shadowRadius: 20,
-            shadowOffset: { width: 0, height: 8 },
-            elevation: 4,
+            borderRadius: 28,
+            paddingLeft: 6,
+            paddingRight: 6,
+            backgroundColor: 'rgba(15,61,56,0.78)',
+            borderWidth: 1,
+            borderColor: 'rgba(255,255,255,0.45)',
+            boxShadow: '0 12px 30px -14px rgba(10,30,27,0.6)',
           }}>
-          <Ionicons name="sparkles-outline" size={18} color={colors.subtle} />
+          <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}>
+            <OrkaAIMark size={18} color={WHITE} />
+          </View>
           <TextInput
             value={text}
             onChangeText={setText}
             editable={enabled}
-            placeholder={enabled ? 'Pregunta sobre tus finanzas' : 'El chat no está disponible aquí'}
-            placeholderTextColor={colors.subtle}
+            placeholder={enabled ? 'Pregúntale a Orka…' : 'El chat no está disponible aquí'}
+            placeholderTextColor="rgba(255,255,255,0.8)"
             onSubmitEditing={() => send(text)}
             returnKeyType="send"
             accessibilityLabel="Pregunta para Orka IA"
-            style={{ flex: 1, minWidth: 0, height: '100%', color: colors.text, fontFamily: fontFamily.medium, fontSize: 15.5, outlineStyle: 'none' as never }}
+            style={{ flex: 1, minWidth: 0, height: '100%', color: WHITE, fontFamily: fontFamily.regular, fontSize: 16, outlineStyle: 'none' as never }}
           />
           <Tap
             onPress={() => send(text)}
             disabled={!enabled || !text.trim() || sending}
             accessibilityLabel="Enviar pregunta"
             scale={0.9}
-            style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
-            <Ionicons name="arrow-up" size={20} color={colors.onPrimary} />
+            style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: WHITE, alignItems: 'center', justifyContent: 'center' }}>
+            <Ionicons name="arrow-up" size={20} color={colors.primary} />
           </Tap>
         </View>
       </View>
+      ) : null}
     </KeyboardAvoidingView>
   );
 }

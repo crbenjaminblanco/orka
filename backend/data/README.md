@@ -90,6 +90,7 @@ Orden en Inicio: Tasa 0 → Estado actual (consumer) → Hipoteca.
 - `fecha_fin` = fecha del **último pago** (`fecha_inicio` + `cuotas_totales` − 1 meses, en el día de pago)
 - Con `auto_pago` (default): cuota y saldo = cuotas cuya **fecha de pago** ya pasó. `fecha_ultima_cuota` = último **cargo** (corte) ya emitido. `fecha_limite_ultima` = vencimiento de ese cargo. Promerica: corte el 19, se paga el 1. Inicio en junio de 6 meses → pagos 1 jun … 1 nov; hoy 4/6, el 1 oct es 5/6, último pago 1 nov.
 - Al proyectar un periodo **futuro**, las cuotas recurrentes (y el `monto_seguro` que va en esa cuota) **no** se expanden después de la última cuota
+- En tarjetas (`cuentas.json`), opcionales: `tarjeta` (`{ red, ultimos4 }`) y `saldo_actual` (`{ CRC, USD, fecha }`): el saldo real que muestra el banco a esa fecha. Ya incluye los cobros automáticos de gastos y cuotas del corte; Orka lo muestra tal cual, aparte de lo que calcula de los financiamientos. Actualízalo cuando revises la app del banco.
 - En tarjetas (`cuentas.json`): `fecha_pago` = día en que **pagas**; `fecha_limite` = vencimiento real de la tarjeta. El API proyecta ambas después del corte para **gastos y préstamos** de esa cuenta. El calendario usa `fecha_pago`.
 - Hipoteca (Banco Nacional): se paga el **28**; `fecha_limite` es el **1** del mes siguiente.
 - **No persistir** `interes_cuota`: el API lo calcula (interés de la cuota = saldo previo × tasa mensual)

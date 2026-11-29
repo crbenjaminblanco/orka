@@ -7,15 +7,14 @@ import { useSalaryProfile } from '@/api/hooks';
 import type { SalaryInputs, SalaryResult } from '@/api/types';
 import { invalidateAll } from '@/api/useQuery';
 import { formatMoney } from '@/lib/format';
-import { ocean } from '@/theme/colors';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 import { Card } from '@/ui/Card';
 import { Divider, KeyValue } from '@/ui/Data';
-import { Glass } from '@/kit/Surfaces';
 import { NumberField } from '@/ui/NumberField';
 import { Screen } from '@/ui/Screen';
 import { ErrorState, Loading } from '@/ui/StateView';
+import { Glass } from '@/kit/Surfaces';
 import { AppText } from '@/ui/Text';
 
 const PROFILE_KEYS: (keyof SalaryInputs)[] = [
@@ -103,11 +102,11 @@ function SalaryEditor({ initial }: { initial: SalaryInputs }) {
           Neto al mes
         </AppText>
         {result ? (
-          <AppText variant="hero" tabular style={{ color: ocean.text }}>
+          <AppText variant="hero" tabular>
             {formatMoney(result.netMonthly)}
           </AppText>
         ) : (
-          <ActivityIndicator color={ocean.accent} style={{ alignSelf: 'flex-start', marginVertical: 12 }} />
+          <ActivityIndicator color="#FFFFFF" style={{ alignSelf: 'flex-start', marginVertical: 12 }} />
         )}
         {result && (
           <View style={{ flexDirection: 'row', gap: space.lg }}>
@@ -116,10 +115,10 @@ function SalaryEditor({ initial }: { initial: SalaryInputs }) {
               { label: `Quincena día ${inputs.secondFortnightPayDay ?? 30}`, value: result.secondFortnight },
             ].map((q) => (
               <View key={q.label} style={{ flex: 1, gap: 2 }}>
-                <AppText variant="caption" style={{ color: ocean.muted }}>
+                <AppText variant="caption" tone="muted">
                   {q.label}
                 </AppText>
-                <AppText variant="label" tabular style={{ color: ocean.text }}>
+                <AppText variant="label" tabular>
                   {formatMoney(q.value)}
                 </AppText>
               </View>
@@ -152,7 +151,7 @@ function SalaryEditor({ initial }: { initial: SalaryInputs }) {
         onPress={() => setEditing((v) => !v)}
         accessibilityRole="button"
         accessibilityState={{ expanded: editing }}
-        style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.surface, borderRadius: radius.card, padding: space.lg }}>
+        style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.surface, borderWidth: 0.5, borderColor: colors.hairline, borderRadius: radius.card, padding: space.lg }}>
         <AppText variant="label">Editar datos del salario</AppText>
         <Ionicons name={editing ? 'chevron-up' : 'chevron-down'} size={18} color={colors.subtle} />
       </Pressable>
@@ -200,11 +199,13 @@ function SalaryEditor({ initial }: { initial: SalaryInputs }) {
           {notice}
         </AppText>
       )}
+      {/* El botón aparece solo cuando hay cambios (nada de botones apagados). */}
+      {dirty || saving ? (
       <Pressable
         onPress={save}
-        disabled={!dirty || saving}
+        disabled={saving}
         accessibilityRole="button"
-        accessibilityState={{ disabled: !dirty || saving }}
+        accessibilityState={{ disabled: saving }}
         style={({ pressed }) => ({
           height: 52,
           borderRadius: radius.pill,
@@ -217,10 +218,11 @@ function SalaryEditor({ initial }: { initial: SalaryInputs }) {
           <ActivityIndicator color={colors.onPrimary} />
         ) : (
           <AppText variant="label" style={{ color: dirty ? colors.onPrimary : colors.subtle }}>
-            {dirty ? 'Guardar salario' : 'Sin cambios'}
+            Guardar cambios
           </AppText>
         )}
       </Pressable>
+      ) : null}
     </Screen>
   );
 }

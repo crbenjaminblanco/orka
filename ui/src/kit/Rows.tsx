@@ -9,12 +9,16 @@ import { AppText } from '@/ui/Text';
 import { Tap } from './Tap';
 
 /** Círculo con ícono o con iniciales de color (banco). */
-export function Avatar({ icon, initials, color, size = 44 }: { icon?: IconName; initials?: string; color?: string; size?: number }) {
+export function Avatar({ icon, initials, color, tint, size = 44 }: { icon?: IconName; initials?: string; color?: string; tint?: string; size?: number }) {
   const { colors } = useAppTheme();
+  // Un solo estilo en toda la app: círculo teal translúcido (como en la referencia) e ícono o iniciales en blanco.
+  // `color` y `tint` (marca del banco, categoría) se aceptan por compatibilidad pero no pintan.
+  void color;
+  void tint;
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color ?? colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
       {initials ? (
-        <AppText style={{ color: '#FFFFFF', fontFamily: fontFamily.heavy, fontSize: size * 0.34 }}>{initials}</AppText>
+        <AppText style={{ color: '#FFFFFF', fontFamily: fontFamily.semibold, fontSize: size * 0.34 }}>{initials}</AppText>
       ) : icon ? (
         <Ionicons name={icon} size={size * 0.44} color={colors.text} />
       ) : null}

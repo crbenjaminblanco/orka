@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
@@ -18,8 +18,8 @@ function Tooltip({ x, y, text }: { x: number; y: number; text: string }) {
   const { colors } = useAppTheme();
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: x, top: y, transform: [{ translateX: -50 }], width: 100, alignItems: 'center' }}>
-      <View style={{ backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
-        <AppText style={{ color: colors.onPrimary, fontFamily: fontFamily.bold, fontSize: 12 }} numberOfLines={1}>
+      <View style={{ backgroundColor: colors.brand, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
+        <AppText style={{ color: '#FFFFFF', fontFamily: fontFamily.bold, fontSize: 12 }} numberOfLines={1}>
           {text}
         </AppText>
       </View>
@@ -54,9 +54,10 @@ export function BarChart({ data, format, height = 150, initial }: { data: Point[
               y={top + chart - h}
               width={bar}
               height={h}
-              rx={8}
-              fill={on ? colors.primary : colors.surfaceAlt}
-              stroke={on ? 'none' : colors.border}
+              rx={Math.min(10, bar / 2)}
+              // Barras de vidrio blanco y la elegida en carbón, como la referencia.
+              fill={on ? colors.brand : 'rgba(255,255,255,0.55)'}
+              stroke={on ? 'none' : 'rgba(255,255,255,0.9)'}
               strokeWidth={1}
             />
           );
@@ -193,6 +194,65 @@ export function StackBar({ parts, height = 12 }: { parts: { key: string; value: 
       {parts.filter((p) => p.value > 0).map((p) => (
         <View key={p.key} style={{ flex: p.value, backgroundColor: p.color, borderRadius: 999 }} />
       ))}
+    </View>
+  );
+}
+
+/**
+ * Dona: cada parte es un arco con 2° de aire entre arcos (los finos siguen viéndose). Al tocar una
+ * parte en la lista, la dona la resalta y el centro dice su porcentaje; sin selección, el centro
+ * muestra el total.
+ */
+export function Donut({
+  parts,
+  selected,
+  center,
+  size = 196,
+  thickness = 22,
+}: {
+  parts: { key: string; value: number; color: string }[];
+  selected?: string | null;
+  center: ReactNode;
+  size?: number;
+  thickness?: number;
+}) {
+  const { colors } = useAppTheme();
+  const total = parts.reduce((s, p) => s + p.value, 0) || 1;
+  const r = (size - thickness) / 2;
+  const c = size / 2;
+  const GAP = parts.length > 1 ? 2.5 : 0;
+  const MIN = 4; // grados mínimos para que una parte chica se vea
+  const raw = parts.map((p) => (p.value / total) * 360);
+  const extra = raw.reduce((s, a) => s + Math.max(0, MIN - a), 0);
+  const big = raw.reduce((s, a) => s + (a > MIN ? a : 0), 0) || 1;
+  const sweeps = raw.map((a) => (a < MIN ? MIN : a - (extra * a) / big));
+  const pt = (deg: number) => {
+    const rad = ((deg - 90) * Math.PI) / 180;
+    return `${(c + r * Math.cos(rad)).toFixed(2)} ${(c + r * Math.sin(rad)).toFixed(2)}`;
+  };
+  const starts = sweeps.map((_, i) => sweeps.slice(0, i).reduce((s, a) => s + a, 0));
+  const arcs = parts.map((p, i) => {
+    const a0 = starts[i] + GAP / 2;
+    const a1 = starts[i] + sweeps[i] - GAP / 2;
+    const large = a1 - a0 > 180 ? 1 : 0;
+    return { ...p, d: `M${pt(a0)} A${r} ${r} 0 ${large} 1 ${pt(Math.max(a0 + 0.01, a1))}` };
+  });
+  return (
+    <View style={{ width: size, height: size, alignSelf: 'center', alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={size} height={size} style={{ position: 'absolute' }}>
+        <Circle cx={c} cy={c} r={r} stroke={colors.track} strokeWidth={thickness} fill="none" opacity={0.4} />
+        {arcs.map((a) => (
+          <Path
+            key={a.key}
+            d={a.d}
+            stroke={a.color}
+            strokeWidth={selected === a.key ? thickness + 6 : thickness}
+            strokeOpacity={selected && selected !== a.key ? 0.35 : 1}
+            fill="none"
+          />
+        ))}
+      </Svg>
+      <View style={{ alignItems: 'center', maxWidth: size - thickness * 2 - 16 }}>{center}</View>
     </View>
   );
 }

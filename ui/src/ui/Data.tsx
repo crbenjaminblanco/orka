@@ -5,7 +5,7 @@ import type { IconName } from '@/lib/categories';
 import type { Slice } from '@/lib/finance';
 import { formatCompact, formatPercent } from '@/lib/format';
 import { useAppTheme } from '@/theme/ThemeProvider';
-import { radius, space } from '@/theme/tokens';
+import { fontFamily, radius, space } from '@/theme/tokens';
 import { AppText } from './Text';
 
 export function ProgressBar({ value, color, track, height = 8 }: { value: number; color: string; track?: string; height?: number }) {
@@ -77,8 +77,9 @@ export function IconBadge({ icon, color, background, size = 40 }: { icon: IconNa
 
 export function SectionHeader({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: -space.xs }}>
-      <AppText variant="heading" accessibilityRole="header">
+    // Encabezado de grupo al estilo iOS: chico y en gris, pegado al grupo que nombra.
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.lg, marginBottom: -space.sm, marginTop: space.xs }}>
+      <AppText variant="small" accessibilityRole="header" style={{ fontFamily: fontFamily.medium, color: '#FFFFFF' }}>
         {title}
       </AppText>
       {action && onAction && (
@@ -94,7 +95,7 @@ export function SectionHeader({ title, action, onAction }: { title: string; acti
 
 export function Divider() {
   const { colors } = useAppTheme();
-  return <View style={{ height: 1, backgroundColor: colors.border }} />;
+  return <View style={{ height: 0.5, backgroundColor: colors.border }} />;
 }
 
 export function KeyValue({ label, value, strong, tone }: { label: string; value: string; strong?: boolean; tone?: 'income' | 'expense' | 'muted' }) {

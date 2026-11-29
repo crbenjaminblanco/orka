@@ -1,59 +1,86 @@
-import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { useAppTheme } from '@/theme/ThemeProvider';
+import { depth } from '@/theme/depth';
+import { OnBg, OnCard, OnDeep, useAppTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 import { AppText } from '@/ui/Text';
 
 /**
- * Tarjeta de vidrio con brillo iridiscente (teal del logo, lila y rosa): el saldo y lo más importante.
- * Desenfoque real en el teléfono y en web.
+ * Superficies de Orka: por defecto, vidrio translúcido sobre el teal con borde de luz y texto
+ * blanco (esquinas de 28). `dark` es teal profundo, para lo que debe destacar.
  */
-export function Glass({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  const { name } = useAppTheme();
-  const dark = name === 'dark';
+type Glow = 'none' | 'warm' | 'dark';
+
+export function Frost({ radius: r, glow = 'none' }: { radius: number; glow?: Glow }) {
+  const { colors } = useAppTheme();
+  const dark = glow === 'dark';
   return (
-    <View
-      style={[
-        {
-          borderRadius: 28,
-          overflow: 'hidden',
-          borderWidth: 1,
-          borderColor: dark ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.95)',
-          shadowColor: '#0E1116',
-          shadowOffset: { width: 0, height: 20 },
-          shadowOpacity: dark ? 0 : 0.08,
-          shadowRadius: 32,
-          elevation: 3,
-        },
-        style,
-      ]}>
-      <BlurView intensity={40} tint={dark ? 'dark' : 'light'} style={{ position: 'absolute', inset: 0 }} />
-      <LinearGradient
-        pointerEvents="none"
-        colors={
-          dark
-            ? ['rgba(23,28,34,0.92)', 'rgba(23,28,34,0.82)', 'rgba(45,212,191,0.22)', 'rgba(167,139,250,0.26)', 'rgba(244,114,182,0.24)']
-            : ['rgba(255,255,255,0.96)', 'rgba(255,255,255,0.86)', 'rgba(45,212,191,0.24)', 'rgba(167,139,250,0.26)', 'rgba(244,114,182,0.26)']
-        }
-        locations={[0, 0.42, 0.66, 0.84, 1]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={{ position: 'absolute', inset: 0 }}
-      />
-      <View style={{ padding: space.xl, gap: space.lg }}>{children}</View>
+    <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: r, overflow: 'hidden' }}>
+      {dark ? (
+        <LinearGradient colors={[colors.deepFrom, colors.deepTo]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
+      ) : (
+        // El vidrio de la barra "Pregúntale a Orka": blanco translúcido plano, sin desenfoque.
+        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.glass }} />
+      )}
+      {glow === 'warm' ? (
+        // Calidez naranja muy suave en la esquina inferior derecha.
+        <LinearGradient
+          colors={['rgba(242,118,46,0)', 'rgba(242,118,46,0)', 'rgba(242,118,46,0.16)']}
+          locations={[0, 0.55, 1]}
+          start={{ x: 0.2, y: 0.1 }}
+          end={{ x: 1, y: 1 }}
+          style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+        />
+      ) : dark ? (
+        // Luz naranja arriba a la izquierda que se apaga antes del texto.
+        <LinearGradient
+          colors={['rgba(242,118,46,0.4)', 'rgba(242,118,46,0.1)', 'rgba(242,118,46,0)']}
+          locations={[0, 0.35, 0.7]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0.6, y: 1 }}
+          style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+        />
+      ) : null}
+      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: r, borderWidth: 1, borderColor: dark ? 'rgba(255,255,255,0.14)' : colors.glassBorder }} />
     </View>
   );
 }
 
-/** Hoja blanca con tirador, como la lista de transacciones que sube desde abajo. */
-export function Sheet({ title, right, children, style }: { title?: string; right?: ReactNode; children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  const { colors } = useAppTheme();
+/** Panel principal de una pantalla (el número que más importa): vidrio blanco con calidez naranja. */
+export function Glass({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle>; tone?: 'sunset' | 'paper' }) {
+  const { colors, name } = useAppTheme();
   return (
-    <View style={[{ backgroundColor: colors.surface, borderRadius: radius.sheet, paddingHorizontal: space.lg, paddingBottom: space.lg, gap: space.md }, style]}>
-      <View style={{ alignSelf: 'center', width: 38, height: 4, borderRadius: 2, backgroundColor: colors.border, marginTop: 10 }} />
+    <View style={[{ borderRadius: radius.card }, depth(colors, name, 2)]}>
+      <Frost radius={radius.card} />
+      <OnCard>
+        <View style={[{ padding: space.xl, gap: space.lg }, style]}>{children}</View>
+      </OnCard>
+    </View>
+  );
+}
+
+/** El próximo paso: la única tarjeta oscura (carbón) con luz naranja arriba; texto blanco. */
+export function Deep({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const { colors, name } = useAppTheme();
+  return (
+    <View style={[{ borderRadius: radius.card }, depth(colors, name, 3)]}>
+      <Frost radius={radius.card} glow="dark" />
+      <OnDeep>
+        <View style={[{ padding: space.xl, gap: space.md }, style]}>{children}</View>
+      </OnDeep>
+    </View>
+  );
+}
+
+/** Lista larga en un grupo de vidrio (sin tirador: no se arrastra). */
+export function Sheet({ title, right, children, style }: { title?: string; right?: ReactNode; children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const { colors, name } = useAppTheme();
+  return (
+    <View style={[{ borderRadius: radius.card, paddingHorizontal: space.lg, paddingTop: space.lg, paddingBottom: space.lg, gap: space.md }, depth(colors, name, 2), style]}>
+      <Frost radius={radius.card} />
+      <OnCard>
       {title || right ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 32 }}>
           {title ? (
@@ -67,32 +94,45 @@ export function Sheet({ title, right, children, style }: { title?: string; right
         </View>
       ) : null}
       {children}
+      </OnCard>
     </View>
   );
 }
 
-/** Bloque blanco simple para agrupar contenido. */
+/** Bloque de contenido: vidrio esmerilado. */
 export function Panel({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const { colors, name } = useAppTheme();
   return (
-    <View
-      style={[
-        { backgroundColor: colors.surface, borderRadius: radius.card, padding: space.lg, gap: space.md, borderWidth: name === 'dark' ? 1 : 0, borderColor: colors.border },
-        style,
-      ]}>
-      {children}
+    <View style={[{ borderRadius: radius.card }, depth(colors, name, 2)]}>
+      <Frost radius={radius.card} />
+      <OnCard>
+        <View style={[{ padding: space.lg, gap: space.md }, style]}>{children}</View>
+      </OnCard>
     </View>
   );
 }
 
 /** Título de sección con acción opcional a la derecha. */
-export function SectionTitle({ title, action }: { title: string; action?: ReactNode }) {
-  return (
+export function SectionTitle({ title, action }: { title: ReactNode; action?: ReactNode }) {
+  const { layer } = useAppTheme();
+  const row = (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 2 }}>
       <AppText variant="heading" accessibilityRole="header">
         {title}
       </AppText>
       {action}
     </View>
+  );
+  // Dentro de una tarjeta va en tinta; directo sobre el fondo, en blanco (palabra clave en negrita).
+  if (layer === 'card') return row;
+  return (
+    <OnBg>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 2 }}>
+        <AppText variant="heading" accessibilityRole="header">
+          {title}
+        </AppText>
+        {action}
+      </View>
+    </OnBg>
   );
 }

@@ -1,0 +1,117 @@
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import type { ReactNode } from 'react';
+import { ScrollView, View } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
+
+import type { IconName } from '@/lib/categories';
+import { useAppTheme } from '@/theme/ThemeProvider';
+import { fontFamily, radius, space } from '@/theme/tokens';
+import { AppText } from '@/ui/Text';
+import { Frost } from './Surfaces';
+import { Tap } from './Tap';
+
+const TILE_W = 164;
+const TILE_H = 156;
+const RING = 58;
+
+/**
+ * "Tu actividad" como "Today's stats" de la referencia: un carrusel horizontal de mosaicos de vidrio
+ * que se asoma por el borde derecho (invita a deslizar).
+ */
+export function ActivityStrip({ children }: { children: ReactNode }) {
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      decelerationRate="fast"
+      snapToInterval={TILE_W + space.md}
+      style={{ marginHorizontal: -space.lg }}
+      contentContainerStyle={{ paddingHorizontal: space.lg, gap: space.md }}>
+      {children}
+    </ScrollView>
+  );
+}
+
+/**
+ * Mosaico: nombre arriba, cifra con su unidad, y abajo una etiqueta oscura ("Alto", "2031") a la
+ * izquierda y el círculo naranja con su anillo de avance a la derecha.
+ */
+export function ActivityTile({
+  icon,
+  label,
+  value,
+  unit,
+  badge,
+  pct,
+  onPress,
+  accessibilityLabel,
+}: {
+  icon: IconName;
+  label: string;
+  value: string;
+  unit?: string;
+  badge?: string;
+  /** Avance del anillo, de 0 a 100. */
+  pct: number;
+  onPress?: () => void;
+  accessibilityLabel: string;
+}) {
+  const { colors } = useAppTheme();
+  return (
+    <Tap onPress={onPress} accessibilityLabel={accessibilityLabel} scale={0.97}>
+      <View style={{ width: TILE_W, height: TILE_H, borderRadius: radius.card }}>
+        <Frost radius={radius.card} />
+        <View style={{ flex: 1, padding: space.md + 2, justifyContent: 'space-between' }}>
+          <View style={{ gap: 2 }}>
+            <AppText numberOfLines={1} style={{ fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 19, color: colors.muted }}>
+              {label}
+            </AppText>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
+              <AppText numberOfLines={1} style={{ fontFamily: fontFamily.semibold, fontSize: 20, lineHeight: 26, letterSpacing: -0.3, color: colors.text }}>
+                {value}
+              </AppText>
+              {unit ? (
+                <AppText numberOfLines={1} style={{ flexShrink: 1, fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 17, color: colors.muted }}>
+                  {unit}
+                </AppText>
+              ) : null}
+            </View>
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 6 }}>
+            {badge ? (
+              <View style={{ flexShrink: 1, height: 24, paddingHorizontal: 10, borderRadius: 12, backgroundColor: colors.brand, justifyContent: 'center', marginBottom: 4 }}>
+                <AppText numberOfLines={1} style={{ fontFamily: fontFamily.medium, fontSize: 11, lineHeight: 14, color: '#FFFFFF' }}>
+                  {badge}
+                </AppText>
+              </View>
+            ) : (
+              <View />
+            )}
+            <RingIcon icon={icon} pct={pct} />
+          </View>
+        </View>
+      </View>
+    </Tap>
+  );
+}
+
+/** Círculo naranja con el ícono y, alrededor, un anillo fino que marca el avance. */
+function RingIcon({ icon, pct }: { icon: IconName; pct: number }) {
+  const { colors } = useAppTheme();
+  const r = RING / 2 - 2;
+  const c = 2 * Math.PI * r;
+  const p = Math.min(100, Math.max(0, pct)) / 100;
+  return (
+    <View style={{ width: RING, height: RING, alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={RING} height={RING} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
+        <Circle cx={RING / 2} cy={RING / 2} r={r} stroke="rgba(255,255,255,0.35)" strokeWidth={3} fill="none" />
+        <Circle cx={RING / 2} cy={RING / 2} r={r} stroke={colors.ember} strokeWidth={3} fill="none" strokeLinecap="round" strokeDasharray={`${c * p} ${c}`} />
+      </Svg>
+      <View style={{ width: RING - 16, height: RING - 16, borderRadius: (RING - 16) / 2, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
+        <LinearGradient colors={['#FFA56B', colors.ember]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
+        <Ionicons name={icon} size={18} color="#FFFFFF" />
+      </View>
+    </View>
+  );
+}

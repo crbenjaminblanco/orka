@@ -10,17 +10,23 @@ type Props = {
   style?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
   accessibilityRole?: AccessibilityRole;
-  accessibilityState?: { selected?: boolean; expanded?: boolean; disabled?: boolean };
+  accessibilityState?: { selected?: boolean; expanded?: boolean; disabled?: boolean; checked?: boolean };
   disabled?: boolean;
   /** Cuánto se encoge al presionar (1 = nada). */
   scale?: number;
+  /** Ya no se usa (se quitó la inclinación 3D); se acepta para no romper llamadas viejas. */
+  tilt?: number;
   hitSlop?: number;
 };
 
-/** Todo lo tocable de la app: se hunde un poco al presionar y da un toque háptico en el teléfono. */
-export function Tap({ onPress, children, style, scale = 0.97, disabled, accessibilityRole = 'button', ...a11y }: Props) {
+/**
+ * Todo lo tocable de Orka: al presionarlo se encoge apenas, como en iOS, y vuelve con un resorte,
+ * con un toque háptico en el teléfono. Con "reducir movimiento" solo baja la opacidad.
+ */
+export function Tap({ onPress, children, style, scale = 0.97, disabled, accessibilityRole = 'button', tilt: _tilt, ...a11y }: Props) {
   const [pressed, setPressed] = useState(false);
   const reduced = useReducedMotion();
+  const down = pressed && !reduced;
   return (
     <Pressable
       onPress={() => {
@@ -33,8 +39,8 @@ export function Tap({ onPress, children, style, scale = 0.97, disabled, accessib
       accessibilityRole={accessibilityRole}
       {...a11y}>
       <MotiView
-        animate={{ scale: pressed && !reduced ? scale : 1, opacity: disabled ? 0.45 : 1 }}
-        transition={{ type: 'timing', duration: 120 } as never}
+        animate={{ opacity: disabled ? 0.45 : pressed && reduced ? 0.7 : 1, scale: down ? scale : 1 }}
+        transition={{ type: 'spring', damping: 20, stiffness: 340, mass: 0.6 } as never}
         style={style}>
         {children}
       </MotiView>

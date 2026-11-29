@@ -1,3 +1,5 @@
+import type { TextStyle } from 'react-native';
+
 export const space = {
   xs: 4,
   sm: 8,
@@ -9,23 +11,38 @@ export const space = {
 
 export const radius = {
   control: 14,
-  card: 24,
+  card: 28,
   sheet: 32,
   pill: 999,
 } as const;
 
+/** Familias de Poppins por peso: la fuente de toda la interfaz (geométrica, amable, como la referencia). */
 export const fontFamily = {
-  light: 'Urbanist_300Light',
-  regular: 'Urbanist_400Regular',
-  medium: 'Urbanist_500Medium',
-  semibold: 'Urbanist_600SemiBold',
-  bold: 'Urbanist_700Bold',
-  heavy: 'Urbanist_800ExtraBold',
+  light: 'Poppins_300Light',
+  regular: 'Poppins_400Regular',
+  medium: 'Poppins_500Medium',
+  semibold: 'Poppins_600SemiBold',
+  bold: 'Poppins_700Bold',
+  heavy: 'Poppins_800ExtraBold',
 } as const;
 
-/** Barra inferior blanca de ancho completo (sin flotar). */
+/** Compatibilidad: devuelve el estilo de Geist para un peso, para textos fuera de `AppText`. */
+export function systemFont(name: (typeof fontFamily)[keyof typeof fontFamily] = fontFamily.regular): TextStyle {
+  return { fontFamily: name };
+}
+
+/**
+ * Voz de Orka: Poppins en todo. Técnica de la referencia: frases en peso ligero y gris con la
+ * palabra clave en seminegrita y tinta (`Em`).
+ */
+export const display = {
+  regular: fontFamily.semibold,
+  bold: fontFamily.bold,
+} as const;
+
+/** Barra de pestañas flotante en cápsula: 64 de alto + 8 de margen. */
 export const dock = {
-  height: 62,
+  height: 72,
   inset: 0,
 } as const;
 

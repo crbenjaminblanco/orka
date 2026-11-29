@@ -1,11 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useAppTheme } from '@/theme/ThemeProvider';
+import { Backdrop } from '@/kit/Ambient';
+import { OnBg, useAppTheme } from '@/theme/ThemeProvider';
 import { dockClearance, hitSize, layout, space } from '@/theme/tokens';
 import { AppText } from './Text';
 import { useWide } from './useWide';
@@ -48,7 +48,7 @@ export function Screen({ title, subtitle, back, right, header, children, refresh
                 alignItems: 'center',
                 justifyContent: 'center',
               }}>
-              <Ionicons name="chevron-back" size={26} color={colors.text} />
+              <Ionicons name="chevron-back" size={26} color="#FFFFFF" />
             </Pressable>
           )}
           <View style={{ flex: 1 }}>
@@ -80,30 +80,39 @@ export function Screen({ title, subtitle, back, right, header, children, refresh
         gap: space.lg,
         paddingBottom: back ? insets.bottom + space.xl : dockClearance + insets.bottom,
       }}>
-      {head}
+      {/* El encabezado va directo sobre el fondo teal: en blanco. El contenido usa tarjetas de vidrio. */}
+      <OnBg>{head}</OnBg>
       {children}
     </View>
   );
 
-  if (!scroll) return <View style={{ flex: 1, backgroundColor: colors.bg }}>{body}</View>;
+  // Fondo: diagonal de teal profundo a salvia neblinosa, con una luz que respira.
+  const sky = (
+    <>
+      <Backdrop />
+    </>
+  );
+
+  if (!scroll)
+    return (
+      <View style={{ flex: 1, backgroundColor: colors.bg }}>
+        {sky}
+        {body}
+      </View>
+    );
 
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: colors.bg }}
-      contentContainerStyle={{ flexGrow: 1 }}
-      keyboardShouldPersistTaps="handled"
-      refreshControl={
-        onRefresh ? (
-          <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.primary} />
-        ) : undefined
-      }>
-      {/* Neblina: el fondo se aclara hacia arriba, detrás del encabezado. */}
-      <LinearGradient
-        pointerEvents="none"
-        colors={[colors.mist, colors.bg]}
-        style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 360 }}
-      />
-      {body}
-    </ScrollView>
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      {sky}
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ flexGrow: 1 }}
+        keyboardShouldPersistTaps="handled"
+        refreshControl={
+          onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.primary} /> : undefined
+        }>
+        {body}
+      </ScrollView>
+    </View>
   );
 }

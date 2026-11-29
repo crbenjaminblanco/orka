@@ -14,7 +14,7 @@
     "android": {
       "package": "cr.orka.app",
       "adaptiveIcon": {
-        "backgroundColor": "#0A3446",
+        "backgroundColor": "#123F3A",
         "foregroundImage": "./assets/images/adaptive-foreground.png"
       }
     },
@@ -31,7 +31,7 @@
           "image": "./assets/images/splash.png",
           "imageWidth": 160,
           "resizeMode": "contain",
-          "backgroundColor": "#04131B"
+          "backgroundColor": "#2F534D"
         }
       ]
     ],

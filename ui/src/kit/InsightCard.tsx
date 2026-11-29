@@ -1,57 +1,136 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
+import { MotiView } from 'moti';
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import type { Insight, InsightKind } from '@/lib/insights';
-import { useAppTheme } from '@/theme/ThemeProvider';
+import { depth } from '@/theme/depth';
+import { OnCard, useAppTheme } from '@/theme/ThemeProvider';
 import { fontFamily, radius, space } from '@/theme/tokens';
 import { AppText } from '@/ui/Text';
+import { Row } from './Group';
+import { Frost } from './Surfaces';
 import { Tap } from './Tap';
 
-function kindColors(kind: InsightKind, c: ReturnType<typeof useAppTheme>['colors']) {
+type Colors = ReturnType<typeof useAppTheme>['colors'];
+
+/** Cada tipo de consejo tiene su propio papel: así no se ven todos iguales. */
+export function kindStyle(kind: InsightKind, c: Colors) {
   return {
-    alert: { fg: c.expense, bg: c.expenseSoft, label: 'Atención' },
-    tip: { fg: c.debt, bg: c.debtSoft, label: 'Consejo' },
-    good: { fg: c.income, bg: c.incomeSoft, label: 'Bien' },
-    info: { fg: c.text, bg: c.surfaceAlt, label: 'Para saber' },
+    alert: { fg: c.expense, bg: c.expenseSoft, group: 'Atiende primero' },
+    tip: { fg: c.warning, bg: c.warningSoft, group: 'Oportunidades' },
+    good: { fg: c.income, bg: c.incomeSoft, group: 'Vas bien' },
+    info: { fg: c.muted, bg: c.surface, group: 'Para saber' },
   }[kind];
 }
 
-/** Recomendación de Orka: qué pasa, por qué importa y qué hacer. */
+/**
+ * Consejo de Orka en dos tiempos: a primera vista solo la idea (ícono y título);
+ * al tocarlo se abre el porqué y la acción. Así una lista de consejos se lee en segundos.
+ */
 export function InsightCard({ insight, width }: { insight: Insight; width?: number }) {
-  const { colors } = useAppTheme();
-  const k = kindColors(insight.kind, colors);
-  const body = (
-    <View style={{ width, backgroundColor: colors.surface, borderRadius: radius.card, padding: space.lg, gap: space.sm, minHeight: 168 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-        <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: k.bg, alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name={insight.icon} size={16} color={k.fg} />
+  const { colors, name } = useAppTheme();
+  const [open, setOpen] = useState(false);
+  const k = kindStyle(insight.kind, colors);
+  const action = insight.action;
+
+  return (
+    <View style={{ width, borderRadius: radius.card, ...depth(colors, name, 1) }}>
+      <Frost radius={radius.card} />
+      <OnCard>
+      <Tap
+        onPress={() => setOpen((o) => !o)}
+        accessibilityState={{ expanded: open }}
+        accessibilityLabel={`${k.group}: ${insight.title}. ${open ? 'Ocultar' : 'Ver'} por qué`}
+        scale={0.99}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, minHeight: 64 }}>
+        <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: k.bg, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name={insight.icon} size={18} color={k.fg} />
         </View>
-        <AppText variant="caption" style={{ color: k.fg, fontFamily: fontFamily.bold }}>
-          {k.label}
+        <AppText variant="label" style={{ flex: 1, fontSize: 16, lineHeight: 21 }}>
+          {insight.title}
         </AppText>
-      </View>
-      <AppText variant="label" style={{ fontSize: 16, lineHeight: 21 }}>
-        {insight.title}
-      </AppText>
-      <AppText variant="small" tone="muted" style={{ flex: 1 }}>
-        {insight.body}
-      </AppText>
-      {insight.action ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-          <AppText variant="small" style={{ fontFamily: fontFamily.bold }}>
-            {insight.action.label}
+        <MotiView animate={{ rotate: open ? '180deg' : '0deg' }} transition={{ type: 'timing', duration: 200 } as never}>
+          <Ionicons name="chevron-down" size={18} color={colors.subtle} />
+        </MotiView>
+      </Tap>
+      {open ? (
+        <MotiView
+          from={{ opacity: 0, translateY: -4 }}
+          animate={{ opacity: 1, translateY: 0 }}
+          transition={{ type: 'timing', duration: 180 } as never}
+          style={{ paddingHorizontal: space.lg, paddingBottom: space.lg, paddingLeft: space.lg + 36 + space.md, gap: space.md }}>
+          <AppText variant="small" tone="muted">
+            {insight.body}
           </AppText>
-          <Ionicons name="arrow-forward" size={14} color={colors.text} />
-        </View>
+          {action ? (
+            <Tap
+              onPress={() => router.navigate(action.href)}
+              accessibilityLabel={action.label}
+              style={{
+                alignSelf: 'flex-start',
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 6,
+                height: 40,
+                paddingHorizontal: space.lg,
+                borderRadius: radius.pill,
+                backgroundColor: colors.surface,
+                ...depth(colors, name, 1),
+              }}>
+              <AppText variant="small" style={{ fontFamily: fontFamily.semibold, color: colors.text }}>
+                {action.label}
+              </AppText>
+              <Ionicons name="arrow-forward" size={14} color={colors.text} />
+            </Tap>
+          ) : null}
+        </MotiView>
       ) : null}
+      </OnCard>
     </View>
   );
-  if (!insight.action) return body;
-  const href = insight.action.href;
+}
+
+/**
+ * El mismo consejo como fila en píldora, para ir dentro de un `RowGroup` (como los grupos de ajustes
+ * de la referencia). Se abre en su lugar para mostrar el porqué y la acción.
+ */
+export function InsightRow({ insight }: { insight: Insight }) {
+  const { colors } = useAppTheme();
+  const [open, setOpen] = useState(false);
+  // Sobre vidrio translúcido: colores claros para el ícono de cada tipo y texto blanco.
+  const k = kindStyle(insight.kind, colors);
+  const action = insight.action;
   return (
-    <Tap onPress={() => router.navigate(href)} accessibilityLabel={`${insight.title}. ${insight.action.label}`}>
-      {body}
-    </Tap>
+    <Row
+      icon={insight.icon}
+      iconColor={k.fg}
+      title={insight.title}
+      onPress={() => setOpen((o) => !o)}
+      accessibilityLabel={`${k.group}: ${insight.title}. ${open ? 'Ocultar' : 'Ver'} por qué`}
+      right={
+        <MotiView animate={{ rotate: open ? '180deg' : '0deg' }} transition={{ type: 'timing', duration: 200 } as never}>
+          <Ionicons name="chevron-down" size={16} color="rgba(255,255,255,0.85)" />
+        </MotiView>
+      }>
+      {open ? (
+        <View style={{ paddingHorizontal: space.md, paddingBottom: space.md, paddingLeft: space.md + 36 + space.md, gap: space.sm }}>
+          <AppText variant="small" style={{ color: 'rgba(255,255,255,0.9)' }}>
+            {insight.body}
+          </AppText>
+          {action ? (
+            <Tap onPress={() => router.navigate(action.href)} accessibilityLabel={action.label} scale={0.96}>
+              <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: '#FFFFFF' }}>
+                <AppText variant="small" style={{ fontFamily: fontFamily.medium, color: '#0F3D38' }}>
+                  {action.label}
+                </AppText>
+                <Ionicons name="arrow-forward" size={14} color="#0F3D38" />
+              </View>
+            </Tap>
+          ) : null}
+        </View>
+      ) : null}
+    </Row>
   );
 }

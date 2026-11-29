@@ -1,97 +1,138 @@
-import { Ionicons } from '@expo/vector-icons';
+import { BlurView } from 'expo-blur';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router, usePathname, type Href } from 'expo-router';
+import { MotiView } from 'moti';
 import { View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import type { SFSymbol } from 'sf-symbols-typescript';
 
 import type { IconName } from '@/lib/categories';
 import { useAppTheme } from '@/theme/ThemeProvider';
-import { dock, fontFamily, layout } from '@/theme/tokens';
+import { fontFamily, layout, space } from '@/theme/tokens';
+import { WhaleO } from '@/ui/Brand';
 import { AppText } from '@/ui/Text';
+import { AppIcon } from './Icon';
 import { Tap } from './Tap';
 
-type Item = { href: Href; path: string; label: string; icon: IconName; active: IconName };
+type Item = { href: Href; path: string; label: string; icon: IconName; active: IconName; sf: SFSymbol; sfActive: SFSymbol };
 
 const LEFT: Item[] = [
-  { href: '/', path: '/', label: 'Inicio', icon: 'home-outline', active: 'home' },
-  { href: '/analysis', path: '/analysis', label: 'Análisis', icon: 'stats-chart-outline', active: 'stats-chart' },
+  { href: '/panel', path: '/panel', label: 'Panel', icon: 'grid-outline', active: 'grid', sf: 'square.grid.2x2', sfActive: 'square.grid.2x2.fill' },
+  { href: '/accounts', path: '/accounts', label: 'Cuentas', icon: 'card-outline', active: 'card', sf: 'creditcard', sfActive: 'creditcard.fill' },
 ];
 const RIGHT: Item[] = [
-  { href: '/accounts', path: '/accounts', label: 'Cuentas', icon: 'card-outline', active: 'card' },
-  { href: '/properties', path: '/properties', label: 'Inversiones', icon: 'business-outline', active: 'business' },
+  { href: '/analysis', path: '/analysis', label: 'Análisis', icon: 'stats-chart-outline', active: 'stats-chart', sf: 'chart.bar', sfActive: 'chart.bar.fill' },
+  { href: '/properties', path: '/properties', label: 'Inversión', icon: 'business-outline', active: 'business', sf: 'building.2', sfActive: 'building.2.fill' },
 ];
+const AI_PATH = '/';
+const AI_ALIASES = new Set(['/', '/assistant']);
 
-export const TAB_PATHS = new Set(['/', '/analysis', '/assistant', '/accounts', '/properties']);
+export const TAB_PATHS = new Set([...LEFT, ...RIGHT].map((t) => t.path).concat([...AI_ALIASES]));
 
-/** Barra inferior: cuatro secciones y en el centro el botón negro de Orka IA. */
+/** Alto de la barra flotante (sin el margen inferior). */
+export const BAR_HEIGHT = 68;
+const PAD = 6;
+const AI = 52;
+
+/** La O sólida, para sitios chicos. En el botón de la pestaña se usan drones. */
+export function OrkaAIMark({ size = 24 }: { size?: number; color?: string; spark?: string }) {
+  return <WhaleO size={size} />;
+}
+
+/**
+ * Barra de pestañas flotante, una sola cápsula como en iOS:
+ * cinco lugares, la activa con píldora blanca, y Orka IA al centro en el círculo naranja.
+ */
 export function TabBar() {
   const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
+  const reduced = useReducedMotion();
+
   if (!TAB_PATHS.has(pathname)) return null;
+  const aiActive = AI_ALIASES.has(pathname);
+  const spring = reduced ? { type: 'timing', duration: 0 } : { type: 'spring', damping: 22, stiffness: 260, mass: 0.7 };
 
   const tab = (item: Item) => {
     const active = pathname === item.path;
-    const color = active ? colors.text : colors.subtle;
+    const color = active ? colors.brand : 'rgba(255,255,255,0.7)';
     return (
-      <Tap
-        key={item.label}
-        onPress={() => !active && router.navigate(item.href)}
-        accessibilityRole="tab"
-        accessibilityState={{ selected: active }}
-        accessibilityLabel={item.label}
-        scale={0.92}
-        style={{ alignItems: 'center', justifyContent: 'center', gap: 3, height: dock.height }}>
-        <Ionicons name={active ? item.active : item.icon} size={22} color={color} />
-        <AppText style={{ fontSize: 11.5, lineHeight: 14, color, fontFamily: active ? fontFamily.bold : fontFamily.medium }}>{item.label}</AppText>
-      </Tap>
+      <View key={item.label} style={{ flex: 1 }}>
+        <Tap
+          onPress={() => !active && router.navigate(item.href)}
+          accessibilityRole="tab"
+          accessibilityState={{ selected: active }}
+          accessibilityLabel={item.label}
+          scale={0.92}>
+          <View style={{ height: BAR_HEIGHT - PAD * 2, alignItems: 'center', justifyContent: 'center' }}>
+            <MotiView
+              pointerEvents="none"
+              animate={{ opacity: active ? 1 : 0, scale: active ? 1 : 0.85 }}
+              transition={spring as never}
+              style={{ position: 'absolute', top: 0, bottom: 0, left: 2, right: 2, borderRadius: (BAR_HEIGHT - PAD * 2) / 2, backgroundColor: '#FFFFFF' }}
+            />
+            <AppIcon ios={active ? item.sfActive : item.sf} fallback={active ? item.active : item.icon} size={21} color={color} />
+            <AppText numberOfLines={1} style={{ marginTop: 3, fontSize: 10, lineHeight: 13, color, fontFamily: active ? fontFamily.semibold : fontFamily.medium }}>
+              {item.label}
+            </AppText>
+          </View>
+        </Tap>
+      </View>
     );
   };
-  const aiActive = pathname === '/assistant';
 
   return (
     <View
-      style={{
-        position: 'absolute',
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: colors.dock,
-        borderTopWidth: 1,
-        borderTopColor: colors.border,
-        paddingBottom: insets.bottom,
-      }}>
-      <View accessibilityRole="tablist" style={{ flexDirection: 'row', alignItems: 'center', width: '100%', maxWidth: layout.appMax, alignSelf: 'center' }}>
-        {LEFT.map((i) => (
-          <View key={i.label} style={{ flex: 1 }}>
-            {tab(i)}
-          </View>
-        ))}
-        <View style={{ flex: 1, alignItems: 'center' }}>
+      pointerEvents="box-none"
+      style={{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom + space.sm, alignItems: 'center', paddingHorizontal: space.lg }}>
+      <View
+        accessibilityRole="tablist"
+        style={{
+          width: '100%',
+          maxWidth: layout.appMax - space.lg * 2,
+          height: BAR_HEIGHT,
+          borderRadius: BAR_HEIGHT / 2,
+          overflow: 'hidden',
+          borderWidth: 0.5,
+          borderColor: 'rgba(255,255,255,0.22)',
+          paddingHorizontal: PAD,
+          flexDirection: 'row',
+          alignItems: 'center',
+          boxShadow: '0 18px 36px -16px rgba(6,24,21,0.8)',
+        }}>
+        <BlurView intensity={30} tint="dark" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
+        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(11,42,38,0.82)' }} />
+        {LEFT.map(tab)}
+
+        <View style={{ width: AI + 12, alignItems: 'center' }}>
           <Tap
-            onPress={() => !aiActive && router.navigate('/assistant')}
+            onPress={() => !aiActive && router.navigate(AI_PATH)}
             accessibilityRole="tab"
             accessibilityState={{ selected: aiActive }}
             accessibilityLabel="Orka IA"
-            scale={0.9}
-            style={{
-              width: 54,
-              height: 54,
-              borderRadius: 27,
-              marginTop: -18,
-              backgroundColor: colors.primary,
-              alignItems: 'center',
-              justifyContent: 'center',
-              borderWidth: 4,
-              borderColor: colors.bg,
-            }}>
-            <Ionicons name="sparkles" size={22} color={colors.onPrimary} />
+            scale={0.9}>
+            <View
+              style={{
+                width: AI,
+                height: AI,
+                borderRadius: AI / 2,
+                overflow: 'hidden',
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderWidth: aiActive ? 2 : 1,
+                borderColor: aiActive ? '#FFFFFF' : 'rgba(255,255,255,0.35)',
+              }}>
+              <LinearGradient colors={['#FFA56B', colors.ember]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
+              <View style={{ zIndex: 1 }}>
+                <WhaleO size={28} />
+              </View>
+            </View>
           </Tap>
         </View>
-        {RIGHT.map((i) => (
-          <View key={i.label} style={{ flex: 1 }}>
-            {tab(i)}
-          </View>
-        ))}
+
+        {RIGHT.map(tab)}
       </View>
     </View>
   );

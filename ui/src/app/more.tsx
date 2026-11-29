@@ -7,17 +7,16 @@ import type { IconName } from '@/lib/categories';
 import { longDate } from '@/lib/dates';
 import { formatRate } from '@/lib/format';
 import { useMonth } from '@/state/MonthProvider';
-import { useAppTheme, type ThemePref } from '@/theme/ThemeProvider';
+import { useAppTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 import { OrkaTile } from '@/ui/Brand';
 import { Card } from '@/ui/Card';
-import { Segmented } from '@/ui/Controls';
 import { IconBadge, KeyValue, SectionHeader } from '@/ui/Data';
 import { Screen } from '@/ui/Screen';
 import { AppText } from '@/ui/Text';
 
 export default function More() {
-  const { colors, pref, setPref } = useAppTheme();
+  const { colors } = useAppTheme();
   const ai = useAiStatus();
   const { month } = useMonth();
   const { data } = usePeriod(month);
@@ -33,7 +32,7 @@ export default function More() {
           tint={colors.income}
           soft={colors.incomeSoft}
         />
-        <View style={{ height: 1, backgroundColor: colors.border, marginLeft: 68 }} />
+        <View style={{ height: 0.5, backgroundColor: colors.border, marginLeft: 68 }} />
         <LinkRow
           href="/assistant"
           icon="sparkles-outline"
@@ -43,17 +42,6 @@ export default function More() {
           soft={colors.primarySoft}
         />
       </Card>
-
-      <SectionHeader title="Apariencia" />
-      <Segmented<ThemePref>
-        options={[
-          { value: 'system', label: 'Sistema' },
-          { value: 'light', label: 'Claro' },
-          { value: 'dark', label: 'Oscuro' },
-        ]}
-        value={pref}
-        onChange={setPref}
-      />
 
       {data?.fx && (
         <>
@@ -70,7 +58,7 @@ export default function More() {
 
       <View style={{ alignItems: 'center', gap: space.sm, paddingTop: space.xl, paddingBottom: space.lg }}>
         <OrkaTile size={44} />
-        <AppText variant="caption" tone="subtle">
+        <AppText variant="caption" style={{ color: 'rgba(255,255,255,0.88)' }}>
           Orka 1.0 · hecho en Costa Rica
         </AppText>
       </View>

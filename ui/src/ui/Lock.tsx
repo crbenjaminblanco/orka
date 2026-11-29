@@ -3,7 +3,7 @@ import { TextInput, View } from 'react-native';
 
 import { unlock, unlockStored, vaultReady } from '@/lib/vault';
 import { useAppTheme } from '@/theme/ThemeProvider';
-import { fontFamily, layout, radius, space } from '@/theme/tokens';
+import { fontFamily, layout, radius, space, systemFont } from '@/theme/tokens';
 import { AppText } from '@/ui/Text';
 import { OrkaLockup } from './Brand';
 import { Tap } from '@/kit/Tap';
@@ -55,7 +55,7 @@ export function LockScreen() {
             backgroundColor: colors.surface,
             paddingHorizontal: space.lg,
             color: colors.text,
-            fontFamily: fontFamily.medium,
+            ...systemFont(fontFamily.medium),
             fontSize: 16,
             outlineStyle: 'none' as never,
           }}

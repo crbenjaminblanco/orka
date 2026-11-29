@@ -20,7 +20,8 @@ import { AppText } from '@/ui/Text';
 export type ShareLens = 'category' | 'account' | 'priority' | 'kind' | 'group';
 
 /** Del más oscuro al más claro, en el orden de la lista. */
-export const SHARE_SHADES = ['#0E1116', '#3B4250', '#6D5BD0', '#0E8C7E', '#A0A7B1', '#C2710C', '#E5484D', '#94A3B8'];
+/** Categorías en orden fijo: tonos claros que se leen sobre el teal (sin morados ni verdes oscuros); van con nombre y monto al lado. */
+export const SHARE_SHADES = ['#FFFFFF', '#FF9F5A', '#7FE0B0', '#FFD86B', '#8CC8F0', '#C9E3A1', '#B8C9C4'];
 
 const PRIORITY_LABEL: Record<string, string> = { must: 'Imprescindible', need: 'Necesario', want: 'Gusto', other: 'Sin prioridad' };
 
@@ -98,18 +99,17 @@ export function ShareList({ rows, lens, measure }: { rows: Row[]; lens: ShareLen
         const label = labelOf(group.key, lens);
         const payments = `${group.items.length} ${group.items.length === 1 ? 'pago' : 'pagos'}`;
         return (
-          <View key={group.key} style={{ borderTopWidth: index === 0 ? 0 : 1, borderTopColor: colors.border }}>
+          <View key={group.key} style={{ borderTopWidth: index === 0 ? 0 : 0.5, borderTopColor: colors.border }}>
             <Tap
               onPress={() => setOpenKey(expanded ? null : group.key)}
               scale={1}
               accessibilityState={{ expanded }}
               accessibilityLabel={`${label}: ${fmt.compact(group.total)}, ${formatPercent(share, 1)}. ${expanded ? 'Ocultar' : 'Ver'} descripción`}
               style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 14 }}>
-              <View style={{ width: 4, alignSelf: 'stretch', borderRadius: 2, backgroundColor: SHARE_SHADES[index % SHARE_SHADES.length] }} />
               {lens === 'account' ? (
                 <Avatar initials={bankInitials(group.key)} color={bankColor(group.key)} size={40} />
               ) : (
-                <Avatar icon={iconOf(group.key, lens)} size={40} />
+                <Avatar icon={iconOf(group.key, lens)} tint={SHARE_SHADES[index % SHARE_SHADES.length]} size={40} />
               )}
               <View style={{ flex: 1, gap: 2 }}>
                 <AppText variant="label" numberOfLines={1}>

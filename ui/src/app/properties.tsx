@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { View } from 'react-native';
 
 import { usePeriod } from '@/api/hooks';
@@ -14,10 +15,8 @@ import { formatPercent, toCrc } from '@/lib/format';
 import { useBreakdown } from '@/state/Breakdown';
 import { useMonth } from '@/state/MonthProvider';
 import { useAppTheme } from '@/theme/ThemeProvider';
-import { radius, space } from '@/theme/tokens';
-import { Divider } from '@/ui/Data';
+import { fontFamily, space } from '@/theme/tokens';
 import { PeriodGate } from '@/ui/PeriodGate';
-import { PropertyArt } from '@/ui/PropertyArt';
 import { Screen } from '@/ui/Screen';
 import { Empty } from '@/ui/StateView';
 import { AppText } from '@/ui/Text';
@@ -51,7 +50,7 @@ function Body({ data }: { data: PeriodResponse }) {
           </AppText>
           <Amount amount={Math.abs(net)} size="display" color={net >= 0 ? colors.income : colors.text} />
           <AppText variant="small" tone="muted">
-            {net >= 0 ? 'El alquiler cubre todo y sobra.' : 'Es lo que el alquiler no alcanza a cubrir. Ya está restado en tu disponible.'}
+            {net >= 0 ? 'El alquiler cubre todo y sobra.' : 'Ya está restado en tu disponible.'}
           </AppText>
         </Glass>
       </Reveal>
@@ -78,12 +77,17 @@ function PropertyCard({ p, rate, topRate }: { p: PropertyPnl; rate?: number; top
 
   return (
     <Panel style={{ gap: space.lg }}>
-      <PropertyArt id={p.id} height={130} />
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: space.md }}>
+      {/* Encabezado tipo fila de iOS: ícono en círculo, nombre y, a la derecha, el resultado del mes. */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name={p.id.toLowerCase().includes('zarcero') ? 'leaf-outline' : 'business-outline'} size={20} color={colors.text} />
+        </View>
         <View style={{ flex: 1 }}>
-          <AppText variant="heading">{p.name}</AppText>
-          <AppText variant="caption" tone="muted">
-            {p.incomeTotal > 0 ? `El alquiler cubre el ${formatPercent(coverage)} de los costos` : 'Sin ingresos este mes'}
+          <AppText variant="label" numberOfLines={1}>
+            {p.name}
+          </AppText>
+          <AppText variant="caption" tone="muted" numberOfLines={1}>
+            {p.incomeTotal > 0 ? `Alquiler cubre el ${formatPercent(coverage)}` : 'Sin alquiler este mes'}
           </AppText>
         </View>
         <Stat
@@ -103,21 +107,21 @@ function PropertyCard({ p, rate, topRate }: { p: PropertyPnl; rate?: number; top
       </View>
 
       {p.incomeTotal > 0 && (
-        <StackBar
-          parts={[
-            { key: 'cover', value: Math.min(p.incomeTotal, p.costTotal), color: colors.text },
-            { key: 'gap', value: Math.max(0, p.costTotal - p.incomeTotal), color: colors.expense },
-          ]}
-        />
+        <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.track }}>
+          <View style={{ width: `${Math.min(100, coverage)}%`, height: 8, borderRadius: 4, backgroundColor: colors.income }} />
+        </View>
       )}
 
-      <View>
-        {lines.map((l) => (
-          <View key={l.key} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 7 }}>
-            <AppText variant="small" tone="muted">
+      {/* Lista agrupada de iOS: filas de 44 pt con separadores finos dentro de una píldora clara. */}
+      <View style={{ borderRadius: 18, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.glassBorder, paddingHorizontal: space.md }}>
+        {lines.map((l, i) => (
+          <View
+            key={l.key}
+            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, borderTopWidth: i === 0 ? 0 : 0.5, borderTopColor: colors.hairline }}>
+            <AppText variant="small" numberOfLines={1} style={{ flex: 1 }}>
               {l.label}
             </AppText>
-            <AppText variant="small" tabular style={{ color: l.value >= 0 ? colors.income : colors.text }}>
+            <AppText variant="small" tabular style={{ fontFamily: fontFamily.semibold, color: l.value >= 0 ? colors.income : colors.expense }}>
               {l.value >= 0 ? '+' : '−'}
               {fmt.money(Math.abs(l.value))}
             </AppText>
@@ -125,12 +129,7 @@ function PropertyCard({ p, rate, topRate }: { p: PropertyPnl; rate?: number; top
         ))}
       </View>
 
-      {mortgage && (
-        <>
-          <Divider />
-          <Mortgage loan={mortgage} rate={rate} topRate={topRate} />
-        </>
-      )}
+      {mortgage && <Mortgage loan={mortgage} rate={rate} topRate={topRate} />}
     </Panel>
   );
 }
@@ -145,7 +144,7 @@ function Mortgage({ loan, rate, topRate }: { loan: LoanRow; rate?: number; topRa
   const annual = loan.porcentaje_interes_anual ?? 0;
 
   return (
-    <View style={{ gap: space.lg }}>
+    <View style={{ gap: space.lg, borderRadius: 18, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.glassBorder, padding: space.md }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg }}>
         <Ring value={done / total} size={84} center={`${done}`} sub={`de ${total}`} />
         <View style={{ flex: 1, gap: 4 }}>
@@ -176,8 +175,9 @@ function Mortgage({ loan, rate, topRate }: { loan: LoanRow; rate?: number; topRa
           </AppText>
         </View>
       </View>
-      <View style={{ backgroundColor: colors.surfaceAlt, borderRadius: radius.control, padding: space.md }}>
-        <AppText variant="small" tone="muted">
+      <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'flex-start' }}>
+        <Ionicons name="bulb-outline" size={16} color={colors.warning} style={{ marginTop: 2 }} />
+        <AppText variant="small" tone="muted" numberOfLines={3} style={{ flex: 1 }}>
           {topRate && topRate > annual
             ? `Es tu deuda más barata (${formatPercent(annual, 2)}). Antes de abonarle, termina las de consumo: la más cara cobra ${formatPercent(topRate, 1)}.`
             : `El ${formatPercent(loan.crc > 0 ? (interest / loan.crc) * 100 : 0)} de la cuota es interés. Un abono extraordinario al principal acorta el plazo.`}

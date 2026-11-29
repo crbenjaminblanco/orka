@@ -109,6 +109,13 @@ export type Account = {
   fecha_limite: number | null;
   monedas: Currency[];
   activo?: boolean;
+  /** Plástico: red y últimos 4 dígitos, para reconocerla como en la app del banco. */
+  tarjeta?: { red: string; ultimos4: string };
+  /**
+   * Saldo real de la tarjeta según el banco, a una fecha. Ya incluye los cobros automáticos
+   * de gastos y cuotas de financiamientos de ese corte.
+   */
+  saldo_actual?: { CRC: number; USD: number; fecha: string };
 };
 
 export type ChatTurn = { role: 'user' | 'model'; text: string };

@@ -13,11 +13,11 @@ export function Stat({ label, children, onPress, style }: { label: string; child
   const { colors } = useAppTheme();
   return (
     <Tap onPress={onPress} accessibilityLabel={`${label}. Ver distribución`} scale={0.96} style={style}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-        <AppText variant="caption" tone="muted" numberOfLines={1}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, marginBottom: 6 }}>
+        <AppText variant="small" tone="muted" numberOfLines={1}>
           {label}
         </AppText>
-        <Ionicons name="chevron-forward" size={11} color={colors.subtle} />
+        <Ionicons name="chevron-forward" size={13} color={colors.subtle} />
       </View>
       {children}
     </Tap>

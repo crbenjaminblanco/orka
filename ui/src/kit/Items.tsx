@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import type { MonthKey } from '@/api/client';
 import type { Loan } from '@/api/types';
 import { categoryMeta } from '@/lib/categories';
-import { monthLabel, monthYear, shortDate } from '@/lib/dates';
+import { monthLabel, monthShort, monthYear, shortDate } from '@/lib/dates';
 import { isSettled, movementTitle, type Row } from '@/lib/finance';
 import { formatPercent } from '@/lib/format';
 import { useMonth } from '@/state/MonthProvider';
@@ -103,11 +103,13 @@ export function LoanItem({ loan, balance, monthKey, first }: { loan: LoanRow; ba
 }
 
 /** Selector de mes compacto: ‹ Noviembre 2026 › */
-export function MonthPill() {
+/** Selector de mes. `compact` abrevia el mes ("Dic 2026") para que quepa junto a un título. */
+export function MonthPill({ compact }: { compact?: boolean } = {}) {
   const { colors } = useAppTheme();
   const { month, isCurrent, next, prev, reset } = useMonth();
+  const name = compact ? `${monthShort(month).charAt(0).toUpperCase()}${monthShort(month).slice(1)} ${month.year}` : monthLabel(month);
   const arrow = (icon: 'chevron-back' | 'chevron-forward', onPress: () => void, label: string) => (
-    <Tap onPress={onPress} accessibilityLabel={label} scale={0.9} style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' }}>
+    <Tap onPress={onPress} accessibilityLabel={label} scale={0.9} hitSlop={6} style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' }}>
       <Ionicons name={icon} size={16} color={colors.text} />
     </Tap>
   );
@@ -116,7 +118,7 @@ export function MonthPill() {
       {arrow('chevron-back', prev, 'Mes anterior')}
       <Tap onPress={reset} disabled={false} accessibilityLabel={isCurrent ? monthLabel(month) : `${monthLabel(month)}, volver al mes actual`} scale={1}>
         <AppText variant="small" style={{ fontFamily: fontFamily.bold, paddingHorizontal: 4 }} accessibilityLiveRegion="polite">
-          {monthLabel(month)}
+          {name}
           {!isCurrent ? ' · hoy' : ''}
         </AppText>
       </Tap>

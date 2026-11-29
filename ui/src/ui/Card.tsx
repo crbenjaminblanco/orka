@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { useAppTheme } from '@/theme/ThemeProvider';
+import { Frost } from '@/kit/Surfaces';
+import { OnCard } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 
 type Props = {
@@ -13,15 +14,8 @@ type Props = {
 };
 
 export function Card({ children, style, padded = true, onPress, accessibilityLabel }: Props) {
-  const { colors, name } = useAppTheme();
-  // Superficie blanca y plana; en oscuro, un borde fino la separa del fondo.
-  const base: ViewStyle = {
-    backgroundColor: colors.surface,
-    borderRadius: radius.card,
-    padding: padded ? space.lg : 0,
-    borderWidth: name === 'dark' ? 1 : 0,
-    borderColor: colors.border,
-  };
+  // Vidrio esmerilado, igual que el resto de las tarjetas.
+  const base: ViewStyle = { borderRadius: radius.card, padding: padded ? space.lg : 0 };
   if (onPress) {
     return (
       <Pressable
@@ -29,9 +23,15 @@ export function Card({ children, style, padded = true, onPress, accessibilityLab
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
         style={({ pressed }) => [base, { opacity: pressed ? 0.85 : 1 }, style]}>
-        {children}
+        <Frost radius={radius.card} />
+        <OnCard>{children}</OnCard>
       </Pressable>
     );
   }
-  return <View style={[base, style]}>{children}</View>;
+  return (
+    <View style={[base, style]}>
+      <Frost radius={radius.card} />
+      <OnCard>{children}</OnCard>
+    </View>
+  );
 }

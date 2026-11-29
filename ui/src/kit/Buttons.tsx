@@ -24,7 +24,7 @@ export function ActionPill({ label, icon, onPress, dark }: { label: string; icon
         borderRadius: radius.pill,
         backgroundColor: dark ? colors.primary : colors.surface,
         borderWidth: dark ? 0 : 1,
-        borderColor: colors.border,
+        borderColor: colors.hairline,
       }}>
       {icon ? <Ionicons name={icon} size={16} color={fg} /> : null}
       <AppText variant="label" style={{ fontSize: 14, color: fg }}>
@@ -49,6 +49,8 @@ export function IconCircle({ icon, label, onPress, dark, size = 44 }: { icon: Ic
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: dark ? colors.primary : colors.surface,
+        borderWidth: dark ? 0 : 1,
+        borderColor: colors.hairline,
       }}>
       <Ionicons name={icon} size={size * 0.44} color={dark ? colors.onPrimary : colors.text} />
     </Tap>
@@ -60,8 +62,8 @@ export function QuickAction({ icon, label, onPress, badge }: { icon: IconName; l
   const { colors } = useAppTheme();
   return (
     <Tap onPress={onPress} accessibilityLabel={label} style={{ alignItems: 'center', gap: 6, minWidth: 72 }}>
-      <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}>
-        <Ionicons name={icon} size={21} color={colors.text} />
+      <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.hairline }}>
+        <Ionicons name={icon} size={21} color={colors.primary} />
         {badge ? (
           <View style={{ position: 'absolute', top: -2, right: -2, minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
             <AppText style={{ color: colors.onPrimary, fontFamily: fontFamily.bold, fontSize: 11 }}>{badge}</AppText>
@@ -77,7 +79,7 @@ export function QuickAction({ icon, label, onPress, badge }: { icon: IconName; l
 
 type Option<T extends string> = { value: T; label: string };
 
-/** Pestañas en píldora dentro de un carril gris: la activa en negro. */
+/** Control segmentado: carril hundido y la opción activa flota encima como una capa. */
 export function Tabs<T extends string>({ options, value, onChange }: { options: Option<T>[]; value: T; onChange: (v: T) => void }) {
   const { colors } = useAppTheme();
   return (
@@ -91,11 +93,11 @@ export function Tabs<T extends string>({ options, value, onChange }: { options: 
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
             accessibilityLabel={o.label}
-            style={{ flex: 1, height: 38, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? colors.primary : 'transparent' }}>
+            style={{ flex: 1, height: 38, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? colors.surface : 'transparent' }}>
             <AppText
               variant="label"
               numberOfLines={1}
-              style={{ fontSize: 13.5, color: active ? colors.onPrimary : colors.muted, fontFamily: active ? fontFamily.bold : fontFamily.semibold }}>
+              style={{ fontSize: 13.5, color: active ? '#FFFFFF' : '#17302C', fontFamily: fontFamily.medium }}>
               {o.label}
             </AppText>
           </Tap>
@@ -107,7 +109,6 @@ export function Tabs<T extends string>({ options, value, onChange }: { options: 
 
 /** Fila de chips con scroll horizontal. */
 export function Chips<T extends string>({ options, value, onChange }: { options: Option<T>[]; value: T; onChange: (v: T) => void }) {
-  const { colors } = useAppTheme();
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -space.lg }} contentContainerStyle={{ paddingHorizontal: space.lg, gap: space.sm }}>
       {options.map((o) => {
@@ -118,8 +119,17 @@ export function Chips<T extends string>({ options, value, onChange }: { options:
             onPress={() => onChange(o.value)}
             accessibilityState={{ selected: active }}
             accessibilityLabel={o.label}
-            style={{ height: 36, paddingHorizontal: 16, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: active ? colors.primary : colors.surface }}>
-            <AppText variant="small" style={{ color: active ? colors.onPrimary : colors.text, fontFamily: fontFamily.semibold }}>
+            style={{
+              height: 34,
+              paddingHorizontal: 15,
+              borderRadius: radius.pill,
+              justifyContent: 'center',
+              // Chips como la píldora "Ver deudas": blancos con tinta; el activo en teal profundo.
+              backgroundColor: active ? '#0F3D38' : '#FFFFFF',
+              borderWidth: 1,
+              borderColor: active ? '#0F3D38' : '#FFFFFF',
+            }}>
+            <AppText variant="small" style={{ color: active ? '#FFFFFF' : '#17302C', fontFamily: fontFamily.medium }}>
               {o.label}
             </AppText>
           </Tap>
