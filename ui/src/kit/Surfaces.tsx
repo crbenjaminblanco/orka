@@ -1,3 +1,4 @@
+import { glassBlur, ink } from '@/theme/ink';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
@@ -23,7 +24,7 @@ export function Frost({ radius: r, glow = 'none' }: { radius: number; glow?: Glo
       ) : (
         // Superficie casi invisible sobre el negro, con un brillo suave arriba (como una tarjeta de iOS).
         <>
-          <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.glass }} />
+          <View style={[{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.glass }, glassBlur]} />
           <LinearGradient colors={['rgba(255,255,255,0.06)', 'rgba(255,255,255,0)']} locations={[0, 0.5]} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
         </>
       )}
@@ -46,7 +47,7 @@ export function Frost({ radius: r, glow = 'none' }: { radius: number; glow?: Glo
           style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
         />
       ) : null}
-      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: r, borderWidth: 1, borderColor: dark ? 'rgba(255,255,255,0.14)' : colors.glassBorder }} />
+      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: r, borderWidth: 1, borderColor: dark ? ink(0.14) : colors.glassBorder }} />
     </View>
   );
 }

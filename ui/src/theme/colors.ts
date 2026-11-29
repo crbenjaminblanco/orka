@@ -68,6 +68,12 @@ export type ColorTokens = {
   aurora: readonly { color: string; opacity: number }[];
   /** Viñeteado de abajo: de transparente al tono del fondo. */
   vignette: readonly [string, string];
+  /** Canales RGB de la tinta del tema (blanco de noche, casi negro de día), para ink(alfa). */
+  inkRgb: string;
+  /** Superficie elevada opaca: ventana del chat, menús. */
+  raised: string;
+  /** Degradado del botón redondo del chat. */
+  fab: readonly [string, string];
 };
 
 /**
@@ -77,7 +83,7 @@ export type ColorTokens = {
  * Los estados son tonos claros (menta, coral, ámbar, durazno) medidos sobre el vidrio: nada de
  * verde oscuro ni morado sobre verde.
  */
-const light: ColorTokens = {
+const dark: ColorTokens = {
   bg: '#0D0E10',
   depthTop: '#07080A',
   depthBottom: '#141518',
@@ -131,9 +137,71 @@ const light: ColorTokens = {
     { color: '#FF66F4', opacity: 0.1 },
   ],
   vignette: ['rgba(7,8,10,0)', 'rgba(7,8,10,0.6)'],
+  inkRgb: '255,255,255',
+  raised: '#141518',
+  fab: ['#34353A', '#16171A'],
 };
 
-/** Orka tiene un solo look (claro); el oscuro reutiliza la misma paleta por compatibilidad. */
-const dark: ColorTokens = light;
+/**
+ * Tema claro, la misma idea de día: lienzo gris muy claro, tarjetas blancas con borde fino,
+ * tinta casi negra con jerarquía por opacidad, la aurora más tenue y los mismos acentos, más
+ * profundos para que se lean sobre blanco.
+ */
+const light: ColorTokens = {
+  bg: '#F5F6F8',
+  depthTop: '#F5F6F8',
+  depthBottom: '#ECEEF2',
+  mist: '#F5F6F8',
+  surface: 'rgba(255,255,255,0.5)',
+  surfaceAlt: 'rgba(255,255,255,0.35)',
+  border: 'rgba(13,14,16,0.12)',
+  caustic: 'rgba(255,255,255,0.9)',
+  shadow: '#0D0E10',
+  text: '#0D0E10',
+  muted: 'rgba(13,14,16,0.68)',
+  subtle: 'rgba(13,14,16,0.48)',
+  primary: '#0D0E10',
+  primarySoft: 'rgba(13,14,16,0.08)',
+  onPrimary: '#FFFFFF',
+  deepFrom: '#FFFFFF',
+  deepTo: '#EEF0F5',
+  onDeep: '#0D0E10',
+  onDeepMuted: 'rgba(13,14,16,0.68)',
+  ember: '#5B6CFF',
+  onEmber: '#FFFFFF',
+  emberText: '#3644C8',
+  emberOnLight: '#4F5BD5',
+  sand: 'rgba(13,14,16,0.12)',
+  income: '#0E9F6E',
+  incomeSoft: 'rgba(14,159,110,0.12)',
+  expense: '#E0245E',
+  expenseSoft: 'rgba(224,36,94,0.10)',
+  debt: '#6E4FF0',
+  debtSoft: 'rgba(110,79,240,0.10)',
+  warning: '#A86A00',
+  warningSoft: 'rgba(214,150,0,0.12)',
+  glass: 'rgba(255,255,255,0.42)',
+  glassBorder: 'rgba(255,255,255,0.75)',
+  blurTint: 'light',
+  hairline: 'rgba(13,14,16,0.08)',
+  track: 'rgba(13,14,16,0.08)',
+  tint: 'rgba(13,14,16,0.05)',
+  tintBorder: 'rgba(13,14,16,0.12)',
+  onTint: '#0D0E10',
+  sheet: 'rgba(255,255,255,0.72)',
+  glow: 'rgba(36,131,255,0.08)',
+  brand: '#0D0E10',
+  dock: 'rgba(255,255,255,0.6)',
+  scrim: 'rgba(13,14,16,0.3)',
+  aurora: [
+    { color: '#2483FF', opacity: 0.32 },
+    { color: '#8B7CFF', opacity: 0.26 },
+    { color: '#FF66F4', opacity: 0.22 },
+  ],
+  vignette: ['rgba(245,246,248,0)', 'rgba(245,246,248,0.25)'],
+  inkRgb: '13,14,16',
+  raised: 'rgba(255,255,255,0.66)',
+  fab: ['#FFFFFF', '#E9EBF0'],
+};
 
 export const themeColors: Record<ThemeName, ColorTokens> = { light, dark };

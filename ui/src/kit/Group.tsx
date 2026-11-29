@@ -1,3 +1,4 @@
+import { ink, fg } from '@/theme/ink';
 import { Ionicons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
@@ -9,7 +10,6 @@ import { AppText } from '@/ui/Text';
 
 import { Tap } from './Tap';
 
-const WHITE = '#FFFFFF';
 
 /**
  * Grupo al estilo de la referencia ("Account settings"): contenedor de vidrio translúcido y adentro
@@ -57,10 +57,10 @@ export function Row({
     <View style={{ borderRadius: 22, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.glassBorder }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56, paddingHorizontal: space.md, paddingVertical: space.sm }}>
         <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name={icon} size={17} color={iconColor ?? WHITE} />
+          <Ionicons name={icon} size={17} color={iconColor ?? fg()} />
         </View>
         <View style={{ flex: 1, gap: 1 }}>
-          <AppText style={{ fontFamily: fontFamily.medium, fontSize: 15, lineHeight: 20, color: WHITE }}>{title}</AppText>
+          <AppText style={{ fontFamily: fontFamily.medium, fontSize: 15, lineHeight: 20, color: fg() }}>{title}</AppText>
           {subtitle ? (
             <AppText variant="caption" tone="muted" numberOfLines={2}>
               {subtitle}
@@ -68,11 +68,11 @@ export function Row({
           ) : null}
         </View>
         {value ? (
-          <AppText variant="label" tabular style={{ color: WHITE }}>
+          <AppText variant="label" tabular style={{ color: fg() }}>
             {value}
           </AppText>
         ) : null}
-        {right ?? (onPress ? <Ionicons name="chevron-forward" size={16} color="rgba(255,255,255,0.85)" /> : null)}
+        {right ?? (onPress ? <Ionicons name="chevron-forward" size={16} color={ink(0.85)} /> : null)}
       </View>
       {children}
     </View>

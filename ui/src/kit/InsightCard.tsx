@@ -1,3 +1,4 @@
+import { ink, fg, onFg } from '@/theme/ink';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { MotiView } from 'moti';
@@ -113,21 +114,21 @@ export function InsightRow({ insight }: { insight: Insight }) {
       accessibilityLabel={`${k.group}: ${insight.title}. ${open ? translate('insight.hideWhy') : translate('insight.showWhy')}`}
       right={
         <MotiView animate={{ rotate: open ? '180deg' : '0deg' }} transition={{ type: 'timing', duration: 200 } as never}>
-          <Ionicons name="chevron-down" size={16} color="rgba(255,255,255,0.85)" />
+          <Ionicons name="chevron-down" size={16} color={ink(0.85)} />
         </MotiView>
       }>
       {open ? (
         <View style={{ paddingHorizontal: space.md, paddingBottom: space.md, paddingLeft: space.md + 36 + space.md, gap: space.sm }}>
-          <AppText variant="small" style={{ color: 'rgba(255,255,255,0.9)' }}>
+          <AppText variant="small" style={{ color: ink(0.9) }}>
             {insight.body}
           </AppText>
           {action ? (
             <Tap onPress={() => router.navigate(action.href)} accessibilityLabel={action.label} scale={0.96}>
-              <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: '#FFFFFF' }}>
-                <AppText variant="small" style={{ fontFamily: fontFamily.medium, color: '#08090B' }}>
+              <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: fg() }}>
+                <AppText variant="small" style={{ fontFamily: fontFamily.medium, color: onFg() }}>
                   {action.label}
                 </AppText>
-                <Ionicons name="arrow-forward" size={14} color="#08090B" />
+                <Ionicons name="arrow-forward" size={14} color={onFg()} />
               </View>
             </Tap>
           ) : null}

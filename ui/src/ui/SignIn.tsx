@@ -1,3 +1,4 @@
+import { ink, fg, onFg } from '@/theme/ink';
 import { Rise } from '@/kit/Reveal';
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode, type Ref } from 'react';
@@ -125,7 +126,7 @@ export function SignInScreen() {
             </AppText>
             </Rise>
             <Rise line={1}>
-            <AppText style={{ fontFamily: fontFamily.regular, fontSize: 18, lineHeight: 26, textAlign: 'center', color: 'rgba(255,255,255,0.72)' }}>
+            <AppText style={{ fontFamily: fontFamily.regular, fontSize: 18, lineHeight: 26, textAlign: 'center', color: ink(0.72) }}>
               {note || t(copy.body)}
             </AppText>
             </Rise>
@@ -133,7 +134,7 @@ export function SignInScreen() {
 
           {/* Formulario en un grupo de vidrio; cada campo es una fila como en Ajustes de iOS. */}
           <View style={{ gap: space.sm, alignSelf: 'stretch' }}>
-            <View style={{ borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', overflow: 'hidden' }}>
+            <View style={{ borderRadius: 16, backgroundColor: ink(0.05), borderWidth: 1, borderColor: ink(0.12), overflow: 'hidden' }}>
               {needsEmail ? (
                 <Field
                   icon="mail-outline"
@@ -206,12 +207,12 @@ export function SignInScreen() {
               borderRadius: 12,
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor: '#FFFFFF',
+              backgroundColor: fg(),
               opacity: !ready ? 0 : busy ? 0.7 : pressed ? 0.85 : 1,
               transform: [{ translateY: ready ? 0 : 6 }],
               ...(Platform.OS === 'web' ? ({ transitionProperty: 'opacity, transform', transitionDuration: '180ms', cursor: 'pointer' } as object) : null),
             })}>
-            <AppText style={{ fontFamily: fontFamily.semibold, fontSize: 17, color: '#0D0E10' }}>
+            <AppText style={{ fontFamily: fontFamily.semibold, fontSize: 17, color: onFg() }}>
               {busy ? t('auth.wait') : t(copy.cta)}
             </AppText>
           </Pressable>
@@ -258,20 +259,20 @@ function Field({ icon, secure, divider, inputRef, ...input }: FieldProps) {
         minHeight: 54,
         paddingHorizontal: space.lg,
         borderTopWidth: divider ? 0.5 : 0,
-        borderTopColor: 'rgba(255,255,255,0.25)',
+        borderTopColor: ink(0.25),
       }}>
-      <Ionicons name={icon} size={18} color="rgba(255,255,255,0.85)" />
+      <Ionicons name={icon} size={18} color={ink(0.85)} />
       <TextInput
         ref={inputRef}
-        placeholderTextColor="rgba(255,255,255,0.6)"
+        placeholderTextColor={ink(0.6)}
         secureTextEntry={secure && hidden}
         autoCorrect={false}
-        style={{ flex: 1, minWidth: 0, height: 54, color: '#FFFFFF', fontFamily: fontFamily.regular, fontSize: 16, outlineStyle: 'none' as never }}
+        style={{ flex: 1, minWidth: 0, height: 54, color: fg(), fontFamily: fontFamily.regular, fontSize: 16, outlineStyle: 'none' as never }}
         {...input}
       />
       {secure ? (
         <Tap onPress={() => setHidden((h) => !h)} accessibilityLabel={hidden ? t('common.showPassword') : t('common.hidePassword')} scale={0.9} style={{ padding: 6 }}>
-          <Ionicons name={hidden ? 'eye-outline' : 'eye-off-outline'} size={18} color="rgba(255,255,255,0.85)" />
+          <Ionicons name={hidden ? 'eye-outline' : 'eye-off-outline'} size={18} color={ink(0.85)} />
         </Tap>
       ) : null}
     </View>
@@ -281,8 +282,8 @@ function Field({ icon, secure, divider, inputRef, ...input }: FieldProps) {
 function Hint({ text }: { text: string }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingHorizontal: 4 }}>
-      <Ionicons name="information-circle-outline" size={16} color="rgba(255,255,255,0.72)" style={{ marginTop: 1 }} />
-      <AppText style={{ flex: 1, fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: 'rgba(255,255,255,0.72)' }}>{text}</AppText>
+      <Ionicons name="information-circle-outline" size={16} color={ink(0.72)} style={{ marginTop: 1 }} />
+      <AppText style={{ flex: 1, fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: ink(0.72) }}>{text}</AppText>
     </View>
   );
 }
@@ -301,7 +302,7 @@ function Drift({ children }: { children: ReactNode }) {
 function TextLink({ label, onPress }: { label: string; onPress: () => void }) {
   return (
     <Tap onPress={onPress} accessibilityLabel={label} scale={0.97} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: space.md }}>
-      <AppText style={{ fontFamily: fontFamily.medium, fontSize: 15, color: '#FFFFFF' }}>{label}</AppText>
+      <AppText style={{ fontFamily: fontFamily.medium, fontSize: 15, color: fg() }}>{label}</AppText>
     </Tap>
   );
 }

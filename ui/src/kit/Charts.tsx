@@ -1,3 +1,4 @@
+import { fg, ink, onFg } from '@/theme/ink';
 import { useState, type ReactNode } from 'react';
 import { Pressable, View, type LayoutChangeEvent } from 'react-native';
 import { GLOWS , AppText } from '@/ui/Text';
@@ -13,13 +14,12 @@ function useWidth(initial = 320) {
   return { width, onLayout: (e: LayoutChangeEvent) => setWidth(Math.max(120, e.nativeEvent.layout.width)) };
 }
 
-/** Globo negro con el valor, sobre el punto o la barra elegida. */
+/** Globo con el valor (relleno de tinta), sobre el punto o la barra elegida. */
 function Tooltip({ x, y, text }: { x: number; y: number; text: string }) {
-  const { colors } = useAppTheme();
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: x, top: y, transform: [{ translateX: -50 }], width: 100, alignItems: 'center' }}>
-      <View style={{ backgroundColor: colors.brand, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
-        <AppText style={{ color: '#FFFFFF', fontFamily: fontFamily.bold, fontSize: 12 }} numberOfLines={1}>
+      <View style={{ backgroundColor: fg(), borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
+        <AppText style={{ color: onFg(), fontFamily: fontFamily.bold, fontSize: 12 }} numberOfLines={1}>
           {text}
         </AppText>
       </View>
@@ -63,8 +63,8 @@ export function BarChart({ data, format, height = 150, initial }: { data: Point[
               height={h}
               rx={Math.min(10, bar / 2)}
               // Barras grises apenas visibles; la elegida con el degradado del acento.
-              fill={on ? 'url(#bar-glow)' : 'rgba(255,255,255,0.16)'}
-              stroke={on ? 'none' : 'rgba(255,255,255,0.22)'}
+              fill={on ? 'url(#bar-glow)' : ink(0.16)}
+              stroke={on ? 'none' : ink(0.22)}
               strokeWidth={1}
             />
           );

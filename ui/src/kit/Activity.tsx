@@ -1,3 +1,4 @@
+import { fg, ink } from '@/theme/ink';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Children, createContext, useContext, type ReactNode } from 'react';
@@ -101,8 +102,8 @@ export function ActivityTile({
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 6 }}>
             {badge ? (
-              <View style={{ flexShrink: 1, height: 24, paddingHorizontal: 10, borderRadius: 12, backgroundColor: colors.brand, justifyContent: 'center', marginBottom: 4 }}>
-                <AppText numberOfLines={1} style={{ fontFamily: fontFamily.medium, fontSize: 11, lineHeight: 14, color: '#FFFFFF' }}>
+              <View style={{ flexShrink: 1, height: 24, paddingHorizontal: 10, borderRadius: 12, backgroundColor: ink(0.08), justifyContent: 'center', marginBottom: 4 }}>
+                <AppText numberOfLines={1} style={{ fontFamily: fontFamily.medium, fontSize: 11, lineHeight: 14, color: fg() }}>
                   {badge}
                 </AppText>
               </View>
@@ -134,12 +135,12 @@ function RingIcon({ icon, pct, glow }: { icon: IconName; pct: number; glow: Glow
             ))}
           </SvgGradient>
         </Defs>
-        <Circle cx={RING / 2} cy={RING / 2} r={r} stroke="rgba(255,255,255,0.14)" strokeWidth={3} fill="none" />
+        <Circle cx={RING / 2} cy={RING / 2} r={r} stroke={ink(0.14)} strokeWidth={3} fill="none" />
         <Circle cx={RING / 2} cy={RING / 2} r={r} stroke={`url(#${id})`} strokeWidth={3} fill="none" strokeLinecap="round" strokeDasharray={`${c * p} ${c}`} />
       </Svg>
       <View style={{ width: RING - 16, height: RING - 16, borderRadius: (RING - 16) / 2, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
         <LinearGradient colors={[...stops] as [string, string, ...string[]]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
-        <Ionicons name={icon} size={18} color="#FFFFFF" />
+        <Ionicons name={icon} size={18} color={fg()} />
       </View>
     </View>
   );

@@ -1,3 +1,4 @@
+import { fg } from '@/theme/ink';
 import { Rise } from '@/kit/Reveal';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -53,7 +54,7 @@ export function Screen({ title, subtitle, back, right, header, children, refresh
                 alignItems: 'center',
                 justifyContent: 'center',
               }}>
-              <Ionicons name="chevron-back" size={26} color="#FFFFFF" />
+              <Ionicons name="chevron-back" size={26} color={fg()} />
             </Pressable>
           )}
           <View style={{ flex: 1 }}>

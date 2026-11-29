@@ -1,3 +1,4 @@
+import { fg } from '@/theme/ink';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, View } from 'react-native';
 
@@ -80,7 +81,7 @@ export function SectionHeader({ title, action, onAction }: { title: string; acti
   return (
     // Encabezado de grupo al estilo iOS: chico y en gris, pegado al grupo que nombra.
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.lg, marginBottom: -space.sm, marginTop: space.xs }}>
-      <AppText variant="small" accessibilityRole="header" style={{ fontFamily: fontFamily.medium, color: '#FFFFFF' }}>
+      <AppText variant="small" accessibilityRole="header" style={{ fontFamily: fontFamily.medium, color: fg() }}>
         {title}
       </AppText>
       {action && onAction && (

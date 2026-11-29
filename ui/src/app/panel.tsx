@@ -1,3 +1,4 @@
+import { ink, fg , glassBlur } from '@/theme/ink';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { View } from 'react-native';
@@ -49,7 +50,7 @@ export default function Home() {
   const header = (
     <View style={{ gap: space.lg }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-        <AppText accessibilityRole="header" style={{ flex: 1, fontFamily: fontFamily.semibold, fontSize: 28, lineHeight: 31, letterSpacing: -1.1, color: '#FFFFFF' }}>
+        <AppText accessibilityRole="header" style={{ flex: 1, fontFamily: fontFamily.semibold, fontSize: 28, lineHeight: 31, letterSpacing: -1.1, color: fg() }}>
           {t('panel.hello')}
           {name ? ',' : ''}
           {name ? '\n' : ''}
@@ -59,7 +60,7 @@ export default function Home() {
       </View>
       <View style={{ gap: space.md }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <AppText variant="small" style={{ color: 'rgba(255,255,255,0.9)' }}>
+          <AppText variant="small" style={{ color: ink(0.9) }}>
             {t('panel.today', { date: todayLabel() })}
           </AppText>
           <MonthPill compact />
@@ -67,7 +68,7 @@ export default function Home() {
         <View style={{ gap: space.xs }}>
           <View style={{ gap: space.sm }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <AppText variant="small" style={{ color: 'rgba(255,255,255,0.9)' }}>
+              <AppText variant="small" style={{ color: ink(0.9) }}>
                 {t('panel.advice')}
               </AppText>
               <SeeMore label={t('panel.moreAdvice')} onPress={() => router.navigate('/assistant?consejos=1')} />
@@ -76,8 +77,8 @@ export default function Home() {
           </View>
           {/* Pegado al consejo: es la forma de seguir esa idea con Orka. */}
           <Tap onPress={() => router.navigate('/assistant')} accessibilityLabel={t('panel.ask')} scale={0.98} style={{ marginTop: 10 }}>
-            <View style={{ height: 50, borderRadius: 16, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 14, paddingRight: 16, backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' }}>
-              <OrkaAIMark size={22} color="#FFFFFF" spark={colors.ember} />
+            <View style={{ height: 50, borderRadius: 16, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 14, paddingRight: 16, backgroundColor: ink(0.06), borderWidth: 1, borderColor: ink(0.14) }}>
+              <OrkaAIMark size={22} color={fg()} spark={colors.ember} />
               <AskPrompt label={t('panel.ask')} />
             </View>
           </Tap>
@@ -92,12 +93,12 @@ export default function Home() {
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.lg }}>
         <View style={{ flex: 1, gap: 2 }}>
           <Rise>
-          <AppText variant="small" style={{ color: 'rgba(255,255,255,0.75)' }}>
+          <AppText variant="small" style={{ color: ink(0.75) }}>
             {t('panel.today', { date: todayLabel() })}
           </AppText>
           </Rise>
           <Rise line={1}>
-          <AppText accessibilityRole="header" style={{ fontFamily: fontFamily.semibold, fontSize: 40, lineHeight: 44, letterSpacing: -1.8, color: '#FFFFFF' }}>
+          <AppText accessibilityRole="header" style={{ fontFamily: fontFamily.semibold, fontSize: 40, lineHeight: 44, letterSpacing: -1.8, color: fg() }}>
             {t('panel.hello')}
             {name ? ', ' : ''}
             {name ? <Em glow="aurora">{name}</Em> : null}
@@ -106,10 +107,10 @@ export default function Home() {
         </View>
         <MonthPill compact />
       </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg, paddingVertical: space.md, paddingHorizontal: space.lg, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg, paddingVertical: space.md, paddingHorizontal: space.lg, borderRadius: 18, backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.glassBorder, ...(glassBlur as object) }}>
         <Ionicons name="bulb-outline" size={20} color={colors.ember} />
         <View style={{ flex: 1, gap: 2 }}>
-          <AppText variant="caption" style={{ color: 'rgba(255,255,255,0.7)' }}>
+          <AppText variant="caption" style={{ color: ink(0.7) }}>
             {t('panel.advice')}
           </AppText>
           <AdviceLine insight={advice} text={t('insight.none')} compact />
@@ -227,8 +228,8 @@ function Body({ data }: { data: PeriodResponse }) {
                 {fmt.money(Math.abs(budget.free))}
               </AppText>
               {budget.income > 0 && budget.free > 0 ? (
-                <View style={{ height: 26, paddingHorizontal: 10, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.14)', justifyContent: 'center' }}>
-                  <AppText style={{ fontFamily: fontFamily.medium, fontSize: 12, lineHeight: 16, color: '#FFFFFF' }}>
+                <View style={{ height: 26, paddingHorizontal: 10, borderRadius: 13, backgroundColor: ink(0.14), justifyContent: 'center' }}>
+                  <AppText style={{ fontFamily: fontFamily.medium, fontSize: 12, lineHeight: 16, color: fg() }}>
                     {formatPercent((budget.free / budget.income) * 100)}
                   </AppText>
                 </View>
@@ -318,7 +319,7 @@ function Body({ data }: { data: PeriodResponse }) {
 function SeeMore({ label, onPress }: { label: string; onPress: () => void }) {
   return (
     <Tap onPress={onPress} accessibilityLabel={label} scale={0.95} hitSlop={10}>
-      <AppText variant="small" style={{ color: 'rgba(255,255,255,0.9)' }}>
+      <AppText variant="small" style={{ color: ink(0.9) }}>
         {label}
       </AppText>
     </Tap>
@@ -334,7 +335,7 @@ function AdviceLine({ insight, text, compact }: { insight?: Insight; text?: stri
   const go = insight ? () => router.navigate(insight.action ? insight.action.href : '/assistant') : () => router.navigate('/assistant');
   return (
     <Tap onPress={go} accessibilityLabel={line} scale={0.99}>
-      <AppText style={{ fontFamily: fontFamily.light, fontSize: compact ? 17 : 20, lineHeight: compact ? 24 : 28, letterSpacing: -0.3, color: '#FFFFFF' }}>{`“${line}”`}</AppText>
+      <AppText style={{ fontFamily: fontFamily.light, fontSize: compact ? 17 : 20, lineHeight: compact ? 24 : 28, letterSpacing: -0.3, color: fg() }}>{`“${line}”`}</AppText>
     </Tap>
   );
 }

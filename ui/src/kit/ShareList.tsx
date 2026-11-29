@@ -1,3 +1,4 @@
+import { fg } from '@/theme/ink';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -23,7 +24,7 @@ export type ShareLens = 'category' | 'account' | 'priority' | 'kind' | 'group';
 
 /** Del más oscuro al más claro, en el orden de la lista. */
 /** Categorías en orden fijo: tonos claros que se leen sobre el teal (sin morados ni verdes oscuros); van con nombre y monto al lado. */
-export const SHARE_SHADES = ['#FFFFFF', '#7C8CFF', '#3DDC97', '#FF66F4', '#2483FF', '#FFD166', '#B49BFF'];
+export const SHARE_SHADES = [fg(), '#7C8CFF', '#3DDC97', '#FF66F4', '#2483FF', '#FFD166', '#B49BFF'];
 
 const PRIORITY_KEY: Record<string, MessageKey> = {
   must: 'priority.must',

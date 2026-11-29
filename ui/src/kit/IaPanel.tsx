@@ -1,3 +1,4 @@
+import { fg, glassBlur, ink, themeTokens } from '@/theme/ink';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect } from 'react';
@@ -10,7 +11,6 @@ import { fontFamily, layout, space } from '@/theme/tokens';
 import { DroneMark } from '@/ui/Brand';
 import { AppText } from '@/ui/Text';
 
-const WHITE = '#FFFFFF';
 const FAB = 60;
 const EDGE = space.xl;
 
@@ -51,15 +51,16 @@ export function IaPanel() {
             height: panelHeight,
             borderRadius: 24,
             overflow: 'hidden',
-            backgroundColor: '#141518',
+            backgroundColor: themeTokens().raised,
+            ...glassBlur,
             borderWidth: 1,
-            borderColor: 'rgba(255,255,255,0.14)',
+            borderColor: ink(0.14),
             boxShadow: '0 24px 60px -12px rgba(0,0,0,0.7)',
             zIndex: 40,
           }}>
-          <View style={{ height: 52, paddingLeft: space.lg, paddingRight: space.sm, flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.08)' }}>
-            <Ionicons name="sparkles" size={16} color={WHITE} />
-            <AppText style={{ marginLeft: space.sm, flex: 1, fontFamily: fontFamily.semibold, fontSize: 15, color: WHITE }}>{t('tabs.ai')}</AppText>
+          <View style={{ height: 52, paddingLeft: space.lg, paddingRight: space.sm, flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: ink(0.08) }}>
+            <Ionicons name="sparkles" size={16} color={fg()} />
+            <AppText style={{ marginLeft: space.sm, flex: 1, fontFamily: fontFamily.semibold, fontSize: 15, color: fg() }}>{t('tabs.ai')}</AppText>
             <Pressable
               onPress={() => setOpen(false)}
               accessibilityRole="button"
@@ -71,11 +72,11 @@ export function IaPanel() {
                   borderRadius: 18,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backgroundColor: (state as Hover).hovered ? 'rgba(255,255,255,0.1)' : 'transparent',
+                  backgroundColor: (state as Hover).hovered ? ink(0.1) : 'transparent',
                   cursor: 'pointer',
                 }) as object
               }>
-              <Ionicons name="close" size={20} color={WHITE} />
+              <Ionicons name="close" size={20} color={fg()} />
             </Pressable>
           </View>
           <View style={{ flex: 1 }}>
@@ -102,7 +103,7 @@ export function IaPanel() {
             alignItems: 'center',
             justifyContent: 'center',
             borderWidth: 1,
-            borderColor: focused ? WHITE : 'rgba(255,255,255,0.35)',
+            borderColor: focused ? fg() : ink(0.35),
             boxShadow: '0 14px 30px -10px rgba(0,0,0,0.75)',
             transform: [{ scale: hovered ? 1.06 : 1 }],
             transitionProperty: 'transform',
@@ -112,8 +113,8 @@ export function IaPanel() {
             zIndex: 41,
           } as object;
         }}>
-        <LinearGradient colors={['#34353A', '#16171A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
-        {open ? <Ionicons name="close" size={26} color={WHITE} /> : <DroneMark size={38} />}
+        <LinearGradient colors={[...themeTokens().fab] as [string, string]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
+        {open ? <Ionicons name="close" size={26} color={fg()} /> : <DroneMark size={38} />}
       </Pressable>
     </>
   );

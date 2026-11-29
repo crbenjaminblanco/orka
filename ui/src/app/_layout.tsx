@@ -146,7 +146,7 @@ function Shell() {
   // Un solo árbol para teléfono y sitio: al cruzar 1024 px no se pierde dónde estabas.
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <StatusBar style={site || name === 'dark' ? 'light' : 'dark'} />
+      <StatusBar style={name === 'dark' ? 'light' : 'dark'} />
       {site ? <TopBar /> : null}
       <View style={{ flex: 1 }}>
         {stack}

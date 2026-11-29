@@ -1,3 +1,4 @@
+import { ink, fg } from '@/theme/ink';
 import { Ionicons } from '@expo/vector-icons';
 import { Link, router } from 'expo-router';
 import { useRef, useState } from 'react';
@@ -232,7 +233,7 @@ function Body({ data }: { data: PeriodResponse }) {
         {site ? null : (
         <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: space.md }}>
           {cards.map((b, i) => (
-            <View key={b.bank} style={{ width: i === index ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: i === index ? '#FFFFFF' : 'rgba(255,255,255,0.4)' }} />
+            <View key={b.bank} style={{ width: i === index ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: i === index ? fg() : ink(0.4) }} />
           ))}
         </View>
         )}
@@ -321,7 +322,7 @@ function Body({ data }: { data: PeriodResponse }) {
 function AddChip({ label, href }: { label: string; href: string }) {
   return (
     <Link href={href as never}>
-      <View style={{ minHeight: 36, paddingHorizontal: 14, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.14)' }}>
+      <View style={{ minHeight: 36, paddingHorizontal: 14, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: ink(0.14) }}>
         <AppText variant="label">{label}</AppText>
       </View>
     </Link>

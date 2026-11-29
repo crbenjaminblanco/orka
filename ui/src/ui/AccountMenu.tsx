@@ -1,3 +1,4 @@
+import { fg, ink, onFg } from '@/theme/ink';
 import { Ionicons } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
@@ -11,7 +12,9 @@ import { Tap } from '@/kit/Tap';
 import { AuthError } from '@/lib/cognito';
 import { AUTH_ENABLED, useAuth } from '@/state/Auth';
 import { useAvatarPhoto } from '@/state/AvatarPhoto';
-import { useAppTheme } from '@/theme/ThemeProvider';
+import { Chips } from '@/kit/Buttons';
+import type { MessageKey } from '@/i18n/messages';
+import { useAppTheme, type ThemePref } from '@/theme/ThemeProvider';
 import { fontFamily, layout, radius, space } from '@/theme/tokens';
 import { AppText } from '@/ui/Text';
 import { LanguageMenu, languageName } from '@/ui/LanguageMenu';
@@ -26,6 +29,9 @@ function strong(password: string) {
  * Avatar de la cuenta, el mismo en cada pestaña. Abre el menú: quién eres, contraseña y salir.
  * En local (sin Cognito) igual abre el menú, con salario y Más, porque no hay sesión que cerrar.
  */
+/** Nombre de cada opción de tema: Sistema sigue al teléfono o la computadora. */
+const THEME_LABEL: Record<ThemePref, MessageKey> = { system: 'account.themeSystem', light: 'account.themeLight', dark: 'account.themeDark' };
+
 export function AccountButton({ size = 40 }: { size?: number }) {
   const me = useMe();
   const auth = useAuth();
@@ -57,6 +63,8 @@ function AccountSheet({ open, name, onClose }: { open: boolean; name: string; on
   const photo = useAvatarPhoto();
   const [changing, setChanging] = useState(false);
   const [languageOpen, setLanguageOpen] = useState(false);
+  const [themeOpen, setThemeOpen] = useState(false);
+  const theme = useAppTheme();
   const [previous, setPrevious] = useState('');
   const [next, setNext] = useState('');
   const [busy, setBusy] = useState(false);
@@ -170,6 +178,21 @@ function AccountSheet({ open, name, onClose }: { open: boolean; name: string; on
                 </View>
               ) : null}
             </View>
+            <View>
+              <Row icon={theme.name === 'light' ? 'sunny-outline' : 'moon-outline'} title={t('account.theme')} body={t(THEME_LABEL[theme.pref])} onPress={() => setThemeOpen((value) => !value)} />
+              {themeOpen ? (
+                <View style={{ paddingLeft: 36, paddingBottom: space.xs }}>
+                  <Chips<ThemePref>
+                    options={(['system', 'light', 'dark'] as const).map((value) => ({ value, label: t(THEME_LABEL[value]) }))}
+                    value={theme.pref}
+                    onChange={(value) => {
+                      setThemeOpen(false);
+                      theme.setPref(value);
+                    }}
+                  />
+                </View>
+              ) : null}
+            </View>
             {AUTH_ENABLED ? (
               <>
                 <Row icon="key-outline" title={t('account.password')} body={t('account.passwordBody')} onPress={() => setChanging((v) => !v)} />
@@ -178,8 +201,8 @@ function AccountSheet({ open, name, onClose }: { open: boolean; name: string; on
                     <Secret value={previous} onChangeText={setPrevious} placeholder={t('account.current')} />
                     <Secret value={next} onChangeText={setNext} placeholder={t('account.next')} />
                     <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
-                      <Ionicons name="information-circle-outline" size={16} color="rgba(255,255,255,0.72)" style={{ marginTop: 1 }} />
-                      <AppText style={{ flex: 1, fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: 'rgba(255,255,255,0.72)' }}>{t('auth.passwordHint')}</AppText>
+                      <Ionicons name="information-circle-outline" size={16} color={ink(0.72)} style={{ marginTop: 1 }} />
+                      <AppText style={{ flex: 1, fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18, color: ink(0.72) }}>{t('auth.passwordHint')}</AppText>
                     </View>
                     {error ? (
                       <AppText variant="small" style={{ color: colors.expense }}>
@@ -187,8 +210,8 @@ function AccountSheet({ open, name, onClose }: { open: boolean; name: string; on
                       </AppText>
                     ) : null}
                     <Tap onPress={savePassword} disabled={!previous || !strong(next) || busy} accessibilityLabel={t('account.save')} scale={0.98}>
-                      <View style={{ height: 48, borderRadius: 24, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', opacity: previous && strong(next) ? 1 : 0.55 }}>
-                        <AppText style={{ fontFamily: fontFamily.semibold, fontSize: 15, color: colors.brand }}>{busy ? t('account.saving') : t('account.save')}</AppText>
+                      <View style={{ height: 48, borderRadius: 24, backgroundColor: fg(), alignItems: 'center', justifyContent: 'center', opacity: previous && strong(next) ? 1 : 0.55 }}>
+                        <AppText style={{ fontFamily: fontFamily.semibold, fontSize: 15, color: onFg() }}>{busy ? t('account.saving') : t('account.save')}</AppText>
                       </View>
                     </Tap>
                   </View>
@@ -208,7 +231,7 @@ function AccountSheet({ open, name, onClose }: { open: boolean; name: string; on
 
 function Row({ icon, title, body, onPress, danger }: { icon: keyof typeof Ionicons.glyphMap; title: string; body?: string; onPress: () => void; danger?: boolean }) {
   const { colors } = useAppTheme();
-  const tint = danger ? colors.expense : '#FFFFFF';
+  const tint = danger ? colors.expense : fg();
   return (
     <Pressable
       onPress={onPress}
@@ -234,20 +257,20 @@ function Secret({ value, onChangeText, placeholder }: { value: string; onChangeT
   const [hidden, setHidden] = useState(true);
   const { t } = useI18n();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 48, paddingHorizontal: space.md, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.1)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.28)' }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 48, paddingHorizontal: space.md, borderRadius: 14, backgroundColor: ink(0.1), borderWidth: 1, borderColor: ink(0.28) }}>
       <TextInput
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor="rgba(255,255,255,0.55)"
+        placeholderTextColor={ink(0.55)}
         secureTextEntry={hidden}
         autoCapitalize="none"
         autoCorrect={false}
         textContentType="password"
-        style={{ flex: 1, height: 48, color: '#FFFFFF', fontFamily: fontFamily.regular, fontSize: 16, outlineStyle: 'none' as never }}
+        style={{ flex: 1, height: 48, color: fg(), fontFamily: fontFamily.regular, fontSize: 16, outlineStyle: 'none' as never }}
       />
       <Tap onPress={() => setHidden((h) => !h)} accessibilityLabel={hidden ? t('common.showPassword') : t('common.hidePassword')} scale={0.9} style={{ padding: 6 }}>
-        <Ionicons name={hidden ? 'eye-outline' : 'eye-off-outline'} size={18} color="rgba(255,255,255,0.85)" />
+        <Ionicons name={hidden ? 'eye-outline' : 'eye-off-outline'} size={18} color={ink(0.85)} />
       </Tap>
     </View>
   );

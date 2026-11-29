@@ -1,3 +1,4 @@
+import { ink, fg } from '@/theme/ink';
 import { Fragment, type ReactNode } from 'react';
 import { View } from 'react-native';
 
@@ -94,7 +95,7 @@ function inline(text: string, color: string, strong: string): ReactNode[] {
   return out;
 }
 
-export function Markdown({ text, color = '#FFFFFF', strong = '#FFFFFF', size = 15.5 }: { text: string; color?: string; strong?: string; size?: number }) {
+export function Markdown({ text, color = fg(), strong = fg(), size = 15.5 }: { text: string; color?: string; strong?: string; size?: number }) {
   const line = Math.round(size * 1.45);
   const body = { color, fontSize: size, lineHeight: line, fontFamily: fontFamily.regular };
   return (
@@ -118,7 +119,7 @@ export function Markdown({ text, color = '#FFFFFF', strong = '#FFFFFF', size = 1
           );
         if (b.kind === 'row')
           return (
-            <View key={i} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.md, paddingVertical: 4, borderBottomWidth: 0.5, borderBottomColor: 'rgba(255,255,255,0.18)' }}>
+            <View key={i} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.md, paddingVertical: 4, borderBottomWidth: 0.5, borderBottomColor: ink(0.18) }}>
               {b.cells.map((c, j) => (
                 <AppText key={j} style={{ ...body, flexShrink: 1, textAlign: j === b.cells.length - 1 && j > 0 ? 'right' : 'left' }}>
                   {inline(c, color, strong)}

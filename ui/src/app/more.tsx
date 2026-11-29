@@ -1,3 +1,4 @@
+import { ink } from '@/theme/ink';
 import { Ionicons } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
 import { Alert, Platform, Pressable, View } from 'react-native';
@@ -88,7 +89,7 @@ export default function More() {
 
       <View style={{ alignItems: 'center', gap: space.sm, paddingTop: space.xl, paddingBottom: space.lg }}>
         <OrkaTile size={44} />
-        <AppText variant="caption" style={{ color: 'rgba(255,255,255,0.88)' }}>
+        <AppText variant="caption" style={{ color: ink(0.88) }}>
           {t('more.footer')}
         </AppText>
       </View>

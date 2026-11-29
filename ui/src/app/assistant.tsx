@@ -1,3 +1,4 @@
+import { fg, ink, onFg } from '@/theme/ink';
 import { translate , useI18n } from '@/i18n';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -46,8 +47,7 @@ const FILTERS: { value: Filter; label: MessageKey }[] = [
 
 const published = process.env.EXPO_PUBLIC_STATIC === '1';
 
-const WHITE = '#FFFFFF';
-const glassPill = { backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' } as const;
+const glassPill = { backgroundColor: ink(0.06), borderWidth: 1, borderColor: ink(0.14) } as const;
 
 /** Logo junto a Orka; foto (o inicial) junto a lo que escribes. */
 function ChatFace({ who }: { who: 'orka' | 'me' }) {
@@ -87,7 +87,7 @@ function NavButton({ icon, label, onPress }: { icon: React.ComponentProps<typeof
   return (
     <Tap onPress={onPress} accessibilityLabel={label} scale={0.9}>
       <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', ...glassPill }}>
-        <Ionicons name={icon} size={20} color={WHITE} />
+        <Ionicons name={icon} size={20} color={fg()} />
       </View>
     </Tap>
   );
@@ -216,12 +216,12 @@ export default function Assistant({ embedded = false, height }: { embedded?: boo
         borderRadius: 28,
         paddingLeft: 6,
         paddingRight: 6,
-        backgroundColor: 'rgba(255,255,255,0.06)',
+        backgroundColor: ink(0.06),
         borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.14)',
+        borderColor: ink(0.14),
       }}>
-      <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' }}>
-        <OrkaAIMark size={18} color={WHITE} />
+      <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: ink(0.08), alignItems: 'center', justifyContent: 'center' }}>
+        <OrkaAIMark size={18} color={fg()} />
       </View>
       <View style={{ flex: 1, minWidth: 0, height: '100%', justifyContent: 'center' }}>
         <TextInput
@@ -229,15 +229,15 @@ export default function Assistant({ embedded = false, height }: { embedded?: boo
           onChangeText={setText}
           editable={enabled}
           placeholder=""
-          placeholderTextColor="rgba(255,255,255,0.5)"
+          placeholderTextColor={ink(0.5)}
           onSubmitEditing={() => send(text)}
           returnKeyType="send"
           accessibilityLabel={t('assistant.askA11y')}
-          style={{ flex: 1, minWidth: 0, height: '100%', color: WHITE, fontFamily: fontFamily.regular, fontSize: 16, outlineStyle: 'none' as never }}
+          style={{ flex: 1, minWidth: 0, height: '100%', color: fg(), fontFamily: fontFamily.regular, fontSize: 16, outlineStyle: 'none' as never }}
         />
         {!text ? (
           <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, justifyContent: 'center' }}>
-            {enabled ? <AskPrompt label={t('assistant.ask')} /> : <AppText variant="body" numberOfLines={1} style={{ color: 'rgba(255,255,255,0.85)' }}>{t('assistant.askOff')}</AppText>}
+            {enabled ? <AskPrompt label={t('assistant.ask')} /> : <AppText variant="body" numberOfLines={1} style={{ color: ink(0.85) }}>{t('assistant.askOff')}</AppText>}
           </View>
         ) : null}
       </View>
@@ -246,8 +246,8 @@ export default function Assistant({ embedded = false, height }: { embedded?: boo
         disabled={!enabled || (!sending && !text.trim())}
         accessibilityLabel={sending ? t('assistant.stop') : t('assistant.send')}
         scale={0.9}
-        style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: WHITE, alignItems: 'center', justifyContent: 'center' }}>
-        {sending ? <View style={{ width: 14, height: 14, borderRadius: 3, backgroundColor: colors.brand }} /> : <Ionicons name="arrow-up" size={20} color={colors.brand} />}
+        style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: fg(), alignItems: 'center', justifyContent: 'center' }}>
+        {sending ? <View style={{ width: 14, height: 14, borderRadius: 3, backgroundColor: onFg() }} /> : <Ionicons name="arrow-up" size={20} color={onFg()} />}
       </Tap>
     </View>
   );
@@ -290,7 +290,7 @@ export default function Assistant({ embedded = false, height }: { embedded?: boo
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 48 }}>
               {chatOpen ? <NavButton icon="chevron-back" label={t('assistant.backTips')} onPress={() => setChatOpen(false)} /> : <View style={{ width: 44 }} />}
               {chatOpen ? (
-                <AppText accessibilityRole="header" style={{ fontFamily: fontFamily.medium, fontSize: 18, color: WHITE }}>
+                <AppText accessibilityRole="header" style={{ fontFamily: fontFamily.medium, fontSize: 18, color: fg() }}>
                   {t('assistant.thread')}
                 </AppText>
               ) : (
@@ -326,7 +326,7 @@ export default function Assistant({ embedded = false, height }: { embedded?: boo
                 </View>
                 <View style={{ alignItems: 'center', gap: 12, paddingBottom: 4 }}>
                   <Rise>
-                  <AppText style={{ fontFamily: fontFamily.semibold, fontSize: embedded ? 28 : 36, lineHeight: embedded ? 31 : 39, letterSpacing: embedded ? -1 : -1.5, textAlign: 'center', color: '#FFFFFF' }}>
+                  <AppText style={{ fontFamily: fontFamily.semibold, fontSize: embedded ? 28 : 36, lineHeight: embedded ? 31 : 39, letterSpacing: embedded ? -1 : -1.5, textAlign: 'center', color: fg() }}>
                     {t('assistant.helpA')}<Em glow="ember">{t('assistant.helpEm')}</Em>{t('assistant.helpB')}{name ? ',' : '?'}
                     {name ? (
                       <>
@@ -337,15 +337,15 @@ export default function Assistant({ embedded = false, height }: { embedded?: boo
                   </AppText>
                   </Rise>
                   <Rise line={1}>
-                  <AppText variant="small" style={{ color: 'rgba(255,255,255,0.72)' }}>
+                  <AppText variant="small" style={{ color: ink(0.72) }}>
                     {t('assistant.role')}
                   </AppText>
                   </Rise>
                   {/* Solo "Ver consejos": las preguntas se escriben abajo, así queda espacio. */}
                   {!enabled ? (
                     <View style={{ marginTop: 6, alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: 22, ...glassPill }}>
-                      <Ionicons name="information-circle-outline" size={20} color={WHITE} />
-                      <AppText variant="small" style={{ flex: 1, color: WHITE }}>
+                      <Ionicons name="information-circle-outline" size={20} color={fg()} />
+                      <AppText variant="small" style={{ flex: 1, color: fg() }}>
                         {published ? t('assistant.chatOffWeb') : t('assistant.chatOffLocal')}
                       </AppText>
                     </View>
@@ -357,9 +357,9 @@ export default function Assistant({ embedded = false, height }: { embedded?: boo
                     }}
                     accessibilityLabel={t('assistant.tips')}
                     scale={0.98}>
-                    <View style={{ height: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: WHITE, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <View style={{ height: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: fg(), flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                       <Ionicons name="bulb-outline" size={15} color={colors.emberOnLight} />
-                      <AppText variant="small" style={{ fontFamily: fontFamily.medium, color: '#0D0E10' }}>
+                      <AppText variant="small" style={{ fontFamily: fontFamily.medium, color: onFg() }}>
                         {t('assistant.tips')}
                       </AppText>
                     </View>
@@ -370,8 +370,8 @@ export default function Assistant({ embedded = false, height }: { embedded?: boo
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.sm, marginTop: embedded ? 4 : 2 }}>
                       {(['assistant.suggest1', 'assistant.suggest2', 'assistant.suggest3'] as const).map((key) => (
                         <Tap key={key} onPress={() => send(t(key))} accessibilityLabel={t(key)} scale={0.96}>
-                          <View style={{ height: 32, paddingHorizontal: 12, borderRadius: 16, justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' }}>
-                            <AppText variant="caption" style={{ color: 'rgba(255,255,255,0.85)', fontFamily: fontFamily.medium }}>
+                          <View style={{ height: 32, paddingHorizontal: 12, borderRadius: 16, justifyContent: 'center', backgroundColor: ink(0.06), borderWidth: 1, borderColor: ink(0.12) }}>
+                            <AppText variant="caption" style={{ color: ink(0.85), fontFamily: fontFamily.medium }}>
                               {t(key)}
                             </AppText>
                           </View>
@@ -401,12 +401,12 @@ export default function Assistant({ embedded = false, height }: { embedded?: boo
                   scale={0.98}
                   style={{ alignSelf: 'flex-start', minHeight: 36, justifyContent: 'center' }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-                    <Ionicons name="chevron-back" size={16} color="rgba(255,255,255,0.92)" />
-                    <AppText style={{ fontFamily: fontFamily.regular, fontSize: 16, color: 'rgba(255,255,255,0.92)' }}>{t('assistant.back')}</AppText>
+                    <Ionicons name="chevron-back" size={16} color={ink(0.92)} />
+                    <AppText style={{ fontFamily: fontFamily.regular, fontSize: 16, color: ink(0.92) }}>{t('assistant.back')}</AppText>
                   </View>
                 </Tap>
                 <View style={{ gap: 6 }}>
-                  <AppText accessibilityRole="header" style={{ fontFamily: fontFamily.light, fontSize: 34, lineHeight: 40, letterSpacing: -0.8, color: WHITE }}>
+                  <AppText accessibilityRole="header" style={{ fontFamily: fontFamily.light, fontSize: 34, lineHeight: 40, letterSpacing: -0.8, color: fg() }}>
                     {t('assistant.advice')}
                   </AppText>
                   <AppText variant="small" style={{ color: colors.subtle }}>
@@ -435,10 +435,10 @@ export default function Assistant({ embedded = false, height }: { embedded?: boo
                         borderBottomLeftRadius: mine ? 22 : 6,
                         paddingHorizontal: 16,
                         paddingVertical: 11,
-                        ...(mine ? { backgroundColor: WHITE } : glassPill),
+                        ...(mine ? { backgroundColor: fg() } : glassPill),
                       }}>
                       {mine ? (
-                        <AppText style={{ color: '#0D0E10', fontSize: 15.5, lineHeight: 22 }} selectable>
+                        <AppText style={{ color: onFg(), fontSize: 15.5, lineHeight: 22 }} selectable>
                           {t.text}
                         </AppText>
                       ) : (
@@ -462,7 +462,7 @@ export default function Assistant({ embedded = false, height }: { embedded?: boo
               </View>
             ) : null}
             {error ? (
-              <AppText variant="small" style={{ color: WHITE }}>
+              <AppText variant="small" style={{ color: fg() }}>
                 {translate('assistant.replyFailed', { error })}
               </AppText>
             ) : null}
@@ -484,8 +484,8 @@ export default function Assistant({ embedded = false, height }: { embedded?: boo
       {chatOpen && awayFromEnd ? (
         <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: bottom + 56 + 12, alignItems: 'center' }}>
           <Tap onPress={() => toEnd()} accessibilityLabel={t('assistant.toEnd')} scale={0.92}>
-            <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center', boxShadow: '0 8px 20px -10px rgba(0,0,0,0.6)' }}>
-              <Ionicons name="arrow-down" size={18} color={colors.brand} />
+            <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: fg(), alignItems: 'center', justifyContent: 'center', boxShadow: '0 8px 20px -10px rgba(0,0,0,0.6)' }}>
+              <Ionicons name="arrow-down" size={18} color={onFg()} />
             </View>
           </Tap>
         </View>
@@ -589,11 +589,11 @@ function Thinking({ label }: { label: string }) {
             from={{ opacity: 0.3 }}
             animate={{ opacity: 1 }}
             transition={{ type: 'timing', duration: 500, delay: d * 160, loop: true, repeatReverse: true } as never}
-            style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: WHITE }}
+            style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: fg() }}
           />
         ))}
       </View>
-      <AppText variant="small" style={{ color: 'rgba(255,255,255,0.85)' }}>
+      <AppText variant="small" style={{ color: ink(0.85) }}>
         {label}
       </AppText>
     </View>

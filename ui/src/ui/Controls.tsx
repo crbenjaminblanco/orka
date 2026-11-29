@@ -122,7 +122,7 @@ export function MonthSwitcher() {
         </AppText>
         {!isCurrent && (
           <Pressable onPress={reset} accessibilityRole="button" accessibilityLabel={translate('month.backToCurrent')} hitSlop={8}>
-            <AppText variant="caption" style={{ color: colors.brand, fontFamily: fontFamily.bold }}>
+            <AppText variant="caption" style={{ color: colors.ember, fontFamily: fontFamily.bold }}>
               {translate('month.backToToday')}
             </AppText>
           </Pressable>

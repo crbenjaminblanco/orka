@@ -1,8 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, Fragment, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
 
 import { themeColors, type ColorTokens, type ThemeName } from './colors';
+import { setInkTheme } from './ink';
 
 export type ThemePref = 'system' | ThemeName;
 
@@ -31,10 +32,9 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<ThemeValue>(() => {
-    // Orka tiene un solo look: claro, caqui y pizarra. La preferencia guardada se conserva por
-    // compatibilidad, pero la app siempre se pinta con este tema.
-    const name: ThemeName = 'light';
-    void system;
+    // Sistema por defecto (claro u oscuro según el teléfono o la computadora); se puede fijar a mano.
+    const name: ThemeName = pref === 'system' ? (system === 'light' ? 'light' : 'dark') : pref;
+    setInkTheme(themeColors[name]);
     return {
       name,
       colors: themeColors[name],
@@ -46,7 +46,12 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
     };
   }, [pref, system]);
 
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+  // Al cambiar de tema se vuelve a montar la app, así ink()/fg() se leen con el tema nuevo.
+  return (
+    <ThemeContext.Provider value={value}>
+      <Fragment key={value.name}>{children}</Fragment>
+    </ThemeContext.Provider>
+  );
 }
 
 export function useAppTheme() {
@@ -56,7 +61,7 @@ export function useAppTheme() {
 }
 
 /**
- * Toda la app es un solo mundo (vidrio translúcido, texto blanco), así que los contextos de color
+ * Los contextos de color
  * ya no cambian la paleta: solo marcan la capa (fondo o tarjeta). Se conservan para que los
  * componentes sigan diciendo dónde están.
  */

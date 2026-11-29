@@ -1,3 +1,4 @@
+import { fg, ink, onFg } from '@/theme/ink';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Platform, TextInput, View } from 'react-native';
@@ -174,8 +175,8 @@ function Form({ kind, id, creating }: { kind: RecordKind; id: string; creating: 
 
       {error ? <AppText variant="small" style={{ color: colors.expense }}>{error}</AppText> : null}
       <Tap onPress={save} disabled={busy} accessibilityLabel={t('record.save')} scale={0.98}>
-        <View style={{ height: 48, borderRadius: 24, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', opacity: busy ? 0.6 : 1 }}>
-          <AppText style={{ fontFamily: fontFamily.semibold, fontSize: 15, color: colors.brand }}>{busy ? t('record.saving') : t('record.save')}</AppText>
+        <View style={{ height: 48, borderRadius: 24, backgroundColor: fg(), alignItems: 'center', justifyContent: 'center', opacity: busy ? 0.6 : 1 }}>
+          <AppText style={{ fontFamily: fontFamily.semibold, fontSize: 15, color: onFg() }}>{busy ? t('record.saving') : t('record.save')}</AppText>
         </View>
       </Tap>
       {!creating ? (
@@ -279,8 +280,8 @@ function Field({ label, value, onChange, keyboard }: { label: string; value: str
         value={value}
         onChangeText={onChange}
         keyboardType={keyboard}
-        placeholderTextColor="rgba(255,255,255,0.45)"
-        style={{ minHeight: 48, paddingHorizontal: 14, borderRadius: 14, color: '#FFFFFF', backgroundColor: 'rgba(255,255,255,0.1)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.28)', fontFamily: fontFamily.regular, fontSize: 16 }}
+        placeholderTextColor={ink(0.45)}
+        style={{ minHeight: 48, paddingHorizontal: 14, borderRadius: 14, color: fg(), backgroundColor: ink(0.1), borderWidth: 1, borderColor: ink(0.28), fontFamily: fontFamily.regular, fontSize: 16 }}
       />
     </View>
   );
@@ -295,8 +296,8 @@ function Chips({ label, value, options, labels, onChange }: { label: string; val
           const active = option === value;
           return (
             <Tap key={option} onPress={() => onChange(option)} accessibilityLabel={labels?.[i] || option} accessibilityState={{ selected: active }}>
-              <View style={{ minHeight: 36, paddingHorizontal: 12, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? '#FFFFFF' : 'rgba(255,255,255,0.12)' }}>
-                <AppText style={{ fontFamily: fontFamily.medium, fontSize: 14, color: active ? '#0D0E10' : '#FFFFFF' }}>{labels?.[i] || option}</AppText>
+              <View style={{ minHeight: 36, paddingHorizontal: 12, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? fg() : ink(0.12) }}>
+                <AppText style={{ fontFamily: fontFamily.medium, fontSize: 14, color: active ? onFg() : fg() }}>{labels?.[i] || option}</AppText>
               </View>
             </Tap>
           );

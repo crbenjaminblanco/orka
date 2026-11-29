@@ -1,3 +1,4 @@
+import { fg, ink, onFg } from '@/theme/ink';
 import { Ionicons } from '@expo/vector-icons';
 import { ScrollView, View } from 'react-native';
 
@@ -93,11 +94,11 @@ export function Tabs<T extends string>({ options, value, onChange }: { options: 
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
             accessibilityLabel={o.label}
-            style={{ flex: 1, height: 38, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? colors.surface : 'transparent' }}>
+            style={{ flex: 1, height: 38, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? fg() : 'transparent' }}>
             <AppText
               variant="label"
               numberOfLines={1}
-              style={{ fontSize: 13.5, color: active ? '#FFFFFF' : '#0D0E10', fontFamily: fontFamily.medium }}>
+              style={{ fontSize: 13.5, color: active ? onFg() : ink(0.72), fontFamily: fontFamily.medium }}>
               {o.label}
             </AppText>
           </Tap>
@@ -124,12 +125,12 @@ export function Chips<T extends string>({ options, value, onChange }: { options:
               paddingHorizontal: 15,
               borderRadius: radius.pill,
               justifyContent: 'center',
-              // Chips como la píldora "Ver deudas": blancos con tinta; el activo en teal profundo.
-              backgroundColor: active ? '#08090B' : '#FFFFFF',
+              // El activo relleno con la tinta del tema; los demás, apenas un velo con borde fino.
+              backgroundColor: active ? fg() : ink(0.06),
               borderWidth: 1,
-              borderColor: active ? '#08090B' : '#FFFFFF',
+              borderColor: active ? fg() : ink(0.12),
             }}>
-            <AppText variant="small" style={{ color: active ? '#FFFFFF' : '#0D0E10', fontFamily: fontFamily.medium }}>
+            <AppText variant="small" style={{ color: active ? onFg() : fg(), fontFamily: fontFamily.medium }}>
               {o.label}
             </AppText>
           </Tap>

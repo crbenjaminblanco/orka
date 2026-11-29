@@ -1,3 +1,4 @@
+import { ink } from '@/theme/ink';
 import { translate , useI18n } from '@/i18n';
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
@@ -71,7 +72,7 @@ function Body({ data, trend, months }: { data: PeriodResponse; trend?: PeriodRes
   ].filter((p) => p.value > 0);
   const top = Math.max(1, ...raw.map((p) => p.value));
   // De mayor a menor: la dona arranca arriba con la parte más grande y la lista sigue el mismo orden.
-  const parts = [...raw].sort((x, y) => y.value - x.value).map((p) => ({ ...p, color: `rgba(255,255,255,${(0.22 + 0.78 * (p.value / top)).toFixed(2)})` }));
+  const parts = [...raw].sort((x, y) => y.value - x.value).map((p) => ({ ...p, color: ink(Number((0.22 + 0.78 * (p.value / top)).toFixed(2))) }));
   const focusPart = parts.find((p) => p.key === focus);
 
   const { expenses } = rowsOf(data);

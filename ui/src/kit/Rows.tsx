@@ -1,3 +1,4 @@
+import { fg } from '@/theme/ink';
 import { Ionicons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
 import { Image, View } from 'react-native';
@@ -20,7 +21,7 @@ export function Avatar({ icon, initials, image, color, tint, size = 44 }: { icon
       {image ? (
         <Image source={{ uri: image }} accessibilityIgnoresInvertColors style={{ width: size, height: size }} />
       ) : initials ? (
-        <AppText style={{ color: '#FFFFFF', fontFamily: fontFamily.semibold, fontSize: size * 0.34 }}>{initials}</AppText>
+        <AppText style={{ color: fg(), fontFamily: fontFamily.semibold, fontSize: size * 0.34 }}>{initials}</AppText>
       ) : icon ? (
         <Ionicons name={icon} size={size * 0.44} color={colors.text} />
       ) : null}

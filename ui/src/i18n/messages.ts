@@ -518,6 +518,10 @@ const es = {
   'assistant.suggest1': "¿Cuánto me queda este mes?",
   'assistant.suggest2': "¿Qué deuda pago primero?",
   'assistant.suggest3': "¿En qué gasto de más?",
+  'account.theme': "Tema",
+  'account.themeSystem': "Sistema",
+  'account.themeLight': "Claro",
+  'account.themeDark': "Oscuro",
 } as const
 
 export type MessageKey = keyof typeof es
@@ -1042,6 +1046,10 @@ const en: Record<MessageKey, string> = {
   'assistant.suggest1': "How much do I have left this month?",
   'assistant.suggest2': "Which debt should I pay first?",
   'assistant.suggest3': "Where am I overspending?",
+  'account.theme': "Theme",
+  'account.themeSystem': "System",
+  'account.themeLight': "Light",
+  'account.themeDark': "Dark",
 }
 
 export const messages = { es, en }

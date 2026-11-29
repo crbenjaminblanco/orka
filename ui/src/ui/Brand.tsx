@@ -1,3 +1,4 @@
+import { fg, ink, isLightTheme } from '@/theme/ink';
 import { useEffect } from 'react';
 import { Image, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
@@ -13,7 +14,24 @@ const HULL = 'M290 680 L 734 680 C 712 760 650 800 560 800 L 420 800 C 360 800 3
 
 /** Velero de Orka en PNG: vela mayor, foque dorado y casco. Mismo dibujo que el ícono de la app. */
 export function WhaleO({ size = 24 }: { size?: number; color?: string; eye?: string; weight?: number; gold?: boolean }) {
-  return <Image source={ORKA_MARK} accessibilityLabel="Orka" accessibilityIgnoresInvertColors resizeMode="contain" style={{ width: size, height: size }} />;
+  return <MarkImage size={size} label="Orka" />;
+}
+
+/**
+ * El velero: de noche el PNG crema; de día el mismo dibujo en vectores (mismo encuadre),
+ * con velas y casco casi negros y el foque dorado, para que se lea sobre blanco.
+ */
+function MarkImage({ size, label }: { size: number; label?: string }) {
+  if (isLightTheme()) {
+    return (
+      <Svg width={size} height={size} viewBox="192 180 640 640" accessibilityLabel={label}>
+        <Path d={SAIL_MAIN} fill="#0D0E10" />
+        <Path d={SAIL_JIB} fill="#C9962E" />
+        <Path d={HULL} fill="#0D0E10" />
+      </Svg>
+    );
+  }
+  return <Image source={ORKA_MARK} accessibilityLabel={label} accessibilityIgnoresInvertColors resizeMode="contain" style={{ width: size, height: size }} />;
 }
 
 const HIT = 28;
@@ -100,7 +118,17 @@ function orbit(theta: number, radius: number) {
   return { x: CENTER.x + Math.cos(theta) * radius, y: CENTER.y + Math.sin(theta) * radius };
 }
 
-const GOLD = '#E7CF9C';
+/** Dorado del foque: claro de noche, más profundo de día para que se lea sobre blanco. */
+/**
+ * Color de cada grupo de drones (0 vela mayor, 1 foque, 2 casco). De noche blancos con el foque
+ * dorado; de día, la familia del degradado del acento: azul, rosa y violeta.
+ */
+function droneColor(shape: number) {
+  if (isLightTheme()) return ['#2483FF', '#FF66F4', '#8B7CFF'][shape] ?? '#2483FF';
+  return shape === 1 ? jibGold() : fg();
+}
+
+const jibGold = () => (isLightTheme() ? '#C9962E' : '#E7CF9C');
 
 /** Número pseudoaleatorio estable por drone, para que el despegue no cambie en cada render. */
 function seeded(n: number) {
@@ -124,9 +152,9 @@ export function DroneO({ size = 28, pad = 0 }: { size?: number; pad?: number }) 
     <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width: stage, height: stage }}>
       <Animated.View style={[{ position: 'absolute', left: pad, top: pad }, outline]}>
         <Svg width={size} height={size} viewBox="192 180 640 640">
-          <Path d={SAIL_MAIN} fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.22)" strokeWidth={3} strokeLinejoin="round" />
+          <Path d={SAIL_MAIN} fill={ink(0.05)} stroke={ink(0.22)} strokeWidth={3} strokeLinejoin="round" />
           <Path d={SAIL_JIB} fill="rgba(231,207,156,0.07)" stroke="rgba(231,207,156,0.32)" strokeWidth={3} strokeLinejoin="round" />
-          <Path d={HULL} fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.22)" strokeWidth={3} strokeLinejoin="round" />
+          <Path d={HULL} fill={ink(0.05)} stroke={ink(0.22)} strokeWidth={3} strokeLinejoin="round" />
         </Svg>
       </Animated.View>
       {Array.from({ length: FAR_COUNT }, (_, index) => (
@@ -144,7 +172,7 @@ export function DroneO({ size = 28, pad = 0 }: { size?: number; pad?: number }) 
             pulse={pulse}
             assemble={assemble}
             seed={s * 100 + index}
-            color={s === 1 ? GOLD : '#FFFFFF'}
+            color={droneColor(s)}
             size={size}
             pad={pad}
           />
@@ -164,7 +192,7 @@ export function DroneO({ size = 28, pad = 0 }: { size?: number; pad?: number }) 
             pulse={pulse}
             assemble={assemble}
             seed={500 + s * 100 + index}
-            color={s === 1 ? GOLD : '#FFFFFF'}
+            color={droneColor(s)}
             size={size}
             pad={pad}
             ghost
@@ -305,7 +333,7 @@ function OrbitDrone({
       transform: [{ translateX: px.x - HIT / 2 }, { translateY: px.y - HIT / 2 }],
     };
   });
-  return <DroneBody style={style} core={2} color="#FFFFFF" glow={false} />;
+  return <DroneBody style={style} core={2} color={isLightTheme() ? '#8B7CFF' : fg()} glow={false} />;
 }
 
 /** Punto nítido con halo suave. Sin cola: lo moderno es el brillo, no el rastro. */
@@ -381,7 +409,7 @@ function Spark({ x, y, delay, gold, size, reduced }: { x: number; y: number; del
   }, [delay, reduced, t]);
   const style = useAnimatedStyle(() => ({ opacity: t.value, transform: [{ scale: 0.7 + t.value * 0.5 }] }));
   const core = Math.max(2, size / 14);
-  const color = gold ? GOLD : '#FFFFFF';
+  const color = isLightTheme() ? (gold ? '#FF66F4' : '#2483FF') : gold ? jibGold() : fg();
   return (
     <Animated.View
       pointerEvents="none"
@@ -401,7 +429,7 @@ export function DroneMark({ size = 32 }: { size?: number }) {
   const reduced = useReducedMotion();
   return (
     <View accessibilityLabel="Orka" style={{ width: size, height: size }}>
-      <Image source={ORKA_MARK} accessibilityIgnoresInvertColors resizeMode="contain" style={{ width: size, height: size }} />
+      <MarkImage size={size} />
       {MARK_SPARKS.map((spark) => (
         <Spark key={`${spark.x}-${spark.y}`} {...spark} size={size} reduced={reduced} />
       ))}

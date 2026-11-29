@@ -1,3 +1,4 @@
+import { ink, fg } from '@/theme/ink';
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -35,12 +36,12 @@ export function LanguageMenu({ align = 'end', names = false }: { align?: 'start'
             flexDirection: 'row',
             alignItems: 'center',
             gap: 6,
-            backgroundColor: 'rgba(255,255,255,0.14)',
+            backgroundColor: ink(0.14),
             borderWidth: 1,
-            borderColor: 'rgba(255,255,255,0.4)',
+            borderColor: ink(0.4),
           }}>
-          <AppText style={{ fontFamily: fontFamily.semibold, fontSize: names ? 15 : 13, letterSpacing: names ? 0 : 0.4, color: '#FFFFFF' }}>{names ? current.label : current.short}</AppText>
-          <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={14} color="rgba(255,255,255,0.8)" />
+          <AppText style={{ fontFamily: fontFamily.semibold, fontSize: names ? 15 : 13, letterSpacing: names ? 0 : 0.4, color: fg() }}>{names ? current.label : current.short}</AppText>
+          <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={14} color={ink(0.8)} />
         </View>
       </Tap>
       {open ? (
@@ -55,7 +56,7 @@ export function LanguageMenu({ align = 'end', names = false }: { align?: 'start'
             overflow: 'hidden',
             backgroundColor: '#10283C',
             borderWidth: 1,
-            borderColor: 'rgba(255,255,255,0.28)',
+            borderColor: ink(0.28),
           }}>
           {OPTIONS.map((option) => {
             const selected = locale === option.code;
@@ -68,8 +69,8 @@ export function LanguageMenu({ align = 'end', names = false }: { align?: 'start'
                 }}
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
-                style={{ paddingHorizontal: 14, paddingVertical: 12, backgroundColor: selected ? 'rgba(255,255,255,0.1)' : 'transparent' }}>
-                <AppText style={{ fontFamily: selected ? fontFamily.semibold : fontFamily.regular, fontSize: 14, color: '#FFFFFF' }}>{option.label}</AppText>
+                style={{ paddingHorizontal: 14, paddingVertical: 12, backgroundColor: selected ? ink(0.1) : 'transparent' }}>
+                <AppText style={{ fontFamily: selected ? fontFamily.semibold : fontFamily.regular, fontSize: 14, color: fg() }}>{option.label}</AppText>
               </Pressable>
             );
           })}

@@ -1,3 +1,4 @@
+import { fg } from '@/theme/ink';
 import { translate , useI18n } from '@/i18n';
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
@@ -112,7 +113,7 @@ function SalaryEditor({ initial }: { initial: SalaryInputs }) {
             {formatMoney(result.netMonthly)}
           </AppText>
         ) : (
-          <ActivityIndicator color="#FFFFFF" style={{ alignSelf: 'flex-start', marginVertical: 12 }} />
+          <ActivityIndicator color={fg()} style={{ alignSelf: 'flex-start', marginVertical: 12 }} />
         )}
         {result && (
           <View style={{ flexDirection: 'row', gap: space.lg }}>
