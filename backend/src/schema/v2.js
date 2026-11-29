@@ -66,7 +66,7 @@ function recurrenceFromLegacy(row) {
     dias: row.dias_pago ?? undefined,
     agrupar: row.pago_unico ?? undefined,
     diasLaborales: row.dias_laborales ?? undefined,
-    montoDiaCent: row.monto_dia != null ? toCents(row.monto_dia) : undefined,
+    montoDiaCentimos: row.monto_dia != null ? toCents(row.monto_dia) : undefined,
   })
 }
 
@@ -79,7 +79,7 @@ function recurrenceToLegacy(rec) {
     dias_pago: rec.dias,
     pago_unico: rec.agrupar,
     dias_laborales: rec.diasLaborales,
-    monto_dia: rec.montoDiaCent != null ? fromCents(rec.montoDiaCent) : undefined,
+    monto_dia: rec.montoDiaCentimos != null ? fromCents(rec.montoDiaCentimos) : undefined,
   })
 }
 
@@ -170,11 +170,11 @@ export function legacyToV2(bundle) {
       titulo: nota || grupo || row.categoria || 'Sin nombre',
       grupo: grupo || undefined,
       categoria: categoria ?? row.categoria ?? undefined,
-      cuentaId: accountId(row.cuenta, where),
+      idCuenta: accountId(row.cuenta, where),
       moneda: row.tipo_moneda,
-      montoCent: toCents(row.monto),
+      montoCentimos: toCents(row.monto),
       prioridad: row.prioridad,
-      propiedadId: propertyId(row.propiedad, where),
+      idPropiedad: propertyId(row.propiedad, where),
       emision: toDay(row.fecha_emision),
       pago: toDay(row.fecha_pago),
       limite: toDay(row.fecha_limite),
@@ -212,9 +212,9 @@ export function legacyToV2(bundle) {
         tipo,
         categoria: row.categoria !== LOAN_TYPES[tipo].categoria ? row.categoria : undefined,
         acreedor: row.origen,
-        cuotaCent: base.montoCent,
-        montoCent: undefined,
-        montoOriginalCent: toCents(row.monto_credito),
+        cuotaCentimos: base.montoCentimos,
+        montoCentimos: undefined,
+        montoOriginalCentimos: toCents(row.monto_credito),
         tasaAnual: row.porcentaje_interes_anual ?? 0,
         canceladoEl: row.fecha_cancelacion ?? undefined,
         seguro: row.monto_seguro ?? null,
@@ -254,7 +254,7 @@ export function v2ToLegacy(items) {
   )
 
   const cuentaText = (m) => {
-    const acc = accountById.get(m.cuentaId)
+    const acc = accountById.get(m.idCuenta)
     return acc ? `${acc.nombre} ${currencyWord(m.moneda)}` : ''
   }
 
@@ -262,7 +262,7 @@ export function v2ToLegacy(items) {
     clean({
       cuenta: cuentaText(m),
       tipo_moneda: m.moneda,
-      monto: fromCents(m.montoCent ?? m.cuotaCent),
+      monto: fromCents(m.montoCentimos ?? m.cuotaCentimos),
       categoria: legacyFromCategoryId(m.categoria),
       fecha_emision: toStamp(m.emision),
       fecha_pago: toStamp(m.pago),
@@ -270,7 +270,7 @@ export function v2ToLegacy(items) {
       label: m.grupo ?? '',
       // Si el título era solo el respaldo (grupo o categoría), la nota vieja estaba vacía.
       nota: m.titulo === m.grupo || m.titulo === legacyFromCategoryId(m.categoria) ? '' : m.titulo,
-      propiedad: m.propiedadId ? slugById.get(m.propiedadId) : undefined,
+      propiedad: m.idPropiedad ? slugById.get(m.idPropiedad) : undefined,
       prioridad: m.prioridad,
       ...recurrenceToLegacy(m.recurrencia),
       fecha_inicio: m.desde ? toStamp(m.desde) : undefined,
@@ -293,7 +293,7 @@ export function v2ToLegacy(items) {
       porcentaje_interes_anual: l.tasaAnual ?? 0,
       auto_pago: l.autoPago !== false,
       fecha_ultima_cuota: l.autoPago === false ? l.ultimaCuota : undefined,
-      monto_credito: fromCents(l.montoOriginalCent),
+      monto_credito: fromCents(l.montoOriginalCentimos),
       fecha_cancelacion: l.canceladoEl,
     })
   }
