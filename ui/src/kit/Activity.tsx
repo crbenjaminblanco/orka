@@ -2,12 +2,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Children, createContext, useContext, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient as SvgGradient, Stop } from 'react-native-svg';
 
 import type { IconName } from '@/lib/categories';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { fontFamily, radius, space } from '@/theme/tokens';
-import { AppText } from '@/ui/Text';
+import { AppText, GLOWS, type Glow } from '@/ui/Text';
 import { useSite } from '@/ui/useWide';
 import { Frost } from './Surfaces';
 import { Tap } from './Tap';
@@ -61,6 +61,7 @@ export function ActivityTile({
   unit,
   badge,
   pct,
+  glow = 'aurora',
   onPress,
   accessibilityLabel,
 }: {
@@ -71,6 +72,8 @@ export function ActivityTile({
   badge?: string;
   /** Avance del anillo, de 0 a 100. */
   pct: number;
+  /** Variación del degradado del círculo (una distinta por mosaico). */
+  glow?: Glow;
   onPress?: () => void;
   accessibilityLabel: string;
 }) {
@@ -106,7 +109,7 @@ export function ActivityTile({
             ) : (
               <View />
             )}
-            <RingIcon icon={icon} pct={pct} />
+            <RingIcon icon={icon} pct={pct} glow={glow} />
           </View>
         </View>
       </View>
@@ -114,20 +117,28 @@ export function ActivityTile({
   );
 }
 
-/** Círculo naranja con el ícono y, alrededor, un anillo fino que marca el avance. */
-function RingIcon({ icon, pct }: { icon: IconName; pct: number }) {
-  const { colors } = useAppTheme();
+/** Círculo con el ícono en una variación del degradado y, alrededor, un anillo fino que marca el avance. */
+function RingIcon({ icon, pct, glow }: { icon: IconName; pct: number; glow: Glow }) {
+  const stops = GLOWS[glow];
+  const id = `ring-${glow}`;
   const r = RING / 2 - 2;
   const c = 2 * Math.PI * r;
   const p = Math.min(100, Math.max(0, pct)) / 100;
   return (
     <View style={{ width: RING, height: RING, alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={RING} height={RING} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
-        <Circle cx={RING / 2} cy={RING / 2} r={r} stroke="rgba(255,255,255,0.35)" strokeWidth={3} fill="none" />
-        <Circle cx={RING / 2} cy={RING / 2} r={r} stroke={colors.ember} strokeWidth={3} fill="none" strokeLinecap="round" strokeDasharray={`${c * p} ${c}`} />
+        <Defs>
+          <SvgGradient id={id} x1="0" y1="0" x2="1" y2="1">
+            {stops.map((color, i) => (
+              <Stop key={color} offset={i / (stops.length - 1)} stopColor={color} />
+            ))}
+          </SvgGradient>
+        </Defs>
+        <Circle cx={RING / 2} cy={RING / 2} r={r} stroke="rgba(255,255,255,0.14)" strokeWidth={3} fill="none" />
+        <Circle cx={RING / 2} cy={RING / 2} r={r} stroke={`url(#${id})`} strokeWidth={3} fill="none" strokeLinecap="round" strokeDasharray={`${c * p} ${c}`} />
       </Svg>
       <View style={{ width: RING - 16, height: RING - 16, borderRadius: (RING - 16) / 2, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
-        <LinearGradient colors={['#FFA56B', colors.ember]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
+        <LinearGradient colors={[...stops] as [string, string, ...string[]]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
         <Ionicons name={icon} size={18} color="#FFFFFF" />
       </View>
     </View>

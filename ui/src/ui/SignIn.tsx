@@ -1,3 +1,4 @@
+import { Rise } from '@/kit/Reveal';
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode, type Ref } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View, type TextInputProps } from 'react-native';
@@ -117,13 +118,17 @@ export function SignInScreen() {
           </View>
 
           <View style={{ gap: 8, alignItems: 'center', alignSelf: 'stretch' }}>
+            <Rise>
             <AppText accessibilityRole="header" style={{ fontFamily: fontFamily.semibold, fontSize: 42, lineHeight: 46, letterSpacing: -1.9, textAlign: 'center' }}>
               {t(copy.title[0])}
-              <Em glow>{t(copy.title[1])}</Em>
+              <Em glow="dusk">{t(copy.title[1])}</Em>
             </AppText>
+            </Rise>
+            <Rise line={1}>
             <AppText style={{ fontFamily: fontFamily.regular, fontSize: 18, lineHeight: 26, textAlign: 'center', color: 'rgba(255,255,255,0.72)' }}>
               {note || t(copy.body)}
             </AppText>
+            </Rise>
           </View>
 
           {/* Formulario en un grupo de vidrio; cada campo es una fila como en Ajustes de iOS. */}

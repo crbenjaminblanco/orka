@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { router, usePathname } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
@@ -5,12 +6,11 @@ import { useI18n } from '@/i18n';
 import { fontFamily, layout, space } from '@/theme/tokens';
 import { AccountButton } from '@/ui/AccountMenu';
 import { DroneMark } from '@/ui/Brand';
-import { AppText } from '@/ui/Text';
+import { AppText, GLOWS } from '@/ui/Text';
 
 import { SECTIONS } from './TabBar';
 
 const WHITE = '#FFFFFF';
-const ACCENT = '#D9BE84';
 
 type LinkState = { hovered?: boolean; focused?: boolean; pressed?: boolean };
 
@@ -38,7 +38,9 @@ function NavLink({ label, active, onPress }: { label: string; active: boolean; o
         return (
           <>
             <AppText style={{ fontSize: 15, fontFamily: active ? fontFamily.semibold : fontFamily.medium, color: active || hovered ? WHITE : 'rgba(255,255,255,0.68)' }}>{label}</AppText>
-            <View style={{ position: 'absolute', left: space.md, right: space.md, bottom: 0, height: 3, borderTopLeftRadius: 3, borderTopRightRadius: 3, backgroundColor: active ? ACCENT : 'transparent' }} />
+            {active ? (
+              <LinearGradient colors={[...GLOWS.aurora]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', left: space.md, right: space.md, bottom: 0, height: 3, borderTopLeftRadius: 3, borderTopRightRadius: 3 }} />
+            ) : null}
           </>
         );
       }}

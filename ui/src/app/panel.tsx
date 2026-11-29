@@ -8,7 +8,7 @@ import { useFmt } from '@/kit/Amount';
 import { AntSpending } from '@/kit/AntSpending';
 import { MonthPill } from '@/kit/Items';
 import { ActivityStrip, ActivityTile } from '@/kit/Activity';
-import { Reveal } from '@/kit/Reveal';
+import { Reveal, Rise } from '@/kit/Reveal';
 import { Glass, Panel, SectionTitle } from '@/kit/Surfaces';
 import { OrkaAIMark } from '@/kit/TabBar';
 import { Tap } from '@/kit/Tap';
@@ -53,7 +53,7 @@ export default function Home() {
           {t('panel.hello')}
           {name ? ',' : ''}
           {name ? '\n' : ''}
-          {name ? <Em glow>{name}</Em> : null}
+          {name ? <Em glow="aurora">{name}</Em> : null}
         </AppText>
         {site ? null : <AccountButton size={64} />}
       </View>
@@ -91,14 +91,18 @@ export default function Home() {
     <View style={{ gap: space.xl }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.lg }}>
         <View style={{ flex: 1, gap: 2 }}>
+          <Rise>
           <AppText variant="small" style={{ color: 'rgba(255,255,255,0.75)' }}>
             {t('panel.today', { date: todayLabel() })}
           </AppText>
+          </Rise>
+          <Rise line={1}>
           <AppText accessibilityRole="header" style={{ fontFamily: fontFamily.semibold, fontSize: 40, lineHeight: 44, letterSpacing: -1.8, color: '#FFFFFF' }}>
             {t('panel.hello')}
             {name ? ', ' : ''}
-            {name ? <Em glow>{name}</Em> : null}
+            {name ? <Em glow="aurora">{name}</Em> : null}
           </AppText>
+          </Rise>
         </View>
         <MonthPill compact />
       </View>
@@ -149,6 +153,7 @@ function Body({ data }: { data: PeriodResponse }) {
           <ActivityStrip>
             <ActivityTile
               icon="pie-chart"
+              glow="aurora"
               label={t('panel.installments')}
               value={`${Math.round(load.pct)}%`}
               unit={t('panel.ofSalary')}
@@ -159,6 +164,7 @@ function Body({ data }: { data: PeriodResponse }) {
             />
             <ActivityTile
               icon="flag"
+              glow="dusk"
               label={t('panel.debtFree')}
               value={free.month ? `${monthsLeft}` : '0'}
               unit={monthsLeft === 1 ? t('panel.monthOne') : t('panel.monthMany')}
@@ -169,6 +175,7 @@ function Body({ data }: { data: PeriodResponse }) {
             />
             <ActivityTile
               icon="wallet"
+              glow="ocean"
               label={t('panel.available')}
               value={fmt.hidden ? '••' : fmt.compact(budget.free)}
               badge={budget.income > 0 ? t('panel.ofIncome', { pct: formatPercent((budget.free / budget.income) * 100) }) : undefined}
@@ -178,6 +185,7 @@ function Body({ data }: { data: PeriodResponse }) {
             />
             <ActivityTile
               icon="cafe"
+              glow="ember"
               label={t('panel.small')}
               value={fmt.hidden ? '••' : fmt.compact(small.monthly)}
               unit={t('panel.perMonth')}

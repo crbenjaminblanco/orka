@@ -64,6 +64,10 @@ export type ColorTokens = {
   brand: string;
   dock: string;
   scrim: string;
+  /** Luces difusas del fondo (azul, violeta, rosa). */
+  aurora: readonly { color: string; opacity: number }[];
+  /** Viñeteado de abajo: de transparente al tono del fondo. */
+  vignette: readonly [string, string];
 };
 
 /**
@@ -75,7 +79,7 @@ export type ColorTokens = {
  */
 const light: ColorTokens = {
   bg: '#0D0E10',
-  depthTop: '#08090B',
+  depthTop: '#07080A',
   depthBottom: '#141518',
   mist: '#111215',
   surface: 'rgba(255,255,255,0.06)',
@@ -93,21 +97,21 @@ const light: ColorTokens = {
   deepTo: '#121316',
   onDeep: '#FFFFFF',
   onDeepMuted: 'rgba(255,255,255,0.72)',
-  ember: '#F2762E',
+  ember: '#7C8CFF',
   onEmber: '#FFFFFF',
-  emberText: '#FFD9BF',
-  emberOnLight: '#C2541A',
+  emberText: '#C9CFFF',
+  emberOnLight: '#4F5BD5',
   sand: 'rgba(255,255,255,0.4)',
-  // Estados medidos sobre el vidrio en el punto más claro del fondo (WCAG): menta ≥ 4.7:1,
-  // coral y ámbar ≥ 4.2:1 (se usan en montos grandes y negritas, que piden 3:1). Verde = pagado/entra.
-  income: '#A6F7C9',
-  incomeSoft: 'rgba(166,247,201,0.18)',
-  expense: '#FFD0BA',
-  expenseSoft: 'rgba(255,208,186,0.18)',
-  debt: '#FFD98F',
-  debtSoft: 'rgba(255,217,143,0.18)',
-  warning: '#FFEBB5',
-  warningSoft: 'rgba(255,235,181,0.16)',
+  // Estados de la misma familia que el degradado del acento, sobre el negro (WCAG ≥ 4.5:1):
+  // menta = entra / pagado, rosa = sale, violeta = deuda, amarillo = aviso.
+  income: '#3DDC97',
+  incomeSoft: 'rgba(61,220,151,0.14)',
+  expense: '#FF6B8B',
+  expenseSoft: 'rgba(255,107,139,0.14)',
+  debt: '#B49BFF',
+  debtSoft: 'rgba(180,155,255,0.14)',
+  warning: '#FFD166',
+  warningSoft: 'rgba(255,209,102,0.14)',
   glass: 'rgba(255,255,255,0.045)',
   glassBorder: 'rgba(255,255,255,0.10)',
   blurTint: 'dark',
@@ -117,10 +121,16 @@ const light: ColorTokens = {
   tintBorder: 'rgba(255,255,255,0.16)',
   onTint: '#FFFFFF',
   sheet: 'rgba(20,21,24,0.98)',
-  glow: 'rgba(242,118,46,0.10)',
+  glow: 'rgba(36,131,255,0.10)',
   brand: '#0D0E10',
   dock: '#08090B',
   scrim: 'rgba(8,9,11,0.55)',
+  aurora: [
+    { color: '#2483FF', opacity: 0.22 },
+    { color: '#8B7CFF', opacity: 0.16 },
+    { color: '#FF66F4', opacity: 0.1 },
+  ],
+  vignette: ['rgba(7,8,10,0)', 'rgba(7,8,10,0.6)'],
 };
 
 /** Orka tiene un solo look (claro); el oscuro reutiliza la misma paleta por compatibilidad. */

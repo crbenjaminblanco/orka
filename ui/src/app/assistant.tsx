@@ -18,7 +18,7 @@ import { Markdown } from '@/kit/Markdown';
 import { RowGroup } from '@/kit/Group';
 import { Avatar } from '@/kit/Rows';
 import { InsightRow } from '@/kit/InsightCard';
-import { Reveal } from '@/kit/Reveal';
+import { Reveal, Rise } from '@/kit/Reveal';
 import { SectionTitle } from '@/kit/Surfaces';
 import { BAR_HEIGHT, OrkaAIMark } from '@/kit/TabBar';
 import { AiOrb } from '@/ui/Brand';
@@ -325,8 +325,9 @@ export default function Assistant({ embedded = false, height }: { embedded?: boo
                   </Drift>
                 </View>
                 <View style={{ alignItems: 'center', gap: 12, paddingBottom: 4 }}>
+                  <Rise>
                   <AppText style={{ fontFamily: fontFamily.semibold, fontSize: embedded ? 28 : 36, lineHeight: embedded ? 31 : 39, letterSpacing: embedded ? -1 : -1.5, textAlign: 'center', color: '#FFFFFF' }}>
-                    {t('assistant.helpA')}<Em glow>{t('assistant.helpEm')}</Em>{t('assistant.helpB')}{name ? ',' : '?'}
+                    {t('assistant.helpA')}<Em glow="ember">{t('assistant.helpEm')}</Em>{t('assistant.helpB')}{name ? ',' : '?'}
                     {name ? (
                       <>
                         {'\n'}
@@ -334,9 +335,12 @@ export default function Assistant({ embedded = false, height }: { embedded?: boo
                       </>
                     ) : null}
                   </AppText>
-                  <AppText variant="small" style={{ color: 'rgba(255,255,255,0.82)' }}>
+                  </Rise>
+                  <Rise line={1}>
+                  <AppText variant="small" style={{ color: 'rgba(255,255,255,0.72)' }}>
                     {t('assistant.role')}
                   </AppText>
+                  </Rise>
                   {/* Solo "Ver consejos": las preguntas se escriben abajo, así queda espacio. */}
                   {!enabled ? (
                     <View style={{ marginTop: 6, alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: 22, ...glassPill }}>

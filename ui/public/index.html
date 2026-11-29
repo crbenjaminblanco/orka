@@ -37,6 +37,17 @@
         height: 100%;
         overflow: hidden;
       }
+      /* Palabra acento: el degradado corre de lado a lado, despacio (8 s). */
+      @keyframes orka-glow-flow {
+        from { background-position: 0% 50%; }
+        to { background-position: 200% 50%; }
+      }
+      [data-glow] {
+        animation: orka-glow-flow 8s linear infinite;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        [data-glow] { animation: none; }
+      }
       /* Las listas internas no arrastran a la página cuando llegan al final. */
       #root * {
         overscroll-behavior: contain;

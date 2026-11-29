@@ -23,7 +23,7 @@ export type ShareLens = 'category' | 'account' | 'priority' | 'kind' | 'group';
 
 /** Del más oscuro al más claro, en el orden de la lista. */
 /** Categorías en orden fijo: tonos claros que se leen sobre el teal (sin morados ni verdes oscuros); van con nombre y monto al lado. */
-export const SHARE_SHADES = ['#FFFFFF', '#FF9F5A', '#7FE0B0', '#FFD86B', '#8CC8F0', '#C9E3A1', '#B8C9C4'];
+export const SHARE_SHADES = ['#FFFFFF', '#7C8CFF', '#3DDC97', '#FF66F4', '#2483FF', '#FFD166', '#B49BFF'];
 
 const PRIORITY_KEY: Record<string, MessageKey> = {
   must: 'priority.must',

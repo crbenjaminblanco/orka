@@ -80,7 +80,7 @@ function Body({ data, trend, months }: { data: PeriodResponse; trend?: PeriodRes
     <Grid max={2}>
       <Reveal index={3}>
         <Panel>
-          <SectionTitle title={<>{translate('analysis.splitA')}<Em>{translate('analysis.splitEm')}</Em>{translate('analysis.splitB')}</>} />
+          <SectionTitle title={<>{translate('analysis.splitA')}<Em glow="ocean">{translate('analysis.splitEm')}</Em>{translate('analysis.splitB')}</>} />
           <Donut
             parts={parts}
             selected={focus}

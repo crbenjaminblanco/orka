@@ -1,13 +1,15 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect } from 'react';
+import { View } from 'react-native';
+import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 
 import { useAppTheme } from '@/theme/ThemeProvider';
 
 /**
- * Resplandor: la luz de neblina que entra por la esquina superior derecha respira
- * despacio (se expande y se apaga un poco en ciclos de 12 segundos), como un fondo de pantalla vivo.
- * Es el único movimiento ambiental de la app. Con "reducir movimiento" queda quieto.
+ * Aurora: tres luces frías y difusas (azul, violeta, rosa, los colores del acento) sobre el negro,
+ * que derivan muy despacio (ciclo de 16 s), como un fondo de pantalla vivo. Es el único movimiento
+ * ambiental de la app. Con "reducir movimiento" queda quieta.
  */
 export function SunsetGlow() {
   const { colors } = useAppTheme();
@@ -16,51 +18,56 @@ export function SunsetGlow() {
 
   useEffect(() => {
     if (reduced) return;
-    t.value = withRepeat(withTiming(1, { duration: 6000, easing: Easing.inOut(Easing.sin) }), -1, true);
+    t.value = withRepeat(withTiming(1, { duration: 8000, easing: Easing.inOut(Easing.sin) }), -1, true);
   }, [reduced, t]);
 
-  const style = useAnimatedStyle(() => ({
-    opacity: 0.75 + t.value * 0.25,
-    transform: [{ translateX: t.value * -24 }, { translateY: t.value * 18 }, { scale: 1 + t.value * 0.08 }],
+  const drift = useAnimatedStyle(() => ({
+    opacity: 0.85 + t.value * 0.15,
+    transform: [{ translateX: t.value * -40 }, { translateY: t.value * 24 }, { scale: 1 + t.value * 0.06 }],
   }));
 
+  const [a, b, c] = colors.aurora;
   return (
-    <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: -60, left: -60, right: -60, bottom: 0 }, style]}>
-      <LinearGradient
-        colors={[colors.glow, 'rgba(242,118,46,0.03)', 'rgba(242,118,46,0)']}
-        locations={[0, 0.3, 0.6]}
-        start={{ x: 1, y: 0 }}
-        end={{ x: 0.2, y: 0.55 }}
-        style={{ flex: 1 }}
-      />
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: -80, left: -80, right: -80, bottom: -80 }, drift]}>
+      <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100">
+        <Defs>
+          <RadialGradient id="aurora-a" cx="22" cy="8" r="48" gradientUnits="userSpaceOnUse">
+            <Stop offset="0" stopColor={a.color} stopOpacity={a.opacity} />
+            <Stop offset="1" stopColor={a.color} stopOpacity={0} />
+          </RadialGradient>
+          <RadialGradient id="aurora-b" cx="86" cy="18" r="42" gradientUnits="userSpaceOnUse">
+            <Stop offset="0" stopColor={b.color} stopOpacity={b.opacity} />
+            <Stop offset="1" stopColor={b.color} stopOpacity={0} />
+          </RadialGradient>
+          <RadialGradient id="aurora-c" cx="70" cy="96" r="46" gradientUnits="userSpaceOnUse">
+            <Stop offset="0" stopColor={c.color} stopOpacity={c.opacity} />
+            <Stop offset="1" stopColor={c.color} stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Rect x="0" y="0" width="100" height="100" fill="url(#aurora-a)" />
+        <Rect x="0" y="0" width="100" height="100" fill="url(#aurora-b)" />
+        <Rect x="0" y="0" width="100" height="100" fill="url(#aurora-c)" />
+      </Svg>
     </Animated.View>
   );
 }
 
 /**
- * Fondo de toda la app: diagonal Arctic Harbor, de noche a acero,
- * con una franja de luz clara cruzando por el medio.
+ * Fondo de toda la app: casi negro, con la aurora encima y un viñeteado suave abajo
+ * para que el contenido siempre tenga contraste.
  */
 export function Backdrop() {
+  const { colors } = useAppTheme();
   return (
     <>
-      <LinearGradient
-        pointerEvents="none"
-        colors={['#08090B', '#0D0E10', '#111215', '#141518']}
-        locations={[0, 0.38, 0.78, 1]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
-      />
-      <LinearGradient
-        pointerEvents="none"
-        colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.025)', 'rgba(255,255,255,0)']}
-        locations={[0.2, 0.55, 0.9]}
-        start={{ x: 0, y: 0.15 }}
-        end={{ x: 1, y: 0.75 }}
-        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
-      />
+      <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.depthTop }} />
       <SunsetGlow />
+      <LinearGradient
+        pointerEvents="none"
+        colors={[colors.vignette[0], colors.vignette[1]]}
+        locations={[0.55, 1]}
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+      />
     </>
   );
 }

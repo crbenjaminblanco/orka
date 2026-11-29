@@ -28,18 +28,18 @@ export function Frost({ radius: r, glow = 'none' }: { radius: number; glow?: Glo
         </>
       )}
       {glow === 'warm' ? (
-        // Calidez naranja muy suave en la esquina inferior derecha.
+        // Luz violeta muy suave en la esquina inferior derecha (tono de la aurora).
         <LinearGradient
-          colors={['rgba(242,118,46,0)', 'rgba(242,118,46,0)', 'rgba(242,118,46,0.16)']}
+          colors={['rgba(139,124,255,0)', 'rgba(139,124,255,0)', 'rgba(139,124,255,0.16)']}
           locations={[0, 0.55, 1]}
           start={{ x: 0.2, y: 0.1 }}
           end={{ x: 1, y: 1 }}
           style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
         />
       ) : dark ? (
-        // Luz naranja arriba a la izquierda que se apaga antes del texto.
+        // Luz azul arriba a la izquierda que se apaga antes del texto (tono de la aurora).
         <LinearGradient
-          colors={['rgba(242,118,46,0.4)', 'rgba(242,118,46,0.1)', 'rgba(242,118,46,0)']}
+          colors={['rgba(36,131,255,0.35)', 'rgba(139,124,255,0.1)', 'rgba(139,124,255,0)']}
           locations={[0, 0.35, 0.7]}
           start={{ x: 0, y: 0 }}
           end={{ x: 0.6, y: 1 }}

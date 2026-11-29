@@ -44,17 +44,37 @@ export function AppText({ variant = 'body', tone = 'default', tabular, style, ..
 }
 
 /**
- * Acento (técnica de la referencia): dentro de una frase en peso ligero, la palabra clave va en
- * seminegrita y en tinta ("Hola, **Benjamin**"). Úsalo una vez por frase.
+ * Degradados del acento (como el de playbook.com: azul, rosa, rojo, naranja), en variaciones.
+ * Cada uno repite su primer color al final para que el brillo fluya sin salto.
  */
-export function Em({ children, glow }: { children: string; /** La palabra protagonista: degradado dorado → ámbar (una por pantalla). */ glow?: boolean }) {
+export const GLOWS = {
+  aurora: ['#2483FF', '#FF66F4', '#FF2753', '#FE7B02'],
+  dusk: ['#FF66F4', '#8B7CFF', '#2483FF'],
+  ember: ['#FE7B02', '#FF2753', '#FF66F4'],
+  ocean: ['#2483FF', '#3DD6E0', '#8B7CFF'],
+} as const;
+export type Glow = keyof typeof GLOWS;
+
+function glowStyle(glow: Glow): TextStyle {
+  const stops = GLOWS[glow];
+  if (Platform.OS !== 'web') return { color: stops[1] };
+  const loop = [...stops, stops[0]].join(', ');
+  return {
+    backgroundImage: `linear-gradient(115deg, ${loop})`,
+    backgroundSize: '200% 100%',
+    backgroundClip: 'text',
+    WebkitBackgroundClip: 'text',
+    color: 'transparent',
+  } as TextStyle;
+}
+
+/**
+ * Acento (técnica de la referencia): dentro de una frase, la palabra clave va en seminegrita
+ * ("Hola, **Benjamin**"). Con `glow`, en degradado que fluye (una por pantalla).
+ */
+export function Em({ children, glow }: { children: string; glow?: Glow }) {
   const { colors } = useAppTheme();
-  if (glow) {
-    const gradient =
-      Platform.OS === 'web'
-        ? ({ backgroundImage: 'linear-gradient(90deg, #F7D58B 0%, #F2A04E 55%, #F2762E 100%)', backgroundClip: 'text', WebkitBackgroundClip: 'text', color: 'transparent' } as TextStyle)
-        : { color: '#F5B865' };
-    return <RNText style={[{ fontFamily: fontFamily.semibold }, gradient]}>{children}</RNText>;
-  }
+  // En web, `data-glow` activa el brillo que corre (8 s, definido en public/index.html).
+  if (glow) return <RNText {...({ dataSet: { glow } } as object)} style={[{ fontFamily: fontFamily.semibold, paddingBottom: 2 }, glowStyle(glow)]}>{children}</RNText>;
   return <RNText style={{ fontFamily: fontFamily.semibold, color: colors.text }}>{children}</RNText>;
 }

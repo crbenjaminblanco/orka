@@ -1,3 +1,4 @@
+import { Rise } from '@/kit/Reveal';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
@@ -57,9 +58,11 @@ export function Screen({ title, subtitle, back, right, header, children, refresh
           )}
           <View style={{ flex: 1 }}>
             {title ? (
+              <Rise>
               <AppText variant={back ? 'heading' : 'title'} accessibilityRole="header" numberOfLines={1}>
                 {title}
               </AppText>
+              </Rise>
             ) : null}
             {subtitle ? (
               <AppText variant="small" tone="muted" numberOfLines={1}>

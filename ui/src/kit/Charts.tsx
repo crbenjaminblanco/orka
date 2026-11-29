@@ -1,10 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { Pressable, View, type LayoutChangeEvent } from 'react-native';
+import { GLOWS , AppText } from '@/ui/Text';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { fontFamily } from '@/theme/tokens';
-import { AppText } from '@/ui/Text';
 
 export type Point = { key: string; label: string; value: number };
 
@@ -43,6 +43,13 @@ export function BarChart({ data, format, height = 150, initial }: { data: Point[
   return (
     <View onLayout={onLayout} style={{ height: height + top }}>
       <Svg width={width} height={height + top}>
+        <Defs>
+          <LinearGradient id="bar-glow" x1="0" y1="0" x2="0" y2="1">
+            {GLOWS.dusk.map((color, n) => (
+              <Stop key={color} offset={n / (GLOWS.dusk.length - 1)} stopColor={color} />
+            ))}
+          </LinearGradient>
+        </Defs>
         {data.map((d, i) => {
           const h = Math.max(4, (d.value / max) * (chart - 6));
           const x = i * slot + (slot - bar) / 2;
@@ -55,8 +62,8 @@ export function BarChart({ data, format, height = 150, initial }: { data: Point[
               width={bar}
               height={h}
               rx={Math.min(10, bar / 2)}
-              // Barras grises apenas visibles; la elegida en ámbar, el único acento.
-              fill={on ? '#F2A04E' : 'rgba(255,255,255,0.16)'}
+              // Barras grises apenas visibles; la elegida con el degradado del acento.
+              fill={on ? 'url(#bar-glow)' : 'rgba(255,255,255,0.16)'}
               stroke={on ? 'none' : 'rgba(255,255,255,0.22)'}
               strokeWidth={1}
             />
