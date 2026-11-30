@@ -9,6 +9,7 @@ import { useAccounts, usePeriod } from '@/api/hooks';
 import { invalidateAll } from '@/api/useQuery';
 import type { Account, Loan, Movement, Property } from '@/api/types';
 import { useI18n } from '@/i18n';
+import { CtaButton } from '@/kit/Buttons';
 import { Tap } from '@/kit/Tap';
 import { useMonth } from '@/state/MonthProvider';
 import { useAppTheme } from '@/theme/ThemeProvider';
@@ -175,11 +176,7 @@ function Form({ kind, id, creating }: { kind: RecordKind; id: string; creating: 
       ) : null}
 
       {error ? <AppText variant="small" style={{ color: colors.expense }}>{error}</AppText> : null}
-      <Tap onPress={save} disabled={busy} accessibilityLabel={t('record.save')} scale={0.98}>
-        <View style={{ height: 48, borderRadius: 24, backgroundColor: fg(), alignItems: 'center', justifyContent: 'center', opacity: busy ? 0.6 : 1 }}>
-          <AppText style={{ fontFamily: fontFamily.semibold, fontSize: 15, color: onFg() }}>{busy ? t('record.saving') : t('record.save')}</AppText>
-        </View>
-      </Tap>
+      <CtaButton label={busy ? t('record.saving') : t('record.save')} onPress={save} disabled={busy} />
       {!creating ? (
         <Tap onPress={remove} disabled={busy} accessibilityLabel={t('record.delete')}>
           <AppText variant="label" style={{ color: colors.expense, textAlign: 'center' }}>{t('record.delete')}</AppText>

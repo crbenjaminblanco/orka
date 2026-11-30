@@ -4,7 +4,7 @@ import { ScrollView, View } from 'react-native';
 
 import type { IconName } from '@/lib/categories';
 import { useAppTheme } from '@/theme/ThemeProvider';
-import { fontFamily, radius, space } from '@/theme/tokens';
+import { cta, fontFamily, radius, space } from '@/theme/tokens';
 import { AppText } from '@/ui/Text';
 import { Tap } from './Tap';
 
@@ -33,6 +33,32 @@ export function ActionPill({ label, icon, onPress, dark }: { label: string; icon
       </AppText>
     </Tap>
   );
+}
+
+/** Botón de texto con el padding de Entrar. `glass` es el secundario; `danger` cierra sesión. */
+export function CtaButton({ label, onPress, disabled, tone = 'solid', flex }: { label: string; onPress: () => void; disabled?: boolean; tone?: 'solid' | 'glass' | 'danger'; flex?: boolean }) {
+  const { colors } = useAppTheme();
+  const color = tone === 'solid' ? onFg() : tone === 'danger' ? '#FFFFFF' : fg();
+  const button = (
+    <Tap onPress={onPress} disabled={disabled} accessibilityLabel={label} scale={0.98} style={{ width: '100%' }}>
+      <View
+        style={{
+          minHeight: cta.minHeight,
+          paddingHorizontal: cta.paddingX,
+          paddingVertical: cta.paddingY,
+          borderRadius: cta.radius,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: tone === 'danger' ? colors.expense : tone === 'solid' ? fg() : undefined,
+          opacity: disabled ? 0.55 : 1,
+          ...(tone === 'glass' ? liquid() : {}),
+        }}
+      >
+        <AppText style={{ fontFamily: fontFamily.semibold, fontSize: cta.fontSize, lineHeight: 22, color, textAlign: 'center' }}>{label}</AppText>
+      </View>
+    </Tap>
+  );
+  return flex ? <View style={{ flex: 1 }}>{button}</View> : button;
 }
 
 /** Botón redondo de ícono (campana, ajustes, +). */

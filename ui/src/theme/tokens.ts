@@ -65,3 +65,15 @@ export const layout = {
 } as const;
 
 export const hitSize = 44;
+
+/**
+ * Botón de texto (Entrar, Cancelar, Cerrar sesión, Guardar).
+ * El de entrar es la medida: alto 52, radio 12 y padding para que la etiqueta no roce el borde.
+ */
+export const cta = {
+  minHeight: 52,
+  paddingX: 16,
+  paddingY: 12,
+  radius: 12,
+  fontSize: 17,
+} as const;

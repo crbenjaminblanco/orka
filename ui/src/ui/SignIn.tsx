@@ -12,7 +12,7 @@ import { Tap } from '@/kit/Tap';
 import { AuthError } from '@/lib/cognito';
 import { useAuth } from '@/state/Auth';
 import { useAppTheme } from '@/theme/ThemeProvider';
-import { fontFamily, layout, space } from '@/theme/tokens';
+import { cta, fontFamily, layout, space } from '@/theme/tokens';
 import { AiOrb } from '@/ui/Brand';
 import { LanguageMenu } from '@/ui/LanguageMenu';
 import { AppText, Em } from '@/ui/Text';
@@ -203,8 +203,10 @@ export function SignInScreen() {
             {...(Platform.OS === 'web' && !ready ? ({ 'aria-hidden': true, tabIndex: -1 } as object) : null)}
             style={({ pressed }) => ({
               alignSelf: 'stretch',
-              height: 52,
-              borderRadius: 12,
+              minHeight: cta.minHeight,
+              paddingHorizontal: cta.paddingX,
+              paddingVertical: cta.paddingY,
+              borderRadius: cta.radius,
               alignItems: 'center',
               justifyContent: 'center',
               backgroundColor: fg(),
@@ -212,7 +214,7 @@ export function SignInScreen() {
               transform: [{ translateY: ready ? 0 : 6 }],
               ...(Platform.OS === 'web' ? ({ transitionProperty: 'opacity, transform', transitionDuration: '180ms', cursor: 'pointer' } as object) : null),
             })}>
-            <AppText style={{ fontFamily: fontFamily.semibold, fontSize: 17, color: onFg() }}>
+            <AppText style={{ fontFamily: fontFamily.semibold, fontSize: cta.fontSize, lineHeight: 22, color: onFg() }}>
               {busy ? t('auth.wait') : t(copy.cta)}
             </AppText>
           </Pressable>

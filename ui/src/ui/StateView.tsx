@@ -4,7 +4,7 @@ import { ActivityIndicator, Pressable, View } from 'react-native';
 import { useI18n } from '@/i18n';
 import type { IconName } from '@/lib/categories';
 import { useAppTheme } from '@/theme/ThemeProvider';
-import { radius, space } from '@/theme/tokens';
+import { cta, space } from '@/theme/tokens';
 import { AppText } from './Text';
 
 export function Loading({ label }: { label?: string }) {
@@ -61,7 +61,7 @@ export function Empty({ icon, title, body, action, onAction }: { icon: IconName;
         <Pressable
           onPress={onAction}
           accessibilityRole="button"
-          style={{ marginTop: space.sm, paddingHorizontal: space.lg, height: 40, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.primary }}>
+          style={{ marginTop: space.sm, paddingHorizontal: cta.paddingX, paddingVertical: cta.paddingY, minHeight: cta.minHeight, justifyContent: 'center', borderRadius: cta.radius, backgroundColor: colors.primary }}>
           <AppText variant="label" style={{ color: colors.onPrimary }}>
             {action}
           </AppText>

@@ -1,4 +1,4 @@
-import { fg, fieldGlass, ink, liquid, onFg } from '@/theme/ink';
+import { fg, fieldGlass, ink, liquid } from '@/theme/ink';
 import { Ionicons } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
@@ -12,7 +12,7 @@ import { Tap } from '@/kit/Tap';
 import { AuthError } from '@/lib/cognito';
 import { AUTH_ENABLED, useAuth } from '@/state/Auth';
 import { useAvatarPhoto } from '@/state/AvatarPhoto';
-import { Chips } from '@/kit/Buttons';
+import { Chips, CtaButton } from '@/kit/Buttons';
 import type { MessageKey } from '@/i18n/messages';
 import { useAppTheme, type ThemePref } from '@/theme/ThemeProvider';
 import { fontFamily, layout, radius, space } from '@/theme/tokens';
@@ -209,11 +209,7 @@ function AccountSheet({ open, name, onClose }: { open: boolean; name: string; on
                         {error}
                       </AppText>
                     ) : null}
-                    <Tap onPress={savePassword} disabled={!previous || !strong(next) || busy} accessibilityLabel={t('account.save')} scale={0.98}>
-                      <View style={{ height: 48, borderRadius: 24, backgroundColor: fg(), alignItems: 'center', justifyContent: 'center', opacity: previous && strong(next) ? 1 : 0.55 }}>
-                        <AppText style={{ fontFamily: fontFamily.semibold, fontSize: 15, color: onFg() }}>{busy ? t('account.saving') : t('account.save')}</AppText>
-                      </View>
-                    </Tap>
+                    <CtaButton label={busy ? t('account.saving') : t('account.save')} onPress={savePassword} disabled={!previous || !strong(next) || busy} />
                   </View>
                 ) : null}
               </>
@@ -227,18 +223,8 @@ function AccountSheet({ open, name, onClose }: { open: boolean; name: string; on
                       {t('account.signOutDetail')}
                     </AppText>
                     <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.xs }}>
-                      <Tap onPress={() => setConfirmOut(false)} accessibilityLabel={t('account.cancel')} style={{ flex: 1 }}>
-                        <View style={{ height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', ...liquid() }}>
-                          <AppText variant="label">{t('account.cancel')}</AppText>
-                        </View>
-                      </Tap>
-                      <Tap onPress={signOut} accessibilityLabel={t('account.signOut')} style={{ flex: 1 }}>
-                        <View style={{ height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.expense }}>
-                          <AppText variant="label" style={{ color: '#FFFFFF' }}>
-                            {t('account.signOut')}
-                          </AppText>
-                        </View>
-                      </Tap>
+                      <CtaButton flex tone="glass" label={t('account.cancel')} onPress={() => setConfirmOut(false)} />
+                      <CtaButton flex tone="danger" label={t('account.signOut')} onPress={signOut} />
                     </View>
                   </View>
                 ) : (
