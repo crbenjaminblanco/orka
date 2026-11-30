@@ -56,7 +56,7 @@ export default function Home() {
           {name ? '\n' : ''}
           {name ? <Em glow="aurora">{name}</Em> : null}
         </AppText>
-        {site ? null : <AccountButton size={64} />}
+        {site ? null : <AccountButton size={52} />}
       </View>
       <View style={{ gap: space.md }}>
         <MonthPill spread />

@@ -10,7 +10,7 @@ import { translate } from '@/i18n';
 import type { MonthKey } from '@/api/client';
 import type { Loan } from '@/api/types';
 import { categoryMeta } from '@/lib/categories';
-import { currentMonth, dayOfMonth, monthLabel, monthShort, monthYear, shortDate } from '@/lib/dates';
+import { currentMonth, monthLabel, monthShort, monthYear, shortDate } from '@/lib/dates';
 import { isSettled, movementTitle, type Row } from '@/lib/finance';
 import { formatPercent } from '@/lib/format';
 import { useMonth } from '@/state/MonthProvider';
@@ -128,12 +128,14 @@ export function MonthPill({ compact, spread }: { compact?: boolean; spread?: boo
         >
           {spread ? (
             <View style={{ alignItems: 'flex-start', gap: 1 }}>
-              <AppText variant="small" style={{ fontFamily: fontFamily.bold }} accessibilityLiveRegion="polite">
+              <AppText variant="small" style={{ fontFamily: fontFamily.bold, textAlign: 'left' }} accessibilityLiveRegion="polite">
                 {name}
               </AppText>
-              <AppText variant="caption" tone="muted">
-                {translate('panel.today', { date: dayOfMonth() })}
-              </AppText>
+              {isCurrent ? (
+                <AppText variant="caption" tone="muted" style={{ textAlign: 'left' }}>
+                  {translate('panel.todayDay', { day: new Date().getDate() })}
+                </AppText>
+              ) : null}
             </View>
           ) : (
             <AppText variant="small" style={{ fontFamily: fontFamily.bold }} accessibilityLiveRegion="polite">
@@ -210,9 +212,11 @@ function MonthSheet({ onClose }: { onClose: () => void }) {
               <AppText variant="label" accessibilityLiveRegion="polite">
                 {monthLabel(month)}
               </AppText>
-              <AppText variant="caption" tone="muted">
-                {translate('panel.today', { date: dayOfMonth() })}
-              </AppText>
+              {isCurrent ? (
+                <AppText variant="caption" tone="muted">
+                  {translate('panel.todayDay', { day: new Date().getDate() })}
+                </AppText>
+              ) : null}
             </View>
             {arrow('chevron-forward', next, translate('month.next'))}
           </View>
