@@ -48,10 +48,22 @@
       @media (prefers-reduced-motion: reduce) {
         [data-glow] { animation: none; }
       }
-      /* Todo el campo date abre el calendario, no solo el ícono nativo. */
+      /* Todo el campo date abre el calendario, no solo el ícono nativo.
+         En el teléfono el valor nativo se centra; se fuerza a la izquierda. */
       input.orka-date {
         position: relative;
         cursor: pointer;
+        text-align: left;
+      }
+      input.orka-date::-webkit-date-and-time-value {
+        text-align: left;
+        margin: 0;
+      }
+      input.orka-date::-webkit-datetime-edit,
+      input.orka-date::-webkit-datetime-edit-fields-wrapper {
+        padding: 0;
+        margin: 0;
+        text-align: left;
       }
       input.orka-date::-webkit-calendar-picker-indicator {
         position: absolute;

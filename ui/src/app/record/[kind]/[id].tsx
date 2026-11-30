@@ -320,6 +320,7 @@ function Field({ label, value, onChange, keyboard, date }: { label: string; valu
                 fontSize: 16,
                 outline: 'none',
                 cursor: 'pointer',
+                textAlign: 'left',
                 boxSizing: 'border-box',
                 colorScheme: isLightTheme() ? 'light' : 'dark',
               }}
