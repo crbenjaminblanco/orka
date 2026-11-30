@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { fg, fieldGlass, ink, onFg } from '@/theme/ink';
+import { fg, fieldGlass, ink, isLightTheme, onFg } from '@/theme/ink';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Platform, TextInput, View } from 'react-native';
@@ -133,7 +133,7 @@ function Form({ kind, id, creating }: { kind: RecordKind; id: string; creating: 
           <Chips label={t('record.currency')} value={values.moneda || 'CRC'} options={['CRC', 'USD']} onChange={(v) => set('moneda', v)} />
           <Chips label={t('record.account')} value={values.idCuenta ?? ''} options={accounts.map((a) => a.id || '')} labels={accounts.map((a) => a.nombre)} onChange={(v) => set('idCuenta', v)} />
           {!accounts.length ? <AppText variant="small" tone="muted">{t('record.needAccount')}</AppText> : null}
-          <Field label={t('record.date')} value={values.pago ?? today()} onChange={(v) => set('pago', v)} />
+          <Field label={t('record.date')} value={values.pago ?? today()} onChange={(v) => set('pago', v)} date />
         </>
       ) : null}
       {kind === 'accounts' ? (
@@ -141,7 +141,7 @@ function Form({ kind, id, creating }: { kind: RecordKind; id: string; creating: 
           <Chips label={t('record.account')} value={values.tipo || 'debito'} options={['efectivo', 'debito', 'credito']} onChange={(v) => set('tipo', v)} />
           <Chips label={t('record.currency')} value={values.moneda || 'CRC'} options={['CRC', 'USD']} onChange={(v) => set('moneda', v)} />
           <Field label={t('record.balance')} value={values.saldo ?? ''} onChange={(v) => set('saldo', v)} keyboard="decimal-pad" />
-          <Field label={t('record.balanceDate')} value={values.saldoFecha ?? today()} onChange={(v) => set('saldoFecha', v)} />
+          <Field label={t('record.balanceDate')} value={values.saldoFecha ?? today()} onChange={(v) => set('saldoFecha', v)} date />
         </>
       ) : null}
       {kind === 'properties' ? <Chips label={t('record.use')} value={values.uso || 'vivienda'} options={['alquiler', 'vivienda']} onChange={(v) => set('uso', v)} /> : null}
@@ -165,10 +165,10 @@ function Form({ kind, id, creating }: { kind: RecordKind; id: string; creating: 
               <Chips label={t('record.loanType')} value={values.tipo || 'personal'} options={['hipoteca', 'tasa_cero', 'extrafinanciamiento', 'personal', 'vehiculo']} onChange={(v) => set('tipo', v)} />
               <Field label={t('record.rate')} value={values.tasa ?? ''} onChange={(v) => set('tasa', v)} keyboard="decimal-pad" />
               <Field label={t('record.installments')} value={values.cuotas ?? ''} onChange={(v) => set('cuotas', v)} keyboard="number-pad" />
-              <Field label={t('record.start')} value={values.desde ?? ''} onChange={(v) => set('desde', v)} />
+              <Field label={t('record.start')} value={values.desde ?? ''} onChange={(v) => set('desde', v)} date />
               <Field label={t('record.original')} value={values.original ?? ''} onChange={(v) => set('original', v)} keyboard="decimal-pad" />
               <Field label={t('record.lender')} value={values.acreedor ?? ''} onChange={(v) => set('acreedor', v)} />
-              <Field label={t('record.cancelled')} value={values.cancelado ?? ''} onChange={(v) => set('cancelado', v)} />
+              <Field label={t('record.cancelled')} value={values.cancelado ?? ''} onChange={(v) => set('cancelado', v)} date />
             </>
           ) : null}
         </View>
@@ -273,21 +273,71 @@ function bodyOf(kind: RecordKind, values: Record<string, string>, creating: bool
   return body;
 }
 
-function Field({ label, value, onChange, keyboard }: { label: string; value: string; onChange: (v: string) => void; keyboard?: 'decimal-pad' | 'number-pad' }) {
+function isoDate(value: string) {
+  return /^\d{4}-\d{2}-\d{2}/.test(value) ? value.slice(0, 10) : '';
+}
+
+function Field({ label, value, onChange, keyboard, date }: { label: string; value: string; onChange: (v: string) => void; keyboard?: 'decimal-pad' | 'number-pad'; date?: boolean }) {
+  const webDate = date && Platform.OS === 'web';
+  const icon = keyboard ? 'cash-outline' : 'create-outline';
   return (
     <View style={{ gap: 4 }}>
       <AppText variant="caption" tone="muted">{label}</AppText>
       {/* Como los campos de entrar: vidrio, ícono a la izquierda y el texto en la misma fila. */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 54, paddingHorizontal: space.lg, borderRadius: 18, ...fieldGlass() }}>
-        <Ionicons name={keyboard ? 'cash-outline' : 'create-outline'} size={18} color={ink(0.85)} />
-        <TextInput
-          value={value}
-          onChangeText={onChange}
-          keyboardType={keyboard}
-          accessibilityLabel={label}
-          placeholderTextColor={ink(0.6)}
-          style={{ flex: 1, minWidth: 0, height: 54, color: fg(), fontFamily: fontFamily.regular, fontSize: 16, outlineStyle: 'none' as never }}
-        />
+      <View style={{ position: 'relative', flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 54, paddingHorizontal: webDate ? 0 : space.lg, borderRadius: 18, ...fieldGlass() }}>
+        {webDate ? null : <Ionicons name={icon} size={18} color={ink(0.85)} />}
+        {webDate ? (
+          <>
+            <input
+              className="orka-date"
+              type="date"
+              value={isoDate(value)}
+              aria-label={label}
+              onChange={(event) => onChange(event.currentTarget.value)}
+              onClick={(event) => {
+                const input = event.currentTarget;
+                // En Chrome el indicador cubre todo el campo y ya abre el calendario.
+                const indicator = getComputedStyle(input, '::-webkit-calendar-picker-indicator');
+                if (indicator.position === 'absolute') return;
+                if (typeof input.showPicker === 'function') {
+                  try {
+                    input.showPicker();
+                  } catch {
+                    /* Este gesto no deja abrir el calendario. */
+                  }
+                }
+              }}
+              style={{
+                width: '100%',
+                height: 54,
+                margin: 0,
+                paddingLeft: 16,
+                paddingRight: 44,
+                border: 'none',
+                background: 'transparent',
+                color: fg(),
+                fontFamily: fontFamily.regular,
+                fontSize: 16,
+                outline: 'none',
+                cursor: 'pointer',
+                boxSizing: 'border-box',
+                colorScheme: isLightTheme() ? 'light' : 'dark',
+              }}
+            />
+            <View pointerEvents="none" style={{ position: 'absolute', right: 16, top: 0, bottom: 0, justifyContent: 'center' }}>
+              <Ionicons name="calendar-outline" size={18} color={ink(0.85)} />
+            </View>
+          </>
+        ) : (
+          <TextInput
+            value={value}
+            onChangeText={onChange}
+            keyboardType={keyboard}
+            accessibilityLabel={label}
+            placeholderTextColor={ink(0.6)}
+            style={{ flex: 1, minWidth: 0, height: 54, color: fg(), fontFamily: fontFamily.regular, fontSize: 16, outlineStyle: 'none' as never }}
+          />
+        )}
       </View>
     </View>
   );

@@ -59,12 +59,7 @@ export default function Home() {
         {site ? null : <AccountButton size={64} />}
       </View>
       <View style={{ gap: space.md }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <AppText variant="small" style={{ color: ink(0.9) }}>
-            {t('panel.today', { date: todayLabel() })}
-          </AppText>
-          <MonthPill compact />
-        </View>
+        <MonthPill spread />
         <View style={{ gap: space.xs }}>
           <View style={{ gap: space.sm }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>

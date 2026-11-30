@@ -9,6 +9,7 @@ type MonthValue = {
   next: () => void;
   prev: () => void;
   reset: () => void;
+  set: (month: MonthKey) => void;
 };
 
 const MonthContext = createContext<MonthValue | null>(null);
@@ -25,6 +26,7 @@ export function MonthProvider({ children }: { children: ReactNode }) {
       next: () => setMonth((m) => shiftMonth(m, 1)),
       prev: () => setMonth((m) => shiftMonth(m, -1)),
       reset: () => setMonth(currentMonth()),
+      set: (next: MonthKey) => setMonth(next),
     };
   }, [month]);
 

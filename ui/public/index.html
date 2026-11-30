@@ -48,6 +48,22 @@
       @media (prefers-reduced-motion: reduce) {
         [data-glow] { animation: none; }
       }
+      /* Todo el campo date abre el calendario, no solo el ícono nativo. */
+      input.orka-date {
+        position: relative;
+        cursor: pointer;
+      }
+      input.orka-date::-webkit-calendar-picker-indicator {
+        position: absolute;
+        inset: 0;
+        width: auto;
+        height: auto;
+        margin: 0;
+        padding: 0;
+        cursor: pointer;
+        background: transparent;
+        color: transparent;
+      }
       /* Las listas internas no arrastran a la página cuando llegan al final. */
       #root * {
         overscroll-behavior: contain;
