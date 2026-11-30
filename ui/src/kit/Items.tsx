@@ -10,7 +10,7 @@ import { translate } from '@/i18n';
 import type { MonthKey } from '@/api/client';
 import type { Loan } from '@/api/types';
 import { categoryMeta } from '@/lib/categories';
-import { currentMonth, monthLabel, monthShort, monthYear, shortDate } from '@/lib/dates';
+import { currentMonth, monthLabel, monthShort, monthYear, shortDate, weekdayAndDay } from '@/lib/dates';
 import { isSettled, movementTitle, type Row } from '@/lib/finance';
 import { formatPercent } from '@/lib/format';
 import { useMonth } from '@/state/MonthProvider';
@@ -119,7 +119,7 @@ export function MonthPill({ compact, spread }: { compact?: boolean; spread?: boo
   const name = compact && !spread ? short : monthLabel(month);
   return (
     <>
-      <View style={{ alignSelf: 'flex-start', alignItems: 'flex-start' }}>
+      <View style={{ alignSelf: 'stretch', alignItems: 'flex-start' }}>
         <Tap
           onPress={() => setOpen(true)}
           accessibilityLabel={translate('month.change')}
@@ -128,14 +128,12 @@ export function MonthPill({ compact, spread }: { compact?: boolean; spread?: boo
         >
           {spread ? (
             <View style={{ alignItems: 'flex-start', gap: 1 }}>
-              <AppText variant="small" style={{ fontFamily: fontFamily.bold, textAlign: 'left' }} accessibilityLiveRegion="polite">
+              <AppText variant="small" style={{ fontFamily: fontFamily.bold }} accessibilityLiveRegion="polite">
                 {name}
               </AppText>
-              {isCurrent ? (
-                <AppText variant="caption" tone="muted" style={{ textAlign: 'left' }}>
-                  {translate('panel.todayDay', { day: new Date().getDate() })}
-                </AppText>
-              ) : null}
+              <AppText variant="caption" tone="muted">
+                {translate('panel.today', { date: weekdayAndDay() })}
+              </AppText>
             </View>
           ) : (
             <AppText variant="small" style={{ fontFamily: fontFamily.bold }} accessibilityLiveRegion="polite">
@@ -212,11 +210,9 @@ function MonthSheet({ onClose }: { onClose: () => void }) {
               <AppText variant="label" accessibilityLiveRegion="polite">
                 {monthLabel(month)}
               </AppText>
-              {isCurrent ? (
-                <AppText variant="caption" tone="muted">
-                  {translate('panel.todayDay', { day: new Date().getDate() })}
-                </AppText>
-              ) : null}
+              <AppText variant="caption" tone="muted">
+                {translate('panel.today', { date: weekdayAndDay() })}
+              </AppText>
             </View>
             {arrow('chevron-forward', next, translate('month.next'))}
           </View>

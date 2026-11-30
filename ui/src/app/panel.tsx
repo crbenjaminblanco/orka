@@ -14,7 +14,7 @@ import { Glass, Panel, SectionTitle } from '@/kit/Surfaces';
 import { OrkaAIMark } from '@/kit/TabBar';
 import { Tap } from '@/kit/Tap';
 import { useI18n } from '@/i18n';
-import { currentMonth, dayOfMonth } from '@/lib/dates';
+import { currentMonth, weekdayAndDay } from '@/lib/dates';
 import { isSettled, personalBudget, rowsOf, smallSpending, sum } from '@/lib/finance';
 import { formatPercent } from '@/lib/format';
 import { insightsFor, type Insight } from '@/lib/insights';
@@ -31,9 +31,9 @@ import { AppText, Em } from '@/ui/Text';
 import { Full, Grid } from '@/kit/Grid';
 import { useSite } from '@/ui/useWide';
 
-/** "28 de noviembre": la fecha de hoy, como en la referencia. */
+/** "martes 29": el día de hoy, sin repetir el mes. */
 function todayLabel() {
-  return dayOfMonth();
+  return weekdayAndDay();
 }
 
 export default function Home() {

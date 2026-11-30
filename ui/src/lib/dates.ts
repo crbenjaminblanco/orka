@@ -19,6 +19,13 @@ export function dayOfMonth(date = new Date()) {
   return getLocale() === 'en' ? `${name} ${date.getDate()}` : `${date.getDate()} de ${name}`;
 }
 
+/** "martes 29" / "Tuesday 29": el día, sin repetir el mes que ya está arriba. */
+export function weekdayAndDay(date = new Date()) {
+  const weekday = WEEKDAYS[getLocale()][date.getDay()];
+  const label = getLocale() === 'en' ? weekday.charAt(0).toUpperCase() + weekday.slice(1) : weekday;
+  return `${label} ${date.getDate()}`;
+}
+
 export function currentMonth(): MonthKey {
   const now = new Date();
   return { year: now.getFullYear(), month: now.getMonth() + 1 };
