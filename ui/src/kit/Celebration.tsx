@@ -5,7 +5,7 @@ import { useEffect, useMemo } from 'react';
 import { Modal, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Easing, useReducedMotion } from 'react-native-reanimated';
 
-import { Glass } from '@/kit/Surfaces';
+import { isLightTheme } from '@/theme/ink';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { fontFamily, radius, space } from '@/theme/tokens';
 import { AppText } from '@/ui/Text';
@@ -62,6 +62,7 @@ export function Celebration({ burst, info, onDone }: { burst: number; info: Cele
   const { colors } = useAppTheme();
   const { width, height } = useWindowDimensions();
   const reduced = useReducedMotion();
+  const light = isLightTheme();
   const palette = useMemo(() => [colors.income, colors.text, colors.debt, colors.warning], [colors]);
   const pieces = useMemo(
     () => (burst && !reduced ? piecesOf(info?.complete ? 70 : 38, palette, width, height, burst) : []),
@@ -81,10 +82,17 @@ export function Celebration({ burst, info, onDone }: { burst: number; info: Cele
     <Modal transparent visible animationType="none" statusBarTranslucent onRequestClose={onDone}>
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', padding: space.xl }]}>
         <MotiView
+          // Se oscurece de una vez (0,2 s), se queda así y al final se aclara.
           from={{ opacity: 0 }}
-          animate={{ opacity: [1, 1, 0] as never }}
-          transition={{ type: 'timing', duration: DURATION } as never}
-          style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }]}
+          animate={{
+            opacity: [
+              { value: 1, type: 'timing', duration: 200 },
+              { value: 1, type: 'timing', duration: DURATION - 550 },
+              { value: 0, type: 'timing', duration: 350 },
+            ] as never,
+          }}
+          // Fondo casi opaco: la atención queda en la tarjeta, no en la pantalla de atrás.
+          style={[StyleSheet.absoluteFill, { backgroundColor: light ? 'rgba(240,241,244,0.96)' : 'rgba(8,9,11,0.94)' }]}
         />
         {pieces.map((p, i) => (
           <MotiView
@@ -105,11 +113,20 @@ export function Celebration({ burst, info, onDone }: { burst: number; info: Cele
         ))}
         <MotiView
           from={{ opacity: 0, translateY: reduced ? 0 : 24, scale: reduced ? 1 : 0.96 }}
-          animate={{ opacity: [1, 1, 0] as never, translateY: 0, scale: 1 }}
-          transition={{ type: 'timing', duration: DURATION - 150, easing: EASE } as never}
+          animate={{
+            opacity: [
+              { value: 1, type: 'timing', duration: 260 },
+              { value: 1, type: 'timing', duration: DURATION - 650 },
+              { value: 0, type: 'timing', duration: 300 },
+            ] as never,
+            translateY: 0,
+            scale: 1,
+          }}
+          transition={{ type: 'timing', duration: 500, easing: EASE } as never}
           style={{ width: '100%', maxWidth: 360 }}
           accessibilityLiveRegion="polite">
-          <Glass style={{ gap: space.md, alignItems: 'center' }}>
+          {/* Tarjeta sólida (sin vidrio): no se transparenta lo de atrás. */}
+          <View style={{ gap: space.md, alignItems: 'center', padding: space.xl, borderRadius: radius.card, backgroundColor: light ? '#FFFFFF' : '#16171A', borderWidth: 1, borderColor: colors.hairline, shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 30, shadowOffset: { width: 0, height: 16 }, elevation: 12 }}>
             <MotiView
               from={{ scale: reduced ? 1 : 0.3 }}
               animate={{ scale: 1 }}
@@ -139,7 +156,7 @@ export function Celebration({ burst, info, onDone }: { burst: number; info: Cele
                 {info.progressLabel}
               </AppText>
             </View>
-          </Glass>
+          </View>
         </MotiView>
       </View>
     </Modal>

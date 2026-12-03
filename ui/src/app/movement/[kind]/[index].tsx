@@ -10,11 +10,13 @@ import { usePeriod } from '@/api/hooks';
 import { invalidateAll } from '@/api/useQuery';
 import type { MovementKind, PeriodResponse } from '@/api/types';
 import { Amount, useFmt } from '@/kit/Amount';
-import { ActionPill } from '@/kit/Buttons';
+import { ActionPill, CtaButton } from '@/kit/Buttons';
 import { Celebration, type CelebrationInfo } from '@/kit/Celebration';
 import { Ring, StackBar } from '@/kit/Charts';
 import { Reveal } from '@/kit/Reveal';
+import { Tap } from '@/kit/Tap';
 import { Avatar } from '@/kit/Rows';
+import { PayOffSheet } from '@/kit/PayOffSheet';
 import { Glass, Panel } from '@/kit/Surfaces';
 import { bankColor, bankInitials, bankLabel, bankOf } from '@/lib/accounts';
 import { categoryMeta, PRIORITY } from '@/lib/categories';
@@ -390,9 +392,30 @@ function monthsToPay(balance: number, payment: number, monthlyRate: number) {
   return Math.ceil(-Math.log(1 - (monthlyRate * balance) / payment) / Math.log(1 + monthlyRate));
 }
 
+/** Hoy en la zona horaria del teléfono, `YYYY-MM-DD`. */
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function confirmThen(title: string, message: string, action: string, go: () => void) {
+  if (Platform.OS === 'web') {
+    if (window.confirm(message)) go();
+    return;
+  }
+  Alert.alert(title, message, [
+    { text: translate('account.cancel'), style: 'cancel' },
+    { text: action, onPress: go },
+  ]);
+}
+
 function LoanSections({ loan, data }: { loan: LoanRow; data: PeriodResponse }) {
   const { colors } = useAppTheme();
   const fmt = useFmt();
+  const [paying, setPaying] = useState(false);
+  const [party, setParty] = useState(0);
+  const [info, setInfo] = useState<CelebrationInfo | null>(null);
+  const [undoError, setUndoError] = useState('');
   const rate = data.fx?.venta;
   const done = loan.cuota_numero ?? 0;
   const total = loan.cuotas_totales ?? 0;
@@ -412,6 +435,38 @@ function LoanSections({ loan, data }: { loan: LoanRow; data: PeriodResponse }) {
   const savedInterest = Number.isFinite(fasterMonths) ? Math.max(0, futureInterest - Math.max(0, (loan.crc + extra) * fasterMonths - balance)) : 0;
   const top = debtAvalanche(rowsOf(data).loans as LoanRow[], rate)[0];
   const isTop = top?.loan.index === loan.index;
+  const canPayOff = !!loan.id && !loan.cancelado && balance > 0;
+
+  // Saldar: se guarda la fecha de cancelación de hoy. Primero la fiesta; al terminar se recargan los datos
+  // y se vuelve a la lista (este mes ya no trae la cuota, así que el detalle dejaría de existir).
+  const payOff = async () => {
+    await api.updateRecord('loans', loan.id ?? '', { canceladoEl: todayKey() });
+    setPaying(false);
+    setInfo({
+      title: translate('payoff.done'),
+      line: futureInterest > 0
+        ? translate('payoff.doneLineSaved', { monthly: fmt.compact(loan.crc), saved: fmt.compact(futureInterest) })
+        : translate('payoff.doneLine', { monthly: fmt.compact(loan.crc) }),
+      progress: 1,
+      progressLabel: translate('payoff.doneProgress'),
+      complete: true,
+    });
+    setParty(Date.now());
+  };
+  const afterParty = useCallback(() => {
+    setParty(0);
+    invalidateAll();
+    if (router.canGoBack()) router.back();
+    else router.replace('/');
+  }, []);
+  const undo = () =>
+    confirmThen(translate('payoff.undo'), translate('payoff.undoConfirm'), translate('payoff.undo'), () => {
+      setUndoError('');
+      api
+        .updateRecord('loans', loan.id ?? '', { canceladoEl: null })
+        .then(() => invalidateAll())
+        .catch((e: unknown) => setUndoError(e instanceof ApiError ? e.message : translate('record.saveFail')));
+    });
 
   return (
     <>
@@ -445,8 +500,41 @@ function LoanSections({ loan, data }: { loan: LoanRow; data: PeriodResponse }) {
               </View>
             </View>
           ) : null}
+          {canPayOff ? (
+            // Aparte de "Marcar como pagado": ese es de cada mes, este se usa una vez.
+            <CtaButton label={translate('payoff.title')} onPress={() => setPaying(true)} tone="glass" />
+          ) : null}
+          {loan.cancelado && loan.id && loan.fecha_cancelacion ? (
+            <Tap onPress={undo} accessibilityLabel={translate('payoff.undo')} style={{ alignSelf: 'flex-start' }}>
+              <AppText variant="label" style={{ color: colors.debt }}>
+                {translate('payoff.undo')}
+              </AppText>
+            </Tap>
+          ) : null}
+          {undoError ? (
+            <AppText variant="small" style={{ color: colors.expense }}>
+              {undoError}
+            </AppText>
+          ) : null}
         </Panel>
       </Reveal>
+      {canPayOff ? (
+        <PayOffSheet
+          open={paying}
+          onClose={() => setPaying(false)}
+          onConfirm={payOff}
+          facts={{
+            title: movementTitle(loan),
+            balance,
+            monthly: loan.crc,
+            interestSaved: futureInterest,
+            installmentsLeft: left,
+            account: loan.cuenta,
+            dateLabel: translate('payoff.todayDate', { date: longDate(todayKey()) }),
+          }}
+        />
+      ) : null}
+      <Celebration burst={party} info={info} onDone={afterParty} />
 
       {annual > 0 && (
         <Reveal index={2}>
