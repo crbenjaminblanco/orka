@@ -282,6 +282,8 @@ export function v2ToLegacy(items) {
       fecha_inicio: m.desde ? toStamp(m.desde) : undefined,
       cuotas_totales: m.cuotas,
       activo: !m.archivado,
+      // Pagado o pendiente a mano, por día del cobro (`YYYY-MM-DD` → true/false).
+      pagos: m.pagos,
       // Ids nuevos: la app los va a usar para editar en lugar de la posición en la lista.
       id: m.id,
       idCuenta: m.idCuenta,

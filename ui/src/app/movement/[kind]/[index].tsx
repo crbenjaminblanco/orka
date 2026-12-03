@@ -2,12 +2,16 @@ import { translate , useI18n } from '@/i18n';
 import type { MessageKey } from '@/i18n/messages';
 import { Ionicons } from '@expo/vector-icons';
 import { router , useLocalSearchParams } from 'expo-router';
-import type { ReactNode } from 'react';
-import { View } from 'react-native';
+import { useCallback, useState, type ReactNode } from 'react';
+import { Alert, Platform, View } from 'react-native';
 
+import { api, ApiError, type RecordKind } from '@/api/client';
 import { usePeriod } from '@/api/hooks';
+import { invalidateAll } from '@/api/useQuery';
 import type { MovementKind, PeriodResponse } from '@/api/types';
 import { Amount, useFmt } from '@/kit/Amount';
+import { ActionPill } from '@/kit/Buttons';
+import { Celebration, type CelebrationInfo } from '@/kit/Celebration';
 import { Ring, StackBar } from '@/kit/Charts';
 import { Reveal } from '@/kit/Reveal';
 import { Avatar } from '@/kit/Rows';
@@ -15,9 +19,8 @@ import { Glass, Panel } from '@/kit/Surfaces';
 import { bankColor, bankInitials, bankLabel, bankOf } from '@/lib/accounts';
 import { categoryMeta, PRIORITY } from '@/lib/categories';
 import { daysUntil, longDate, monthYear, parseDay, shortDate } from '@/lib/dates';
-import { debtAvalanche, isSettled, movementTitle, rowsOf, sum, type LoanRow, type Row } from '@/lib/finance';
+import { chargeDay, debtAvalanche, isSettled, movementTitle, rowsOf, sum, type LoanRow, type Row } from '@/lib/finance';
 import { formatPercent, toCrc } from '@/lib/format';
-import { Tap } from '@/kit/Tap';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { fontFamily, radius, space } from '@/theme/tokens';
 import { Divider } from '@/ui/Data';
@@ -34,7 +37,7 @@ const FREQ: Record<string, { label: MessageKey; perYear: number; months: number 
 };
 
 export default function MovementDetail() {
-  const params = useLocalSearchParams<{ kind: MovementKind; index: string; y?: string; m?: string }>();
+  const params = useLocalSearchParams<{ kind: MovementKind; index: string; id?: string; y?: string; m?: string }>();
   const now = new Date();
   const month = { year: Number(params.y) || now.getFullYear(), month: Number(params.m) || now.getMonth() + 1 };
   const { data, error, loading, refetch } = usePeriod(month);
@@ -44,7 +47,9 @@ export default function MovementDetail() {
   if (!data) return <Screen back title={title}><ErrorState error={error} onRetry={refetch} /></Screen>;
   const rows = rowsOf(data);
   const list: Row[] = params.kind === 'income' ? rows.income : params.kind === 'loan' ? rows.loans : rows.expenses;
-  const row = list[Number(params.index)];
+  // La posición cambia si se borra o agrega algo; con el id se abre siempre el mismo registro.
+  const byIndex = list[Number(params.index)];
+  const row = !params.id || byIndex?.id === params.id ? byIndex : list.find((r) => r.id === params.id);
   if (!row) {
     return (
       <Screen back title={title}>
@@ -61,7 +66,6 @@ export default function MovementDetail() {
 
 function Detail({ row, data }: { row: Row; data: PeriodResponse }) {
   const { colors } = useAppTheme();
-  const { t } = useI18n();
   const fmt = useFmt();
   const meta = categoryMeta(row.categoria);
   const income = row.kind === 'income';
@@ -69,9 +73,11 @@ function Detail({ row, data }: { row: Row; data: PeriodResponse }) {
   const days = daysUntil(row.fecha_pago) ?? 0;
   const bank = bankOf(row.cuenta);
   const status = settled
-    ? { text: translate(income ? 'mv.receivedOn' : 'mv.paidOn', { date: shortDate(row.fecha_pago) }), color: colors.income, bg: colors.incomeSoft, icon: 'checkmark-circle' as const }
+    ? { text: days > 0 ? translate(income ? 'status.received' : 'status.paid') : translate(income ? 'mv.receivedOn' : 'mv.paidOn', { date: shortDate(row.fecha_pago) }), color: colors.income, bg: colors.incomeSoft, icon: 'checkmark-circle' as const }
     : days === 0
       ? { text: translate('mv.dueToday'), color: colors.warning, bg: colors.warningSoft, icon: 'alert-circle' as const }
+      : days < 0
+        ? { text: translate(income ? 'mv.lateIn' : 'mv.overdue', { date: shortDate(row.fecha_pago) }), color: colors.warning, bg: colors.warningSoft, icon: 'alert-circle' as const }
       : { text: translate(income ? 'mv.arrivesIn' : 'mv.dueIn', { days: days === 1 ? translate('mv.dayOne') : translate('mv.dayMany', { count: days }), date: shortDate(row.fecha_pago) }), color: colors.text, bg: colors.surfaceAlt, icon: 'time-outline' as const };
 
   return (
@@ -112,15 +118,7 @@ function Detail({ row, data }: { row: Row; data: PeriodResponse }) {
           </View>
         </Glass>
       </Reveal>
-      {row.id ? (
-        <Tap
-          onPress={() =>
-            router.push(`/record/${row.kind === 'income' ? 'income' : row.kind === 'loan' ? 'loans' : 'expenses'}/${row.id}`)
-          }
-          accessibilityLabel={t('record.save')}>
-          <AppText variant="label">{t('record.save')}</AppText>
-        </Tap>
-      ) : null}
+      {row.id ? <Actions row={row} settled={settled} data={data} /> : null}
 
       {row.kind === 'loan' ? <LoanSections loan={row as LoanRow} data={data} /> : <FlowSections row={row} data={data} />}
 
@@ -135,6 +133,124 @@ function Detail({ row, data }: { row: Row; data: PeriodResponse }) {
         </Reveal>
       ) : null}
     </>
+  );
+}
+
+/** Cómo queda el mes con este pago hecho: lo que falta y cuánto se avanzó. Es lo que motiva a seguir. */
+function celebrationOf(row: Row, data: PeriodResponse, compact: (n: number) => string): CelebrationInfo {
+  const rows = rowsOf(data);
+  const same = (r: Row) => r.kind === row.kind && r.index === row.index;
+  const done = (r: Row) => same(r) || isSettled(r);
+  if (row.kind === 'income') {
+    const total = sum(rows.income);
+    const got = sum(rows.income.filter(done));
+    const pct = total > 0 ? got / total : 1;
+    return {
+      title: translate('party.received'),
+      line: translate('party.incomeLine', { amount: compact(got) }),
+      progress: pct,
+      progressLabel: translate('party.incomeProgress', { pct: formatPercent(pct * 100) }),
+      complete: pct >= 1,
+    };
+  }
+  const out = [...rows.expenses, ...rows.loans];
+  const total = sum(out);
+  const left = out.filter((r) => !done(r));
+  const pct = total > 0 ? (total - sum(left)) / total : 1;
+  const loan = row as LoanRow;
+  const line = !left.length
+    ? translate('party.allDone')
+    : translate(left.length === 1 ? 'party.leftOne' : 'party.leftMany', { count: left.length, amount: compact(sum(left)) });
+  return {
+    title: translate(row.kind === 'loan' ? 'party.installment' : 'party.paid'),
+    line: row.kind === 'loan' && loan.cuotas_totales && loan.cuota_numero
+      ? `${translate('party.loanStep', { n: loan.cuota_numero, total: loan.cuotas_totales })} ${line}`
+      : line,
+    progress: pct,
+    progressLabel: translate('party.progress', { pct: formatPercent(pct * 100) }),
+    complete: !left.length,
+  };
+}
+
+const RECORD_KIND: Record<MovementKind, RecordKind> = { expense: 'expenses', income: 'income', loan: 'loans' };
+
+/** Editar, marcar como pagado (o volver a pendiente) y eliminar, con confirmación antes de borrar. */
+function Actions({ row, settled, data }: { row: Row; settled: boolean; data: PeriodResponse }) {
+  const { colors } = useAppTheme();
+  const { t } = useI18n();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const fmt = useFmt();
+  const [party, setParty] = useState(0);
+  const [info, setInfo] = useState<CelebrationInfo | null>(null);
+  const endParty = useCallback(() => setParty(0), []);
+  const kind = RECORD_KIND[row.kind];
+  const id = row.id ?? '';
+  const income = row.kind === 'income';
+
+  const run = async (work: () => Promise<unknown>, leave = false) => {
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      await work();
+      invalidateAll();
+      // Sin historial (se abrió con el enlace directo) no hay a dónde volver: va al inicio.
+      if (leave) {
+        if (router.canGoBack()) router.back();
+        else router.replace('/');
+      }
+      else setBusy(false);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : t('record.saveFail'));
+      setBusy(false);
+    }
+  };
+
+  // Al pagar (no al volver a pendiente) hay fiesta.
+  const togglePaid = () =>
+    void run(async () => {
+      await api.setPaid(kind, id, chargeDay(row), !settled);
+      if (!settled) {
+        setInfo(celebrationOf(row, data, fmt.compact));
+        setParty(Date.now());
+      }
+    });
+
+  const remove = () => {
+    const note = row.kind === 'loan' ? t('record.deleteLoan') : row.es_recurrente ? t('record.deleteRecurring') : '';
+    const message = note ? `${t('record.confirmDelete')} ${note}` : t('record.confirmDelete');
+    const go = () => void run(() => api.deleteRecord(kind, id), true);
+    if (Platform.OS === 'web') {
+      if (window.confirm(message)) go();
+      return;
+    }
+    Alert.alert(t('record.delete'), message, [
+      { text: t('account.cancel'), style: 'cancel' },
+      { text: t('record.delete'), style: 'destructive', onPress: go },
+    ]);
+  };
+
+  return (
+    <View style={{ gap: space.sm }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+        <ActionPill label={t('record.edit')} icon="create-outline" disabled={busy} onPress={() => router.push(`/record/${kind}/${id}`)} />
+        <ActionPill
+          label={settled ? t('record.markPending') : t(income ? 'record.markReceived' : 'record.markPaid')}
+          icon={settled ? 'arrow-undo-outline' : 'checkmark-circle-outline'}
+          dark={!settled}
+          disabled={busy}
+          onPress={togglePaid}
+        />
+        <ActionPill label={t('record.delete')} icon="trash-outline" danger disabled={busy} onPress={remove} />
+      </View>
+      {error ? (
+        <AppText variant="small" style={{ color: colors.expense }}>
+          {error}
+        </AppText>
+      ) : null}
+      <Celebration burst={party} info={info} onDone={endParty} />
+    </View>
   );
 }
 

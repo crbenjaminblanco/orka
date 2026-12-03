@@ -10,7 +10,7 @@ import { translate } from '@/i18n';
 import type { MonthKey } from '@/api/client';
 import type { Loan } from '@/api/types';
 import { categoryMeta } from '@/lib/categories';
-import { currentMonth, monthLabel, monthShort, monthYear, shortDate, weekdayAndDay } from '@/lib/dates';
+import { currentMonth, monthLabel, monthShort, monthYear, shiftMonth, shortDate, weekdayAndDay } from '@/lib/dates';
 import { isSettled, movementTitle, type Row } from '@/lib/finance';
 import { formatPercent } from '@/lib/format';
 import { useMonth } from '@/state/MonthProvider';
@@ -25,7 +25,7 @@ import { Tap } from './Tap';
 function openDetail(row: Row, month: MonthKey) {
   router.push({
     pathname: '/movement/[kind]/[index]',
-    params: { kind: row.kind, index: String(row.index), y: String(month.year), m: String(month.month) },
+    params: { kind: row.kind, index: String(row.index), ...(row.id ? { id: row.id } : {}), y: String(month.year), m: String(month.month) },
   });
 }
 
@@ -69,7 +69,8 @@ export function LoanItem({ loan, balance, monthKey, first }: { loan: LoanRow; ba
   const rate = loan.porcentaje_interes_anual ? `${formatPercent(loan.porcentaje_interes_anual, 1)} anual` : 'Tasa 0';
   const end = monthYear(loan.fecha_fin);
   return (
-    <Tap onPress={() => openDetail(loan, monthKey ?? current)} scale={0.985} accessibilityLabel={translate('loan.rowLabel', { title: movementTitle(loan), amount: fmt.money(loan.monto, loan.tipo_moneda), done, total })} style={{ paddingVertical: 11, gap: 8 }}>
+    // El que empieza el mes que viene sale de ese mes: se abre ahí para no caer en otro préstamo.
+    <Tap onPress={() => openDetail(loan, monthKey ?? (first ? shiftMonth(current, 1) : current))} scale={0.985} accessibilityLabel={translate('loan.rowLabel', { title: movementTitle(loan), amount: fmt.money(loan.monto, loan.tipo_moneda), done, total })} style={{ paddingVertical: 11, gap: 8 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
         <Avatar icon={categoryMeta(loan.categoria).icon} />
         <View style={{ flex: 1, gap: 2 }}>

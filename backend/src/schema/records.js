@@ -46,6 +46,13 @@ function category(value, existing) {
   return categoryIdFromLegacy(value) ?? value
 }
 
+/** Pagado o pendiente por día del cobro. Así un gasto que se repite guarda cada mes por separado. */
+function payments(body, existing) {
+  const prev = existing?.pagos
+  if (!body.pagado) return prev
+  return { ...(prev || {}), [day(body.pagado.fecha)]: body.pagado.valor }
+}
+
 /** Gasto o ingreso. `skOf` arma la clave. */
 export function movementToV2(body, existing, { entidad, skOf }) {
   const id = existing?.id || ulid()
@@ -66,6 +73,7 @@ export function movementToV2(body, existing, { entidad, skOf }) {
     limite: body.limite !== undefined ? day(body.limite) : existing?.limite,
     recurrencia: recurrence(body, existing),
     archivado: body.archivado !== undefined ? body.archivado || undefined : existing?.archivado,
+    pagos: payments(body, existing),
     ...stamp(existing),
   })
 }

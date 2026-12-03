@@ -9,12 +9,13 @@ import { AppText } from '@/ui/Text';
 import { Tap } from './Tap';
 
 /** Píldora de acción con flecha, como "Enviar ↗ / Recibido ↙". */
-export function ActionPill({ label, icon, onPress, dark }: { label: string; icon?: IconName; onPress?: () => void; dark?: boolean }) {
+export function ActionPill({ label, icon, onPress, dark, danger, disabled }: { label: string; icon?: IconName; onPress?: () => void; dark?: boolean; danger?: boolean; disabled?: boolean }) {
   const { colors } = useAppTheme();
-  const fg = dark ? colors.onPrimary : colors.text;
+  const fg = dark ? colors.onPrimary : danger ? colors.expense : colors.text;
   return (
     <Tap
       onPress={onPress}
+      disabled={disabled}
       accessibilityLabel={label}
       style={{
         flexDirection: 'row',

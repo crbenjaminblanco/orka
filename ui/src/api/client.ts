@@ -219,6 +219,9 @@ export const api = {
     request(`/api/v1/finance/${kind}`, { method: 'POST', body: JSON.stringify(body) }),
   updateRecord: (kind: RecordKind, id: string, body: Record<string, unknown>) =>
     request(`/api/v1/finance/${kind}/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+  /** Marca un cobro (el de `fecha`) como pagado o lo devuelve a pendiente. */
+  setPaid: (kind: RecordKind, id: string, fecha: string, valor: boolean) =>
+    request(`/api/v1/finance/${kind}/${id}`, { method: 'PUT', body: JSON.stringify({ pagado: { fecha: fecha.slice(0, 10), valor } }) }),
   deleteRecord: (kind: RecordKind, id: string) =>
     request(`/api/v1/finance/${kind}/${id}`, { method: 'DELETE' }),
 };

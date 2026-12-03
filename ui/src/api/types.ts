@@ -23,6 +23,8 @@ export type Movement = {
   fecha_inicio?: string;
   activo?: boolean;
   prioridad?: Priority;
+  /** Pagado (true) o pendiente (false) a mano, por día del cobro `YYYY-MM-DD` (`fecha_emision` o `fecha_pago`). Sin marca, manda la fecha. */
+  pagos?: Record<string, boolean>;
   _originalIndex?: number;
   _recurrenceInstance?: boolean;
 };

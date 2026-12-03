@@ -74,7 +74,7 @@ function descriptionOf(row: Row) {
 function openMovement(row: Row, month: MonthKey) {
   router.push({
     pathname: '/movement/[kind]/[index]',
-    params: { kind: row.kind, index: String(row.index), y: String(month.year), m: String(month.month) },
+    params: { kind: row.kind, index: String(row.index), ...(row.id ? { id: row.id } : {}), y: String(month.year), m: String(month.month) },
   });
 }
 

@@ -34,6 +34,8 @@ const movement = {
   limite: day.optional(),
   recurrencia: recurrence.nullable().optional(),
   archivado: z.boolean().optional(),
+  // Marca un cobro como pagado (true) o pendiente (false). `fecha` es el día de ese cobro (emisión o pago).
+  pagado: z.object({ fecha: day, valor: z.boolean() }).optional(),
 }
 
 const expenseCreate = z.object({ ...movement, prioridad: z.enum(['must', 'need', 'want']).optional() })

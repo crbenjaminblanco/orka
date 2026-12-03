@@ -120,8 +120,15 @@ export function sum(rows: Row[]) {
 /** Movimiento de una propiedad de inversión (alquiler, hipoteca, condominio…). */
 export const isProperty = (row: Row) => !!row.propiedad;
 
-/** La fecha de pago ya pasó: ese cobro o ingreso ya ocurrió. */
+/** Día que identifica este cobro: en algo que se repite, `fecha_emision` cambia en cada mes. */
+export function chargeDay(row: Movement) {
+  return dayKey(row.fecha_emision || row.fecha_pago);
+}
+
+/** Ya se pagó (o recibió): lo marcado a mano manda; si no hay marca, que la fecha de pago ya pasó. */
 export function isSettled(row: Row) {
+  const marked = row.pagos?.[chargeDay(row)];
+  if (typeof marked === 'boolean') return marked;
   const date = parseDay(row.fecha_pago);
   return date ? date.getTime() < startOfToday().getTime() : false;
 }
